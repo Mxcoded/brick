@@ -16,6 +16,7 @@ use Modules\Website\Http\Controllers\Admin\OffersPageController;
 use Modules\Website\Http\Controllers\Admin\RoomController as AdminRoomController;
 use Modules\Website\Http\Controllers\Admin\RoomTypeController;
 use Modules\Website\Http\Controllers\Admin\SettingController;
+use Modules\Website\Http\Controllers\Admin\SiteSettingsController;
 use Modules\Website\Http\Controllers\Admin\TestimonialController;
 use Modules\Website\Http\Controllers\Admin\WebsiteAdminController;
 use Modules\Website\Http\Controllers\GuestController;
@@ -50,6 +51,7 @@ Route::middleware(['web'])->group(function () {
     Route::controller(WebsiteController::class)->group(function () {
         // Core Pages
         Route::get('/website', 'index')->name('website.home');
+        Route::get('/site.webmanifest', 'manifest')->name('website.manifest');
         Route::get('/about-us', 'about')->name('website.about');
         Route::get('/contact-us', 'contact')->name('website.contact');
         Route::get('/testimonials', 'testimonials')->name('website.testimonials');
@@ -197,6 +199,9 @@ Route::middleware(['web'])->group(function () {
             Route::get('addons/{addon}/edit', [AddonController::class, 'edit'])->name('addons.edit')->middleware($p('addons', 'update'));
             Route::match(['put', 'patch'], 'addons/{addon}', [AddonController::class, 'update'])->name('addons.update')->middleware($p('addons', 'update'));
             Route::delete('addons/{addon}', [AddonController::class, 'destroy'])->name('addons.destroy')->middleware($p('addons', 'delete'));
+            // Branding & legal settings
+            Route::get('settings/branding', [SiteSettingsController::class, 'index'])->name('settings.branding')->middleware($p('settings', 'read'));
+            Route::match(['put', 'patch'], 'settings/branding', [SiteSettingsController::class, 'update'])->name('settings.branding.update')->middleware($p('settings', 'update'));
             // Settings
             Route::get('settings', [SettingController::class, 'index'])->name('settings.index')->middleware($p('settings', 'read'));
             Route::get('settings/create', [SettingController::class, 'create'])->name('settings.create')->middleware($p('settings', 'create'));

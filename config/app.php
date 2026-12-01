@@ -118,18 +118,18 @@ return [
     'social' => [
         'x' => [
             'label' => 'X',
-            'url' => env('SOCIAL_X_URL', 'https://x.com/bpaparthotel'),
-            'handle' => env('SOCIAL_X_HANDLE', '@bpaparthotel'),
+            'url' => env('SOCIAL_X_URL', ''),
+            'handle' => env('SOCIAL_X_HANDLE', ''),
         ],
         'instagram' => [
             'label' => 'Instagram',
-            'url' => env('SOCIAL_INSTAGRAM_URL', 'https://instagram.com/brickspoint_asokoro'),
-            'handle' => env('SOCIAL_INSTAGRAM_HANDLE', '@brickspoint_asokoro'),
+            'url' => env('SOCIAL_INSTAGRAM_URL', ''),
+            'handle' => env('SOCIAL_INSTAGRAM_HANDLE', ''),
         ],
         'facebook' => [
             'label' => 'Facebook',
-            'url' => env('SOCIAL_FACEBOOK_URL', 'https://fb.com/bpaparthotel'),
-            'handle' => env('SOCIAL_FACEBOOK_HANDLE', '@bpaparthotel'),
+            'url' => env('SOCIAL_FACEBOOK_URL', ''),
+            'handle' => env('SOCIAL_FACEBOOK_HANDLE', ''),
         ],
         'linkedin' => [
             'label' => 'LinkedIn',

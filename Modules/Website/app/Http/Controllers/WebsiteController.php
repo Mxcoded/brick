@@ -37,7 +37,6 @@ use Modules\Website\Models\NewsletterSubscriber;
 use Modules\Website\Models\OffersPage;
 use Modules\Website\Models\Room;
 use Modules\Website\Models\RoomType;
-use Modules\Website\Models\Settings;
 use Modules\Website\Models\Testimonial;
 use Modules\Website\Services\BookingCartService;
 use Modules\Website\Services\BookingDraftService;
@@ -48,9 +47,39 @@ use Modules\Website\Services\WebsiteRateService;
 
 class WebsiteController extends Controller
 {
+    /**
+     * Settings-driven web app manifest for the current domain.
+     */
+    public function manifest()
+    {
+        $name = (string) setting('hotel_name', 'Your Hotel');
+        $manifest = [
+            'name' => $name,
+            'short_name' => (string) setting('short_name', $name),
+            'description' => (string) setting('description', ''),
+            'start_url' => url('/'),
+            'scope' => url('/'),
+            'display' => 'standalone',
+            'background_color' => '#ffffff',
+            'theme_color' => (string) setting('theme_color', '#C8A165'),
+        ];
+
+        if (setting('favicon')) {
+            $manifest['icons'] = [
+                [
+                    'src' => setting_image_url(setting('favicon')),
+                    'sizes' => 'any',
+                    'type' => 'image/png',
+                ],
+            ];
+        }
+
+        return response()->json($manifest, 200, ['Content-Type' => 'application/manifest+json']);
+    }
+
     public function index(GoogleReviewsService $googleReviews)
     {
-        $settings = Settings::pluck('value', 'key')->toArray();
+        $settings = site_settings();
 
         $featuredRooms = RoomType::where('is_featured', true)
             ->where('is_active', true)
@@ -70,9 +99,9 @@ class WebsiteController extends Controller
         $averageRating = round($stayReviews->avg('rating'), 1);
         $reviewCount = $stayReviews->count();
 
-        $meta_description = 'Brickspoint Boutique Aparthotel — the best boutique hotel in Asokoro, Abuja. Experience luxury short & long stays with world-class amenities, exceptional service, and a home away from home in Nigeria\'s capital.';
-        $meta_keywords = 'best boutique hotel Asokoro Abuja, luxury apart-hotel Nigeria, Brickspoint Abuja, Asokoro hotel, short let Abuja, extended stay Abuja, corporate housing Abuja, Abuja aparthotel, premium accommodation Abuja';
-        $og_title = config('app.name', 'Brickspoint Boutique Aparthotel').' — Best Boutique Hotel in Asokoro, Abuja';
+        $meta_description = (string) setting('description', '');
+        $meta_keywords = (string) setting('keywords', '');
+        $og_title = site_title('Home');
 
         return view('website::index', compact('settings', 'featuredRooms', 'testimonials', 'restaurantReviews', 'eventReviews', 'dining', 'googleReviewsData', 'averageRating', 'reviewCount', 'meta_description', 'meta_keywords', 'og_title'));
     }
@@ -139,9 +168,9 @@ class WebsiteController extends Controller
         $checkIn = $request->check_in;
         $checkOut = $request->check_out;
 
-        $meta_description = 'Browse our premium rooms, suites, and serviced apartments at Brickspoint Boutique Aparthotel in Asokoro, Abuja. Find the perfect accommodation — from deluxe rooms to presidential suites — for your stay in Nigeria\'s capital.';
-        $meta_keywords = 'rooms Asokoro Abuja, suites Abuja, serviced apartments Abuja, luxury hotel rooms Abuja, Brickspoint suites, presidential suite Abuja, deluxe room Abuja';
-        $og_title = 'Rooms & Suites — Brickspoint Boutique Aparthotel Asokoro, Abuja';
+        $meta_description = (string) setting('description', '');
+        $meta_keywords = (string) setting('keywords', '');
+        $og_title = site_title('Rooms & Suites');
 
         return view('website::rooms', compact('roomTypes', 'checkIn', 'checkOut', 'meta_description', 'meta_keywords', 'og_title'));
     }
@@ -162,10 +191,10 @@ class WebsiteController extends Controller
             ->take(3)
             ->get();
 
-        $meta_description = strip_tags($roomType->short_description ?? $roomType->description ?? '').' — Book the '.$roomType->name.' at Brickspoint Boutique Aparthotel, Abuja.';
-        $meta_keywords = strtolower($roomType->name).', '.($roomType->amenities->pluck('name')->implode(', ') ?? 'luxury rooms Abuja');
-        $og_title = $roomType->name.' — '.config('app.name', 'Brickspoint Boutique Aparthotel');
-        $og_image = $roomType->images->first()?->url ?? asset('images/og-default.jpg');
+        $meta_description = strip_tags($roomType->short_description ?? $roomType->description ?? setting('description', ''));
+        $meta_keywords = trim(strtolower($roomType->name).', '.$roomType->amenities->pluck('name')->implode(', '), ', ');
+        $og_title = site_title($roomType->name);
+        $og_image = setting_image_url($roomType->images->first()?->url ?? setting('share_image'));
 
         return view('website::room-details', compact('roomType', 'relatedRooms', 'meta_description', 'meta_keywords', 'og_title', 'og_image'));
     }
@@ -194,12 +223,9 @@ class WebsiteController extends Controller
         $viewData = compact('guest', 'draft');
         $viewData['addons'] = Addon::active()->ordered()->get();
 
-        $meta_description = 'Book your stay at Brickspoint Boutique Aparthotel in Asokoro, Abuja — the best boutique hotel in Nigeria\'s capital. Secure your room, suite, or apartment with our easy online reservation system.';
-        $meta_keywords = 'book hotel Abuja, apart-hotel reservation, online booking Abuja, Brickspoint booking, Asokoro hotel booking';
-        $og_title = 'Book Your Stay — Brickspoint Boutique Aparthotel Asokoro, Abuja';
-        $viewData['meta_description'] = $meta_description;
-        $viewData['meta_keywords'] = $meta_keywords;
-        $viewData['og_title'] = $og_title;
+        $viewData['meta_description'] = (string) setting('description', '');
+        $viewData['meta_keywords'] = (string) setting('keywords', '');
+        $viewData['og_title'] = site_title('Book Your Stay');
 
         // If cart has items, use cart-based booking flow
         if (! empty($cart['items'])) {
@@ -819,11 +845,11 @@ class WebsiteController extends Controller
     public function amenities()
     {
         $amenities = Amenity::all();
-        $settings = Settings::pluck('value', 'key')->toArray();
+        $settings = site_settings();
 
-        $meta_description = 'Discover the world-class amenities at Brickspoint Boutique Aparthotel in Asokoro, Abuja. From free Wi-Fi and fitness centre to restaurant, room service, and airport shuttle — everything you need for a perfect stay.';
-        $meta_keywords = 'amenities Asokoro Abuja, hotel amenities Abuja, apart-hotel services, free Wi-Fi hotel Abuja, fitness centre Abuja, Brickspoint amenities';
-        $og_title = 'Amenities — Brickspoint Boutique Aparthotel Asokoro, Abuja';
+        $meta_description = (string) setting('description', '');
+        $meta_keywords = (string) setting('keywords', '');
+        $og_title = site_title('Amenities');
 
         return view('website::amenities', compact('amenities', 'settings', 'meta_description', 'meta_keywords', 'og_title'));
     }
@@ -832,9 +858,9 @@ class WebsiteController extends Controller
     {
         $settings = $this->getSettings();
 
-        $meta_description = 'Visit Brickspoint Boutique Aparthotel at 24 Jose Marti Crescent, Asokoro, Abuja — the best boutique hotel in Nigeria\'s capital. Find directions, map, and information about our prime location in the heart of Abuja.';
-        $meta_keywords = 'Brickspoint location Asokoro Abuja, apart-hotel Abuja address, Asokoro hotel, map Abuja hotel, Abuja Nigeria hotel location, 24 Jose Marti Crescent';
-        $og_title = 'Our Location — Brickspoint Boutique Aparthotel Asokoro, Abuja';
+        $meta_description = (string) setting('description', '');
+        $meta_keywords = (string) setting('keywords', '');
+        $og_title = site_title('Our Location');
 
         return view('website::location', compact('settings', 'meta_description', 'meta_keywords', 'og_title'));
     }
@@ -843,9 +869,9 @@ class WebsiteController extends Controller
     {
         $settings = $this->getSettings();
 
-        $meta_description = 'Get in touch with Brickspoint Boutique Aparthotel in Asokoro, Abuja — the best boutique hotel in Nigeria\'s capital. Contact us for reservations at +234 809 999 9627, enquiries, or special requests.';
-        $meta_keywords = 'contact Brickspoint Asokoro, Abuja hotel contact, apart-hotel enquiries, book hotel Abuja, Brickspoint address Asokoro, 24 Jose Marti Crescent';
-        $og_title = 'Contact Us — Brickspoint Boutique Aparthotel Asokoro, Abuja';
+        $meta_description = (string) setting('description', '');
+        $meta_keywords = (string) setting('keywords', '');
+        $og_title = site_title('Contact Us');
 
         return view('website::contact', compact('settings', 'meta_description', 'meta_keywords', 'og_title'));
     }
@@ -1003,7 +1029,7 @@ class WebsiteController extends Controller
 
         // Send contact email to admin
         try {
-            $adminEmail = config('mail.from.address', 'info@brickspoint.com');
+            $adminEmail = setting('email', config('mail.from.address'));
             Mail::to($adminEmail)->send(new ContactMessageReceived($validated));
         } catch (\Exception $e) {
             Log::error('Contact Email Failed: '.$e->getMessage());
@@ -1166,9 +1192,9 @@ class WebsiteController extends Controller
     {
         $settings = $this->getSettings();
 
-        $meta_description = 'Learn about Brickspoint Boutique Aparthotel — the best boutique hotel in Asokoro, Abuja. Discover our story, our commitment to excellence, and why we are the premier choice for luxury short and long stays in Nigeria\'s capital.';
-        $meta_keywords = 'about Brickspoint Abuja, boutique hotel Asokoro story, Abuja apart-hotel, luxury hotel Abuja, Brickspoint history';
-        $og_title = 'About Us — Brickspoint Boutique Aparthotel Asokoro, Abuja';
+        $meta_description = (string) setting('description', '');
+        $meta_keywords = (string) setting('keywords', '');
+        $og_title = site_title('About Us');
 
         return view('website::about', compact('settings', 'meta_description', 'meta_keywords', 'og_title'));
     }
@@ -1192,9 +1218,9 @@ class WebsiteController extends Controller
         $eventCount = Testimonial::approved()->event()->count();
         $totalCount = $stayCount + $restaurantCount + $eventCount;
 
-        $meta_description = "Read genuine $typeLabel reviews from guests at Brickspoint Boutique Aparthotel in Asokoro, Abuja. See why we are rated as the best boutique hotel in Nigeria's capital.";
-        $meta_keywords = "Brickspoint reviews, Asokoro hotel reviews, $typeLabel reviews Abuja, boutique hotel Abuja reviews, guest testimonials Abuja";
-        $og_title = "$typeLabel Reviews — Brickspoint Boutique Aparthotel Asokoro, Abuja";
+        $meta_description = (string) setting('description', '');
+        $meta_keywords = (string) setting('keywords', '');
+        $og_title = site_title("$typeLabel Reviews");
 
         return view('website::testimonials', compact('settings', 'reviews', 'type', 'typeLabel', 'stayCount', 'restaurantCount', 'eventCount', 'totalCount', 'presetLocation', 'meta_description', 'meta_keywords', 'og_title'));
     }
@@ -1268,26 +1294,26 @@ class WebsiteController extends Controller
      */
     public function dining()
     {
-        $settings = Settings::pluck('value', 'key')->toArray();
+        $settings = site_settings();
 
         $diningOptions = Dining::all();
 
         $restaurantReviews = Testimonial::approved()->restaurant()->latest()->get();
 
-        $meta_description = 'Explore exquisite dining at Brickspoint Boutique Aparthotel in Asokoro, Abuja. Enjoy world-class cuisine at our on-site restaurant, bar, and dining venues — the best dining experience in Abuja.';
-        $meta_keywords = 'dining Asokoro Abuja, restaurant Abuja, Brickspoint restaurant, fine dining Abuja, best restaurant Abuja, apart-hotel dining Abuja';
-        $og_title = 'Dining — Brickspoint Boutique Aparthotel Asokoro, Abuja';
+        $meta_description = (string) setting('description', '');
+        $meta_keywords = (string) setting('keywords', '');
+        $og_title = site_title('Dining');
 
         return view('website::dining', compact('settings', 'diningOptions', 'restaurantReviews', 'meta_description', 'meta_keywords', 'og_title'));
     }
 
     public function diningMenu(Dining $dining)
     {
-        $settings = Settings::pluck('value', 'key')->toArray();
+        $settings = site_settings();
 
-        $meta_description = 'View the menu for '.$dining->name.' at Brickspoint Boutique Aparthotel in Asokoro, Abuja. Explore our carefully curated dishes and culinary offerings.';
-        $meta_keywords = $dining->name.' menu, dining Asokoro Abuja, restaurant menu Abuja, Brickspoint dining';
-        $og_title = $dining->name.' Menu — Brickspoint Boutique Aparthotel Asokoro';
+        $meta_description = trim((string) ($dining->description ?? setting('description', '')));
+        $meta_keywords = $dining->name.' menu, '.setting('keywords', '');
+        $og_title = site_title($dining->name.' Menu');
 
         return view('website::menu', compact('settings', 'dining', 'meta_description', 'meta_keywords', 'og_title'));
     }
@@ -1298,7 +1324,7 @@ class WebsiteController extends Controller
             ['id' => 1],
             [
                 'hero_title' => 'Exclusive Offers',
-                'hero_subtitle' => 'Brickspoint ApartHotel',
+                'hero_subtitle' => setting('hotel_name', 'Your Hotel'),
                 'intro_heading' => 'Special Packages & Deals',
                 'intro_description' => 'Discover our latest offers and experience great savings on your stay.',
             ]
@@ -1306,11 +1332,11 @@ class WebsiteController extends Controller
 
         $page->load('offers');
 
-        $settings = Settings::pluck('value', 'key')->toArray();
+        $settings = site_settings();
 
-        $meta_description = 'Discover exclusive offers and special packages at Brickspoint Boutique Aparthotel in Asokoro, Abuja. Save on your next luxury stay at the best boutique hotel in Nigeria\'s capital.';
-        $meta_keywords = 'hotel deals Abuja, apart-hotel offers, Brickspoint promotions, Abuja hotel packages, Asokoro hotel deals, luxury stay Abuja';
-        $og_title = 'Offers & Deals — Brickspoint Boutique Aparthotel Asokoro, Abuja';
+        $meta_description = (string) setting('description', '');
+        $meta_keywords = (string) setting('keywords', '');
+        $og_title = site_title('Offers & Deals');
 
         return view('website::offers', compact('page', 'settings', 'meta_description', 'meta_keywords', 'og_title'));
     }
@@ -1329,11 +1355,11 @@ class WebsiteController extends Controller
 
         $page->load('items');
 
-        $settings = Settings::pluck('value', 'key')->toArray();
+        $settings = site_settings();
 
-        $meta_description = 'Explore the premium facilities at Brickspoint Boutique Aparthotel in Asokoro, Abuja — state-of-the-art gym, exquisite restaurant, versatile meeting rooms, and world-class amenities. The best boutique hotel experience in Nigeria\'s capital.';
-        $meta_keywords = 'hotel facilities Asokoro Abuja, apart-hotel amenities, Brickspoint gym, meeting rooms Abuja, Abuja hotel services, best hotel facilities Abuja, boutique hotel amenities';
-        $og_title = 'Facilities — Brickspoint Boutique Aparthotel Asokoro, Abuja';
+        $meta_description = (string) setting('description', '');
+        $meta_keywords = (string) setting('keywords', '');
+        $og_title = site_title('Facilities');
 
         return view('website::facilities', compact('page', 'settings', 'meta_description', 'meta_keywords', 'og_title'));
     }
@@ -1441,7 +1467,7 @@ class WebsiteController extends Controller
      */
     protected function getSettings()
     {
-        return Settings::pluck('value', 'key')->toArray();
+        return site_settings();
     }
 
     /**
@@ -2093,24 +2119,24 @@ class WebsiteController extends Controller
         if (! $page) {
             $page = MeetingPage::create([
                 'hero_title' => 'Meetings & Events Space',
-                'hero_subtitle' => 'Brickspoint ApartHotel',
+                'hero_subtitle' => setting('hotel_name', 'Your Hotel'),
                 'hero_description' => 'Discover our versatile meeting and event spaces, equipped with modern facilities and dedicated service.',
                 'is_published' => true,
             ]);
         }
 
-        $settings = Settings::pluck('value', 'key')->toArray();
+        $settings = site_settings();
 
-        $meta_description = 'Host your meetings and events at Brickspoint Boutique Aparthotel in Asokoro, Abuja. Versatile event spaces, modern facilities, and dedicated service for conferences, weddings, and private events in Nigeria\'s capital.';
-        $meta_keywords = 'meeting rooms Asokoro Abuja, event venue Abuja, conference facilities Abuja, Brickspoint meetings, wedding venue Abuja, corporate events Abuja';
-        $og_title = 'Meetings & Events — Brickspoint Boutique Aparthotel Asokoro, Abuja';
+        $meta_description = (string) setting('description', '');
+        $meta_keywords = (string) setting('keywords', '');
+        $og_title = site_title('Meetings & Events');
 
         return view('website::meetings', compact('page', 'settings', 'meta_description', 'meta_keywords', 'og_title'));
     }
 
     public function meetingEnquiry()
     {
-        $settings = Settings::pluck('value', 'key')->toArray();
+        $settings = site_settings();
 
         return view('website::meeting-enquiry', compact('settings'));
     }
@@ -2255,7 +2281,7 @@ class WebsiteController extends Controller
     public function eventLead($slug)
     {
         $event = LeadEvent::where('slug', $slug)->where('is_active', true)->firstOrFail();
-        $settings = Settings::pluck('value', 'key')->toArray();
+        $settings = site_settings();
 
         return view('website::event-lead', compact('event', 'settings'));
     }

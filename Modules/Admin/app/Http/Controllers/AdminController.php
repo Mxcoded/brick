@@ -941,6 +941,7 @@ class AdminController extends Controller
         );
 
         cache()->forget('app.theme');
+        flush_site_settings();
 
         return redirect()->route('admin.appearance')
             ->with('success', 'Theme updated successfully.');
@@ -960,6 +961,7 @@ class AdminController extends Controller
         );
 
         cache()->forget('app.logo');
+        flush_site_settings();
 
         return redirect()->route('admin.appearance')
             ->with('success', 'Logo uploaded successfully.');
@@ -972,6 +974,7 @@ class AdminController extends Controller
             Storage::disk('public')->delete($logo->value);
             $logo->delete();
             cache()->forget('app.logo');
+            flush_site_settings();
         }
 
         return redirect()->route('admin.appearance')

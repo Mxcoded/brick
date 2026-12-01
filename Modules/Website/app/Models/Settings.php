@@ -18,6 +18,7 @@ class Settings extends Model implements AuditableContract
      */
     protected $fillable = [
         'key',
+        'domain',
         'value',
         'type',
     ];

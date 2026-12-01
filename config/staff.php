@@ -11,5 +11,5 @@ return [
     |
     */
 
-    'hr_email' => env('HR_EMAIL', 'hr@brickspoint.com'),
+    'hr_email' => env('HR_EMAIL'),
 ];

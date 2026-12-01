@@ -6,11 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>{{ config('app.name', 'Brickspoint ApartHotel') }} — @yield('title')</title>
-    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon-32x32.png') }}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('images/favicon-16x16.png') }}">
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/apple-touch-icon.png') }}">
+    @php
+        $guestSiteName = (string) setting('hotel_name', 'Your Hotel');
+        $guestFavicon = setting_image_url(setting('favicon'), 'favicon.ico');
+    @endphp
+    <title>{{ site_title(trim((string) $__env->yieldContent('title')) ?: 'Home') }}</title>
+    <meta name="description" content="{{ $meta_description ?? setting('description', '') }}">
+    <link rel="icon" href="{{ $guestFavicon }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ $guestFavicon }}">
+    <link rel="manifest" href="{{ route('website.manifest') }}">
     <link rel="preconnect" href="https://fonts.bunny.net">
     @vite(['resources/sass/app.scss'])
     <link rel="preload" href="https://fonts.bunny.net/css?family=Montserrat:400,500,600,700|Playfair+Display:400,500,700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
@@ -23,6 +27,13 @@
             --color-dark-gray: #333333;
             --color-soft-neutral: #F5F5F0;
             --font-primary: 'Proxima Nova', Arial, Helvetica, sans-serif;
+        }
+
+        .site-brand-text {
+            color: var(--color-white);
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
         }
 
         @font-face {
@@ -137,8 +148,11 @@
         <nav class="navbar navbar-expand-lg navbar-dark guest-navbar">
             <div class="container">
                 <a class="navbar-brand d-flex align-items-center" href="{{ route('website.home') }}">
-                    <img src="{{ Storage::url($settings['logo'] ?? 'images/brickspoint_logo.png') }}"
-                        alt="Brickspoint ApartHotel">
+                    @if (setting('logo'))
+                        <img src="{{ setting_image_url(setting('logo')) }}" alt="{{ $guestSiteName }}">
+                    @else
+                        <span class="site-brand-text">{{ $guestSiteName }}</span>
+                    @endif
                 </a>
 
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#guestNavbar"
@@ -180,7 +194,7 @@
         <footer class="guest-footer">
             <div class="container text-center">
                 <p class="mb-0">
-                    &copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.
+                    &copy; {{ date('Y') }} {{ setting('copyright_text', $guestSiteName) }}. All rights reserved.
                     &mdash; <a href="{{ route('website.home') }}">Back to Website</a>
                 </p>
             </div>

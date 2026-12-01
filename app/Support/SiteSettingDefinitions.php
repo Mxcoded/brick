@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Support;
+
+class SiteSettingDefinitions
+{
+    /**
+     * Branding and legal settings exposed on the admin "Branding & legal" page.
+     *
+     * @return array<string, array{label: string, type: string, help?: string}>
+     */
+    public static function all(): array
+    {
+        return [
+            'hotel_name' => ['label' => 'Hotel name', 'type' => 'text'],
+            'short_name' => ['label' => 'Short name', 'type' => 'text', 'help' => 'Used by the browser app manifest.'],
+            'title_template' => ['label' => 'Page title template', 'type' => 'text', 'help' => 'Available placeholders: {title}, {hotel_name}, {city}.'],
+            'description' => ['label' => 'Site description', 'type' => 'textarea'],
+            'keywords' => ['label' => 'Meta keywords', 'type' => 'textarea'],
+            'footer_description' => ['label' => 'Footer description', 'type' => 'textarea'],
+            'copyright_text' => ['label' => 'Copyright text', 'type' => 'text'],
+            'address' => ['label' => 'Address', 'type' => 'textarea'],
+            'city' => ['label' => 'City', 'type' => 'text'],
+            'country' => ['label' => 'Country', 'type' => 'text'],
+            'postal_code' => ['label' => 'Postal code', 'type' => 'text'],
+            'geo_region' => ['label' => 'Geo region', 'type' => 'text', 'help' => 'For example, the state or region code.'],
+            'geo_latitude' => ['label' => 'Latitude', 'type' => 'text'],
+            'geo_longitude' => ['label' => 'Longitude', 'type' => 'text'],
+            'phone' => ['label' => 'Phone', 'type' => 'text'],
+            'phone_2' => ['label' => 'Additional phone', 'type' => 'text'],
+            'email' => ['label' => 'Email', 'type' => 'email'],
+            'email_2' => ['label' => 'Additional email', 'type' => 'email'],
+            'check_in_time' => ['label' => 'Check-in time', 'type' => 'text', 'help' => 'For example, 15:00.'],
+            'check_out_time' => ['label' => 'Check-out time', 'type' => 'text', 'help' => 'For example, 12:00.'],
+            'logo' => ['label' => 'Logo', 'type' => 'image'],
+            'favicon' => ['label' => 'Favicon', 'type' => 'image'],
+            'share_image' => ['label' => 'Social share image', 'type' => 'image', 'help' => 'Recommended size: 1200x630 pixels.'],
+            'social_facebook' => ['label' => 'Facebook URL', 'type' => 'url'],
+            'social_instagram' => ['label' => 'Instagram URL', 'type' => 'url'],
+            'social_x' => ['label' => 'X URL', 'type' => 'url'],
+            'google_business_profile_url' => ['label' => 'Google Business Profile URL', 'type' => 'url'],
+            'google_maps_url' => ['label' => 'Google Maps URL', 'type' => 'url'],
+            'branch_primary_name' => ['label' => 'Primary branch name', 'type' => 'text'],
+            'branch_primary_address' => ['label' => 'Primary branch address', 'type' => 'text'],
+            'branch_primary_url' => ['label' => 'Primary branch URL', 'type' => 'url'],
+            'branch_secondary_name' => ['label' => 'Secondary branch name', 'type' => 'text'],
+            'branch_secondary_address' => ['label' => 'Secondary branch address', 'type' => 'text'],
+            'branch_secondary_url' => ['label' => 'Secondary branch URL', 'type' => 'url'],
+            'theme_color' => ['label' => 'Theme colour', 'type' => 'text'],
+            'powered_by_enabled' => ['label' => 'Show "Powered by INNCORE" credit', 'type' => 'boolean'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function validationRules(): array
+    {
+        $rules = [];
+
+        foreach (self::all() as $key => $definition) {
+            $rules[$key] = match ($definition['type']) {
+                'image' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:2048',
+                'email' => 'nullable|email|max:255',
+                'url' => 'nullable|url|max:2048',
+                'textarea' => 'nullable|string|max:5000',
+                'boolean' => 'nullable|boolean',
+                default => 'nullable|string|max:255',
+            };
+        }
+
+        $rules['share_image'] = 'nullable|file|mimes:jpg,jpeg,png,webp|max:2048|dimensions:min_width=1200,min_height=630';
+        $rules['domain'] = 'nullable|string|max:255|regex:/^[a-z0-9.\-]+$/i';
+
+        return $rules;
+    }
+}

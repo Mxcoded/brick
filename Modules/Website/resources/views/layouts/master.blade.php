@@ -7,13 +7,32 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
-    <title>{{ config('app.name', 'Brickspoint ApartHotel') }} — @yield('title')</title>
+    @php
+        $siteName = (string) setting('hotel_name', 'Your Hotel');
+        $siteCity = (string) setting('city', '');
+        $siteCountry = (string) setting('country', '');
+        $siteDescription = (string) setting('description', '');
+        $siteKeywords = (string) setting('keywords', '');
+        $sitePhone = (string) setting('phone', '');
+        $siteEmail = (string) setting('email', '');
+        $siteAddress = (string) setting('address', '');
+        $pageTitle = trim((string) $__env->yieldContent('title')) ?: 'Home';
+        $resolvedTitle = site_title($pageTitle);
+        $descriptionText = $meta_description ?? $description ?? $siteDescription;
+        $keywordsText = $meta_keywords ?? $keywords ?? $siteKeywords;
+        $ogTitle = $og_title ?? $resolvedTitle;
+        $ogDescription = $og_description ?? $descriptionText;
+        $ogImage = setting_image_url($og_image ?? setting('share_image') ?? setting('logo'));
+        $faviconUrl = setting_image_url(setting('favicon'), 'favicon.ico');
+        $latitude = (string) setting('geo_latitude', '');
+        $longitude = (string) setting('geo_longitude', '');
+    @endphp
 
-    <meta name="description"
-        content="{{ $meta_description ?? ($description ?? 'Brickspoint Boutique Aparthotel in Asokoro, Abuja — the finest luxury apart-hotel in Nigeria. Premium short & long stays, world-class dining, and exceptional service in the heart of Abuja.') }}">
-    <meta name="keywords"
-        content="{{ $meta_keywords ?? ($keywords ?? 'boutique hotel Abuja, best hotel in Asokoro Abuja, luxury apart-hotel Nigeria, short let Abuja, Brickspoint Abuja, Asokoro hotel, luxury accommodation Abuja, apart-hotel Nigeria, Abuja boutique hotel, extended stay Abuja, corporate housing Abuja') }}">
-    <meta name="author" content="{{ $author ?? config('app.name') }}">
+    <title>{{ $resolvedTitle }}</title>
+
+    <meta name="description" content="{{ $descriptionText }}">
+    <meta name="keywords" content="{{ $keywordsText }}">
+    <meta name="author" content="{{ $author ?? $siteName }}">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="{{ url()->current() }}">
 
@@ -23,39 +42,47 @@
 
     <!-- Open Graph -->
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="{{ config('app.name') }}">
-    <meta property="og:title"
-        content="{{ $og_title ?? config('app.name', 'Brickspoint ApartHotel') . ' — ' . ($__env->yieldContent('title') ?? 'Home') }}">
-    <meta property="og:description"
-        content="{{ $og_description ?? ($meta_description ?? ($description ?? 'Brickspoint Boutique Aparthotel in Asokoro, Abuja — the finest luxury apart-hotel in Nigeria. Premium short & long stays with world-class amenities.')) }}">
+    <meta property="og:site_name" content="{{ $siteName }}">
+    <meta property="og:title" content="{{ $ogTitle }}">
+    <meta property="og:description" content="{{ $ogDescription }}">
     <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:image" content="{{ $og_image ?? asset('images/og-default.jpg') }}">
+    <meta property="og:image" content="{{ $ogImage }}">
     <meta property="og:locale" content="en_NG">
-    <meta property="og:phone_number" content="+2348099999627">
-    <meta property="og:street_address" content="24 Jose Marti Crescent">
-    <meta property="og:locality" content="Asokoro, Abuja">
-    <meta property="og:country_name" content="Nigeria">
+    @if ($sitePhone !== '')
+        <meta property="og:phone_number" content="{{ $sitePhone }}">
+    @endif
+    @if ($siteAddress !== '')
+        <meta property="og:street_address" content="{{ $siteAddress }}">
+    @endif
+    @if ($siteCity !== '')
+        <meta property="og:locality" content="{{ $siteCity }}">
+    @endif
+    @if ($siteCountry !== '')
+        <meta property="og:country_name" content="{{ $siteCountry }}">
+    @endif
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title"
-        content="{{ $og_title ?? config('app.name', 'Brickspoint ApartHotel') . ' — ' . ($__env->yieldContent('title') ?? 'Home') }}">
-    <meta name="twitter:description"
-        content="{{ $og_description ?? ($meta_description ?? ($description ?? 'Brickspoint Boutique Aparthotel in Asokoro, Abuja — the finest luxury apart-hotel in Nigeria.')) }}">
-    <meta name="twitter:image" content="{{ $og_image ?? asset('images/og-default.jpg') }}">
+    <meta name="twitter:title" content="{{ $ogTitle }}">
+    <meta name="twitter:description" content="{{ $ogDescription }}">
+    <meta name="twitter:image" content="{{ $ogImage }}">
 
     <!-- Geo Tags -->
-    <meta name="geo.region" content="NG-FC">
-    <meta name="geo.placename" content="Asokoro, Abuja">
-    <meta name="geo.position" content="9.0387;7.4965">
-    <meta name="ICBM" content="9.0387, 7.4965">
+    @if (setting('geo_region'))
+        <meta name="geo.region" content="{{ setting('geo_region') }}">
+    @endif
+    @if ($siteCity !== '')
+        <meta name="geo.placename" content="{{ $siteCity }}">
+    @endif
+    @if ($latitude !== '' && $longitude !== '')
+        <meta name="geo.position" content="{{ $latitude }};{{ $longitude }}">
+        <meta name="ICBM" content="{{ $latitude }}, {{ $longitude }}">
+    @endif
 
     <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon-32x32.png') }}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('images/favicon-16x16.png') }}">
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/apple-touch-icon.png') }}">
-    <link rel="manifest" href="{{ asset('site.webmanifest') }}">
+    <link rel="icon" href="{{ $faviconUrl }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ $faviconUrl }}">
+    <link rel="manifest" href="{{ route('website.manifest') }}">
 
     <!-- Preconnect to CDNs -->
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -238,6 +265,21 @@
             padding: 0;
             position: relative;
             z-index: 1060;
+        }
+
+        .site-brand-text {
+            display: inline-block;
+            color: #fff;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            line-height: 1.1;
+        }
+
+        .footer-logo.site-brand-text {
+            font-size: 1.5rem;
+            max-width: 220px;
         }
 
         .navbar-brand img {
@@ -1014,9 +1056,13 @@
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark" id="siteNavbar">
             <div class="container">
                 <a class="navbar-brand d-flex align-items-center" href="{{ route('website.home') }}">
-                    <img src="{{ Storage::url($settings['logo'] ?? 'images/brickspoint_logo.png') }}"
-                        alt="Brickspoint ApartHotel" class="d-inline-block" width="80" height="80"
-                        style="width: auto; height: 80px; object-fit: contain;">
+                    @if (setting('logo'))
+                        <img src="{{ setting_image_url(setting('logo')) }}" alt="{{ $siteName }}"
+                            class="d-inline-block" width="80" height="80"
+                            style="width: auto; height: 80px; object-fit: contain;">
+                    @else
+                        <span class="site-brand-text">{{ $siteName }}</span>
+                    @endif
                 </a>
 
                 <button class="navbar-toggler" type="button" id="navToggler" aria-label="Toggle navigation">
@@ -1079,26 +1125,29 @@
                                         <i class="fas fa-building me-2" style="color: #C8A165;"></i>All Locations
                                     </a>
                                 </li>
-                                <li>
-                                    <hr class="dropdown-divider">
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="{{ route('website.location') }}#asokoro">
-                                        <i class="fas fa-location-dot me-2" style="color: #28a745;"></i>Brickspoint
-                                        Asokoro
-                                        <small class="d-block ps-4" style="color: rgba(255,255,255,0.5);">24 Jose
-                                            Marti Crescent</small>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="https://brickspoint.ng" target="_blank"
-                                        rel="noopener noreferrer">
-                                        <i class="fas fa-location-dot me-2" style="color: #17a2b8;"></i>Brickspoint
-                                        Wuse II
-                                        <small class="d-block ps-4" style="color: rgba(255,255,255,0.5);">11 Adzope
-                                            Crescent <i class="fas fa-external-link-alt ms-1 small"></i></small>
-                                    </a>
-                                </li>
+                                @foreach (['primary', 'secondary'] as $branch)
+                                    @php
+                                        $branchName = (string) setting("branch_{$branch}_name", '');
+                                        $branchAddress = (string) setting("branch_{$branch}_address", '');
+                                        $branchUrl = (string) setting("branch_{$branch}_url", '');
+                                    @endphp
+                                    @if ($branchName !== '')
+                                        <li>
+                                            <hr class="dropdown-divider">
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item"
+                                                href="{{ $branchUrl !== '' ? $branchUrl : route('website.location') }}"
+                                                @if ($branchUrl !== '') target="_blank" rel="noopener noreferrer" @endif>
+                                                <i class="fas fa-location-dot me-2" style="color: #28a745;"></i>{{ $branchName }}
+                                                @if ($branchAddress !== '')
+                                                    <small class="d-block ps-4"
+                                                        style="color: rgba(255,255,255,0.5);">{{ $branchAddress }}</small>
+                                                @endif
+                                            </a>
+                                        </li>
+                                    @endif
+                                @endforeach
                             </ul>
                         </li>
                         <li class="nav-item dropdown">
@@ -1169,24 +1218,28 @@
 
                             {{-- Mobile Contact Info --}}
                             <div class="mobile-contact-info">
-                                <div class="mobile-contact-item">
-                                    <i class="fas fa-phone"></i>
-                                    <a href="tel:+2348099999627">+234 809 999 9627</a>
-                                </div>
-                                <div class="mobile-contact-item">
-                                    <i class="fas fa-envelope"></i>
-                                    <a href="mailto:rsv@brickspoint.com">rsv@brickspoint.com</a>
-                                </div>
+                                @if ($sitePhone !== '')
+                                    <div class="mobile-contact-item">
+                                        <i class="fas fa-phone"></i>
+                                        <a href="tel:{{ preg_replace('/[^+0-9]/', '', $sitePhone) }}">{{ $sitePhone }}</a>
+                                    </div>
+                                @endif
+                                @if ($siteEmail !== '')
+                                    <div class="mobile-contact-item">
+                                        <i class="fas fa-envelope"></i>
+                                        <a href="mailto:{{ $siteEmail }}">{{ $siteEmail }}</a>
+                                    </div>
+                                @endif
                             </div>
 
                             {{-- Mobile Social Links --}}
                             <div class="mobile-social-links">
-                                <a href="https://fb.com/bpaparthotel" aria-label="Facebook"><i
-                                        class="fab fa-facebook-f"></i></a>
-                                <a href="https://instagram.com/brickspoint_asokoro" aria-label="Instagram"><i
-                                        class="fab fa-instagram"></i></a>
-                                <a href="https://x.com/bpaparthotel" aria-label="Twitter"><i
-                                        class="fab fa-x-twitter"></i></a>
+                                @foreach (['social_facebook' => 'Facebook', 'social_instagram' => 'Instagram', 'social_x' => 'X'] as $socialKey => $socialLabel)
+                                    @if (setting($socialKey))
+                                        <a href="{{ setting($socialKey) }}" aria-label="{{ $socialLabel }}"><i
+                                                class="fab {{ $socialKey === 'social_facebook' ? 'fa-facebook-f' : ($socialKey === 'social_instagram' ? 'fa-instagram' : 'fa-x-twitter') }}"></i></a>
+                                    @endif
+                                @endforeach
                             </div>
                         </div>
                     @else
@@ -1226,16 +1279,27 @@
         <div class="container">
             <div class="row g-4">
                 <div class="col-lg-4">
-                    <img src="{{ Storage::url($settings['logo'] ?? 'images/brickspoint_logo.png') }}"
-                        alt="Brickspoint Logo" class="footer-logo" width="140" height="70">
-                    <p class="text-muted-footer">Experience the pinnacle of luxury and comfort in the heart of Abuja
-                        city.</p>
+                    @if (setting('logo'))
+                        <img src="{{ setting_image_url(setting('logo')) }}" alt="{{ $siteName }}"
+                            class="footer-logo" width="140" height="70">
+                    @else
+                        <span class="footer-logo site-brand-text">{{ $siteName }}</span>
+                    @endif
+                    @php $footerDescription = (string) setting('footer_description', ''); @endphp
+                    @if ($footerDescription !== '')
+                        <p class="text-muted-footer">{{ $footerDescription }}</p>
+                    @endif
                     <div class="mt-4">
-                        <a href="https://fb.com/bpaparthotel" class="text-white me-3"><i
-                                class="fab fa-facebook-f"></i></a>
-                        <a href="https://x.com/bpaparthotel" class="text-white me-3"><i class="fab fa-x"></i></a>
-                        <a href="https://instagram.com/brickspoint_asokoro" class="text-white me-3"><i
-                                class="fab fa-instagram"></i></a>
+                        @foreach (['social_facebook' => ['Facebook', 'fa-facebook-f'], 'social_x' => ['X', 'fa-x'], 'social_instagram' => ['Instagram', 'fa-instagram']] as $socialKey => $social)
+                            @if (setting($socialKey))
+                                <a href="{{ setting($socialKey) }}" class="text-white me-3"
+                                    aria-label="{{ $social[0] }}"><i class="fab {{ $social[1] }}"></i></a>
+                            @endif
+                        @endforeach
+                        @if (setting('google_business_profile_url'))
+                            <a href="{{ setting('google_business_profile_url') }}" class="text-white me-3"
+                                aria-label="Google Business Profile"><i class="fab fa-google"></i></a>
+                        @endif
                     </div>
                 </div>
 
@@ -1255,21 +1319,22 @@
                         <li class="mb-2">
                             <a href="{{ route('website.location') }}"
                                 class="text-muted-footer text-decoration-none">Our Hotels</a>
-                            <ul class="list-unstyled ps-3 mt-1" style="font-size: 0.85rem;">
-                                <li class="mb-1">
-                                    <a href="{{ route('website.location') }}#asokoro"
-                                        class="text-muted-footer text-decoration-none">
-                                        <i class="fas fa-location-dot me-1 small text-success"></i>Asokoro
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="https://brickspoint.ng" target="_blank" rel="noopener noreferrer"
-                                        class="text-muted-footer text-decoration-none">
-                                        <i class="fas fa-location-dot me-1 small text-info"></i>Wuse II <i
-                                            class="fas fa-external-link-alt ms-1" style="font-size: 0.65rem;"></i>
-                                    </a>
-                                </li>
-                            </ul>
+                            @php $hasBranches = setting('branch_primary_name') || setting('branch_secondary_name'); @endphp
+                            @if ($hasBranches)
+                                <ul class="list-unstyled ps-3 mt-1" style="font-size: 0.85rem;">
+                                    @foreach (['primary', 'secondary'] as $branch)
+                                        @if (setting("branch_{$branch}_name"))
+                                            <li class="mb-1">
+                                                <a href="{{ setting("branch_{$branch}_url") ?: route('website.location') }}"
+                                                    class="text-muted-footer text-decoration-none"
+                                                    @if (setting("branch_{$branch}_url")) target="_blank" rel="noopener noreferrer" @endif>
+                                                    <i class="fas fa-location-dot me-1 small text-success"></i>{{ setting("branch_{$branch}_name") }}
+                                                </a>
+                                            </li>
+                                        @endif
+                                    @endforeach
+                                </ul>
+                            @endif
                         </li>
                         <li class="mb-2"><a href="{{ route('website.about') }}"
                                 class="text-muted-footer text-decoration-none">About Us</a></li>
@@ -1283,21 +1348,25 @@
                 <div class="col-lg-3 col-md-4">
                     <h4 class="h5 mb-4">Contact Info</h4>
                     <ul class="list-unstyled text-muted-footer">
-                        <li class="mb-2"><i class="fas fa-map-marker-alt me-2 text-primary"></i> 24 Jose Marti
-                            Crescent,
-                            Asokoro, Abuja</li>
-                        <li class="mb-2"><i class="fas fa-map-marker-alt me-2 text-primary"></i> 11 Adzope Crescent,
-                            Wuse II, Abuja</li>
-                        <li class="mb-2"><i class="fas fa-phone me-2 text-primary"></i> +234 (809) 999-9627 <br>
-                            +234 (809) 999-9620</li>
-                        <li class="mb-2"><a href="mailto:rsv@brickspoint.com"
-                                class="text-muted-footer text-decoration-none">
-                                <i class="fas fa-envelope me-2 text-primary"></i> rsv@brickspoint.com(Asokoro)
-                            </a></li>
-                        <li class="mb-2"><a href="mailto:rsv@brickspoint.ng"
-                                class="text-muted-footer text-decoration-none">
-                                <i class="fas fa-envelope me-2 text-primary"></i> rsv@brickspoint.ng(Wuse)
-                            </a></li>
+                        @if ($siteAddress !== '')
+                            <li class="mb-2"><i class="fas fa-map-marker-alt me-2 text-primary"></i> {{ $siteAddress }}</li>
+                        @endif
+                        @foreach (['primary' => $sitePhone, 'secondary' => (string) setting('phone_2', '')] as $phoneLabel => $phoneNumber)
+                            @if ($phoneNumber !== '')
+                                <li class="mb-2"><i class="fas fa-phone me-2 text-primary"></i>
+                                    <a href="tel:{{ preg_replace('/[^+0-9]/', '', $phoneNumber) }}"
+                                        class="text-muted-footer text-decoration-none">{{ $phoneNumber }}</a>
+                                </li>
+                            @endif
+                        @endforeach
+                        @foreach (['primary' => $siteEmail, 'secondary' => (string) setting('email_2', '')] as $emailLabel => $emailAddress)
+                            @if ($emailAddress !== '')
+                                <li class="mb-2"><a href="mailto:{{ $emailAddress }}"
+                                        class="text-muted-footer text-decoration-none">
+                                        <i class="fas fa-envelope me-2 text-primary"></i> {{ $emailAddress }}
+                                    </a></li>
+                            @endif
+                        @endforeach
                     </ul>
                 </div>
 
@@ -1327,8 +1396,12 @@
 
             <div class="row align-items-center">
                 <div class="col-md-6 text-center text-md-start">
-                    <p class="mb-0 text-muted-footer">&copy; {{ now()->year }} Brickspoint ApartHotel. All rights
-                        reserved.</p>
+                    <p class="mb-0 text-muted-footer">
+                        &copy; {{ now()->year }} {{ setting('copyright_text', $siteName) }}. All rights reserved.
+                        @if (setting_enabled('powered_by_enabled'))
+                            <span class="d-block mt-1">Powered by INNCORE</span>
+                        @endif
+                    </p>
                 </div>
                 <div class="col-md-6 text-center text-md-end">
                     <a href="#" class="text-muted-footer text-decoration-none me-3">Privacy Policy</a>
@@ -1360,7 +1433,7 @@
                 </div>
                 <div class="modal-body p-4">
                     <p class="text-muted text-center mb-4">Subscribe to our newsletter and be the first to know about
-                        special deals, new amenities, and exciting events at Brickspoint.</p>
+                        special deals, new amenities, and exciting events at {{ $siteName }}.</p>
                     <form id="newsletterPopupForm">
                         <div class="mb-3">
                             <div class="input-group input-group-lg">
@@ -1602,73 +1675,14 @@
         <a href="{{ route('website.book', [], false) }}?check_in={{ date('Y-m-d') }}&check_out={{ date('Y-m-d', strtotime('+1 day')) }}&adults=1&children=0" class="btn btn-book-sticky">
             <i class="fas fa-calendar-check me-2"></i> Book Now
         </a>
-        <a href="tel:+2348099999627" class="btn btn-call-sticky">
-            <i class="fas fa-phone me-2"></i> Call
-        </a>
+        @if ($sitePhone !== '')
+            <a href="tel:{{ preg_replace('/[^+0-9]/', '', $sitePhone) }}" class="btn btn-call-sticky">
+                <i class="fas fa-phone me-2"></i> Call
+            </a>
+        @endif
     </div>
 
-    <!-- Schema.org JSON-LD -->
-    <script type="application/ld+json">
-    {
-        "@@context": "https://schema.org",
-        "@@type": "Hotel",
-        "@@id": "{{ url('/') }}#hotel",
-        "name": "Brickspoint Boutique Aparthotel",
-        "alternateName": "Brickspoint ApartHotel",
-        "description": "{{ $meta_description ?? $description ?? 'Brickspoint Boutique Aparthotel in Asokoro, Abuja — the finest luxury apart-hotel in Nigeria. Premium short & long stays, world-class dining, and exceptional service in the heart of Abuja.' }}",
-        "url": "{{ url('/') }}",
-        "image": "{{ $og_image ?? asset('images/og-default.jpg') }}",
-        "telephone": "+2348099999627",
-        "email": "rsv@brickspoint.com",
-        "priceRange": "₦₦₦₦",
-        "currenciesAccepted": "NGN",
-        "paymentAccepted": ["Cash", "Credit Card", "Bank Transfer", "POS"],
-        "hasMap": "https://maps.google.com/?q=9.0387,7.4965",
-        "address": {
-            "@@type": "PostalAddress",
-            "@@id": "{{ url('/') }}#address",
-            "streetAddress": "24 Jose Marti Crescent",
-            "addressLocality": "Asokoro",
-            "addressRegion": "Federal Capital Territory",
-            "addressCountry": "NG",
-            "postalCode": "900231"
-        },
-        "geo": {
-            "@@type": "GeoCoordinates",
-            "latitude": "9.0387",
-            "longitude": "7.4965"
-        },
-        "sameAs": [
-            "https://fb.com/bpaparthotel",
-            "https://instagram.com/brickspoint_asokoro",
-            "https://x.com/bpaparthotel"
-        ],
-        "parentOrganization": {
-            "@@type": "Organization",
-            "name": "Brickspoint Boutique Aparthotel",
-            "url": "{{ url('/') }}"
-        },
-        @if (($reviewCount ?? 0) > 0)
-        "aggregateRating": {
-            "@@type": "AggregateRating",
-            "ratingValue": "{{ $averageRating ?? '4.5' }}",
-            "bestRating": "5",
-            "ratingCount": "{{ $reviewCount ?? '0' }}",
-            "worstRating": "1"
-        },
-        @endif
-        "amenityFeature": [
-            {"@@type": "LocationFeatureSpecification", "name": "Free Wi-Fi", "value": true},
-            {"@@type": "LocationFeatureSpecification", "name": "Restaurant", "value": true},
-            {"@@type": "LocationFeatureSpecification", "name": "Fitness Center", "value": true},
-            {"@@type": "LocationFeatureSpecification", "name": "Room Service", "value": true},
-            {"@@type": "LocationFeatureSpecification", "name": "Airport Shuttle", "value": true},
-            {"@@type": "LocationFeatureSpecification", "name": "Parking", "value": true}
-        ],
-        "checkinTime": "15:00",
-        "checkoutTime": "12:00"
-    }
-    </script>
+    @include('website::layouts.partials.schema-hotel')
     <!--Start of Tawk.to Script-->
     <script type="text/javascript">
         var Tawk_API = Tawk_API || {};

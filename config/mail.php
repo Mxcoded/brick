@@ -109,8 +109,8 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'no-reply@brickspoint.com'),
-        'name' => env('MAIL_FROM_NAME', 'Brickspoint'),
+        'address' => env('MAIL_FROM_ADDRESS', 'no-reply@example.com'),
+        'name' => env('MAIL_FROM_NAME', 'Hotel'),
     ],
 
     /*
@@ -135,6 +135,6 @@ return [
     |
     */
 
-    'maintenance_recipients' => explode(',', env('MAINTENANCE_RECIPIENTS', 'gm@brickspoint.com,fm@brickspoint.com,it@brickspoint.com')),
+    'maintenance_recipients' => array_values(array_filter(explode(',', (string) env('MAINTENANCE_RECIPIENTS', '')))),
 
 ];

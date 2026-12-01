@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Listeners\LogSuccessfulLogin;
 use App\Listeners\LogSuccessfulLogout;
 use App\Models\User;
+use App\Support\SiteSettings;
 use App\View\Compilers\AtomicBladeCompiler;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
@@ -23,6 +24,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->singleton(SiteSettings::class);
+
         // Use atomic writes for Blade compiled views to prevent "unexpected end of file"
         // errors when concurrent requests trigger recompilation simultaneously.
         // Registered in register() (not boot()) so package providers (e.g. Livewire's
@@ -46,6 +49,12 @@ class AppServiceProvider extends ServiceProvider
         Schema::defaultStringLength(191);
 
         Paginator::useBootstrapFive();
+
+        // Guest pages always receive the current domain's settings, even when a
+        // controller does not pass them explicitly.
+        View::composer(['website::layouts.master', 'website::layouts.guest'], function ($view) {
+            $view->with('siteSettings', site_settings());
+        });
 
         // Share active theme and logo with base layout
         View::composer('layouts.base', function ($view) {

@@ -68,6 +68,11 @@
         @endcanany
         @canany(['access_website_dashboard', 'website.settings', 'website.settings.read'])
         <li class="nav-item">
+            <a class="nav-link" href="{{ route('website.admin.settings.branding') }}">
+                <i class="fas fa-palette me-2"></i> Branding &amp; Legal
+            </a>
+        </li>
+        <li class="nav-item">
             <a class="nav-link" href="{{ route('website.admin.settings.index') }}">
                 <i class="fas fa-cog me-2"></i> Settings
             </a>
