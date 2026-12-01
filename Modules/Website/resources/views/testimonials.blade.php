@@ -4,7 +4,7 @@
 
 @push('head')
     @if ($settings['testimonials_backdrop'] ?? null)
-    <link rel="preload" as="image" href="{{ Storage::url($settings['testimonials_backdrop']) }}" fetchpriority="high">
+    <link rel="preload" as="image" href="{{ setting_image_url(setting('testimonials_backdrop')) }}" fetchpriority="high">
     @endif
     <style>
         .star-rating { gap: 0.25rem; }
@@ -116,7 +116,7 @@
 
 @section('content')
     <section class="hero-section">
-        <div class="backdrop" style="background-image: url('{{ ($settings['testimonials_backdrop'] ?? null) ? Storage::url($settings['testimonials_backdrop']) : 'https://images.unsplash.com/photo-1555881400-74d7acaacd8b?w=1600&q=80' }}');"></div>
+        <div class="backdrop" style="background-image: url('{{ setting_image_url(setting('testimonials_backdrop')) }}');"></div>
         <div class="overlay"></div>
         <div class="overlay-accent"></div>
         <div class="container position-relative">

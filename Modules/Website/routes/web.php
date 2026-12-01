@@ -11,6 +11,7 @@ use Modules\Website\Http\Controllers\Admin\DiningController;
 use Modules\Website\Http\Controllers\Admin\FacilitiesPageController;
 use Modules\Website\Http\Controllers\Admin\InventoryCalendarController;
 use Modules\Website\Http\Controllers\Admin\MeetingPageController;
+use Modules\Website\Http\Controllers\Admin\NearbyPlaceController;
 use Modules\Website\Http\Controllers\Admin\NewsletterController;
 use Modules\Website\Http\Controllers\Admin\OffersPageController;
 use Modules\Website\Http\Controllers\Admin\PolicyController as AdminPolicyController;
@@ -206,6 +207,13 @@ Route::middleware(['web'])->group(function () {
             Route::get('addons/{addon}/edit', [AddonController::class, 'edit'])->name('addons.edit')->middleware($p('addons', 'update'));
             Route::match(['put', 'patch'], 'addons/{addon}', [AddonController::class, 'update'])->name('addons.update')->middleware($p('addons', 'update'));
             Route::delete('addons/{addon}', [AddonController::class, 'destroy'])->name('addons.destroy')->middleware($p('addons', 'delete'));
+            // Nearby places
+            Route::get('nearby-places', [NearbyPlaceController::class, 'index'])->name('nearby-places.index')->middleware($p('settings', 'read'));
+            Route::get('nearby-places/create', [NearbyPlaceController::class, 'create'])->name('nearby-places.create')->middleware($p('settings', 'update'));
+            Route::post('nearby-places', [NearbyPlaceController::class, 'store'])->name('nearby-places.store')->middleware($p('settings', 'update'));
+            Route::get('nearby-places/{nearbyPlace}/edit', [NearbyPlaceController::class, 'edit'])->name('nearby-places.edit')->middleware($p('settings', 'update'));
+            Route::match(['put', 'patch'], 'nearby-places/{nearbyPlace}', [NearbyPlaceController::class, 'update'])->name('nearby-places.update')->middleware($p('settings', 'update'));
+            Route::delete('nearby-places/{nearbyPlace}', [NearbyPlaceController::class, 'destroy'])->name('nearby-places.destroy')->middleware($p('settings', 'update'));
             // Legal policies
             Route::get('policies', [AdminPolicyController::class, 'index'])->name('policies.index')->middleware($p('settings', 'read'));
             Route::get('policies/{policy}/edit', [AdminPolicyController::class, 'edit'])->name('policies.edit')->middleware($p('settings', 'update'));

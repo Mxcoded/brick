@@ -178,6 +178,10 @@
        class="list-group-item list-group-item-action {{ request()->routeIs('website.admin.policies.*') ? 'active' : '' }}">
         <i class="fas fa-file-contract fa-fw me-2"></i> Legal Policies
     </a>
+    <a href="{{ route('website.admin.nearby-places.index') }}"
+       class="list-group-item list-group-item-action {{ request()->routeIs('website.admin.nearby-places.*') ? 'active' : '' }}">
+        <i class="fas fa-location-dot fa-fw me-2"></i> Nearby Places
+    </a>
     <a href="{{ route('website.admin.settings.index') }}"
        class="list-group-item list-group-item-action {{ request()->routeIs('website.admin.settings.index') ? 'active' : '' }}">
         <i class="fas fa-cog fa-fw me-2"></i> CMS Settings

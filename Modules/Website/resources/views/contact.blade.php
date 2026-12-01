@@ -5,7 +5,7 @@
 @section('content')
     <!-- Hero Section -->
     <section class="hero-section position-relative overflow-hidden"
-        style="background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('{{ asset('images/contact-hero.jpg') }}') center/cover no-repeat; height: 50vh;">
+        style="background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('{{ setting_image_url(setting('contact_hero_image')) }}') center/cover no-repeat; height: 50vh;">
         <div class="container h-100 d-flex align-items-center justify-content-center">
             <div class="text-center text-white">
                 <h1 class="display-4 fw-bold mb-3 animate__animated animate__fadeInDown">Get in Touch</h1>

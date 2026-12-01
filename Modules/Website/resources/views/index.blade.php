@@ -3,7 +3,7 @@
 @section('title', 'Home')
 
 @push('head')
-    <link rel="preload" as="image" href="{{ Storage::url($settings['hero_poster'] ?? 'images/hero-fallback.jpg') }}" fetchpriority="high">
+    <link rel="preload" as="image" href="{{ setting_image_url(setting('hero_poster')) }}" fetchpriority="high">
     <style>img,video{max-width:100%;height:auto}</style>
     <style>
         .hero-section { position: relative; height: 100vh; min-height: 800px; }
@@ -45,12 +45,16 @@
                 <div class="carousel-item active h-100">
                     <div class="video-background h-100">
                         <div class="hero-loading-placeholder"></div>
-                        <video autoplay loop muted playsinline class="w-100 h-100" poster="{{ Storage::url($settings['hero_poster'] ?? 'images/hero-fallback.jpg') }}"
-                            <source
-                                src="{{ Storage::url($settings['hero_video'] ?? 'images/myvideo1.79ba4195a28673379baa.mp4') }}"
-                                type="video/mp4">
-                            Your browser does not support the video tag.
-                        </video>
+                        @if (setting('hero_video'))
+                            <video autoplay loop muted playsinline class="w-100 h-100"
+                                poster="{{ setting_image_url(setting('hero_poster')) }}">
+                                <source src="{{ setting_image_url(setting('hero_video')) }}" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                        @else
+                            <img src="{{ setting_image_url(setting('hero_image'), 'images/site-share.png') }}"
+                                alt="{{ setting('hotel_name', 'Hotel') }}" class="w-100 h-100 object-fit-cover">
+                        @endif
                         <div class="video-overlay"></div>
                     </div>
                     <div class="container h-100 d-flex align-items-center position-relative z-index-1">
@@ -296,10 +300,8 @@
                 </div>
                 <div class="col-lg-6 reveal-right">
                     <div class="ratio ratio-16x9 rounded overflow-hidden shadow-lg">
-                        <img src="{{ !empty($settings['hotel_feature_image'])
-                            ? asset($settings['hotel_feature_image'])
-                            : asset('images/default-hotel.jpg') }}"
-                            alt="Hotel Feature" class="img-fluid w-100 h-100 object-fit-cover" loading="lazy" width="800" height="450">
+                        <x-site-image :src="setting('hotel_feature_image')" alt="Hotel Feature"
+                            class="img-fluid w-100 h-100 object-fit-cover" width="800" height="450" />
                     </div>
                 </div>
             </div>
@@ -411,8 +413,8 @@
                 </div>
                 <div class="col-lg-6 order-lg-1 mb-4 mb-lg-0 reveal-left">
                     <div class="ratio ratio-16x9 rounded overflow-hidden shadow-lg">
-                        <img src="{{ asset('images/spa.jpg') }}" alt="Spa"
-                            class="img-fluid w-100 h-100 object-fit-cover" loading="lazy" width="800" height="450">
+                        <x-site-image src="images/spa.jpg" :alt="setting('spa_name', 'Spa')"
+                            class="img-fluid w-100 h-100 object-fit-cover" width="800" height="450" />
                     </div>
                 </div>
             </div>
@@ -545,10 +547,17 @@
         </div>
     </section>
 
+    @php
+        $testiList = ($testimonials ?? collect())->take(8);
+        $avgRating = $averageRating ?? round($testiList->avg('rating'), 1);
+        $totalReviews = $reviewCount ?? $testiList->count();
+    @endphp
+
+    @if ($totalReviews > 0)
     <!-- Testimonials Section -->
     <section class="py-5 py-lg-7 text-white position-relative overflow-hidden" style="background: #0a0a12;">
         {{-- Background image with overlays --}}
-        <div class="position-absolute top-0 start-0 w-100 h-100" style="background-image: url('https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1600&q=80'); background-size: cover; background-position: center 30%; background-attachment: fixed; opacity: 0.2;"></div>
+        <div class="position-absolute top-0 start-0 w-100 h-100" style="background-image: url('{{ setting_image_url(setting('testimonials_backdrop')) }}'); background-size: cover; background-position: center 30%; background-attachment: fixed; opacity: 0.2;"></div>
         <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(135deg, rgba(10,10,18,0.92) 0%, rgba(10,10,18,0.7) 40%, rgba(10,10,18,0.85) 100%);"></div>
         <div class="position-absolute top-0 start-0 w-100 h-100" style="background: radial-gradient(ellipse at 20% 50%, rgba(200,161,101,0.12) 0%, transparent 60%), radial-gradient(ellipse at 80% 0%, rgba(200,161,101,0.08) 0%, transparent 50%);"></div>
         <div class="container position-relative">
@@ -558,12 +567,6 @@
                 <p class="text-light mx-auto" style="max-width: 700px; opacity: 0.8;">Don't just take our word for it &mdash;
                     hear from our satisfied guests.</p>
             </div>
-
-            @php
-                $testiList = ($testimonials ?? collect())->take(8);
-                $avgRating = $averageRating ?? round($testiList->avg('rating'), 1);
-                $totalReviews = $reviewCount ?? $testiList->count();
-            @endphp
 
             {{-- Trust Bar --}}
             <div class="d-flex flex-wrap justify-content-center gap-4 gap-lg-5 mb-5 reveal">
@@ -689,6 +692,7 @@
             </div>
         </div>
     </section>
+    @endif
 
     @php
         $googlePlaceId = $settings['google_place_id'] ?? null;

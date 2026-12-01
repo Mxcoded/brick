@@ -33,6 +33,7 @@ use Modules\Website\Models\ContactMessage;
 use Modules\Website\Models\Dining; // ✅ Import Contact Mail
 use Modules\Website\Models\FacilitiesPage;
 use Modules\Website\Models\MeetingPage;
+use Modules\Website\Models\NearbyPlace;
 use Modules\Website\Models\NewsletterSubscriber;
 use Modules\Website\Models\OffersPage;
 use Modules\Website\Models\Room;
@@ -817,8 +818,9 @@ class WebsiteController extends Controller
         $meta_description = (string) setting('description', '');
         $meta_keywords = (string) setting('keywords', '');
         $og_title = site_title('Our Location');
+        $nearbyPlaces = NearbyPlace::orderBy('sort_order')->orderBy('name')->get()->groupBy('branch');
 
-        return view('website::location', compact('settings', 'meta_description', 'meta_keywords', 'og_title'));
+        return view('website::location', compact('settings', 'nearbyPlaces', 'meta_description', 'meta_keywords', 'og_title'));
     }
 
     public function contact()

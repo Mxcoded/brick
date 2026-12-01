@@ -398,11 +398,7 @@
 
 <!-- ═══ HERO ═══ -->
 <section class="enquiry-hero">
-    <picture>
-        <source srcset="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=1400&q=80" media="(min-width: 1200px)">
-        <source srcset="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=1000&q=80" media="(min-width: 768px)">
-        <img src="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=600&q=80" alt="Elegant event space" loading="lazy">
-    </picture>
+    <x-site-image :src="setting('events_hero_image')" alt="Event space" />
     <div class="enquiry-hero-overlay"></div>
     <div class="enquiry-hero-content">
         <span class="overline">{{ setting('hotel_name', 'Hotel') }}</span>

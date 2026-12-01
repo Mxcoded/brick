@@ -78,6 +78,11 @@
             </a>
         </li>
         <li class="nav-item">
+            <a class="nav-link" href="{{ route('website.admin.nearby-places.index') }}">
+                <i class="fas fa-location-dot me-2"></i> Nearby Places
+            </a>
+        </li>
+        <li class="nav-item">
             <a class="nav-link" href="{{ route('website.admin.settings.index') }}">
                 <i class="fas fa-cog me-2"></i> Settings
             </a>

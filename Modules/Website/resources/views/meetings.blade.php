@@ -356,7 +356,7 @@
     @if($page->hero_image)
         <img src="{{ $page->hero_image }}" alt="{{ $page->hero_title ?? 'Meetings & Events' }}">
     @else
-        <img src="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=1400&q=80" alt="Meeting space">
+        <x-site-image :src="setting('events_hero_image')" alt="Meeting space" />
     @endif
     <div class="meetings-hero-overlay"></div>
     <div class="meetings-hero-content">

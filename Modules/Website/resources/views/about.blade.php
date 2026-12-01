@@ -4,7 +4,7 @@
 
 @section('content')
     <!-- Hero Section -->
-    <section class="hero-section position-relative overflow-hidden" style="background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('{{ asset('images/about-hero.jpg') }}') center/cover no-repeat; height: 50vh;">
+    <section class="hero-section position-relative overflow-hidden" style="background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('{{ setting_image_url(setting('about_hero_image')) }}') center/cover no-repeat; height: 50vh;">
         <div class="container h-100 d-flex align-items-center justify-content-center">
             <div class="text-center text-white">
                 <h1 class="display-4 fw-bold mb-3 animate__animated animate__fadeInDown">About Our Hotel</h1>
@@ -19,7 +19,7 @@
             <div class="row align-items-center">
                 <div class="col-lg-6 mb-4 mb-lg-0">
                     <div class="ratio ratio-16x9 rounded overflow-hidden shadow-lg">
-                        <img src="{{ asset('images/hotel-hero-2.png') }}" alt="Hotel History" class="img-fluid w-100 h-100 object-fit-cover">
+                        <x-site-image :src="setting('about_story_image')" alt="Hotel" class="img-fluid w-100 h-100 object-fit-cover" />
                     </div>
                 </div>
                 <div class="col-lg-6 ps-lg-5">
@@ -71,41 +71,55 @@
         </div>
     </section>
 
-    <!-- Team Section -->
-    <section class="py-5 py-lg-7">
-        <div class="container">
-            <div class="section-header text-center mb-5">
-                <h2 class="display-5 fw-bold mb-3">Meet Our Team</h2>
-                <p class="text-muted mx-auto" style="max-width: 700px;">Our dedicated staff is here to ensure your stay is extraordinary.</p>
+    @php
+        $teamMembers = collect([
+            [
+                'name' => setting('gm_name', ''),
+                'title' => setting('gm_title', 'General Manager'),
+                'bio' => setting('gm_bio', ''),
+                'image' => setting('gm_image'),
+            ],
+            [
+                'name' => setting('chef_name', ''),
+                'title' => setting('chef_title', 'Head Chef'),
+                'bio' => setting('chef_bio', ''),
+                'image' => setting('chef_image'),
+            ],
+            [
+                'name' => setting('spa_director', ''),
+                'title' => setting('spa_director_title', 'Spa Director'),
+                'bio' => setting('spa_director_bio', ''),
+                'image' => setting('spa_director_image'),
+            ],
+        ])->filter(fn ($member) => filled($member['name']))->values();
+    @endphp
+
+    @if ($teamMembers->isNotEmpty())
+        <!-- Team Section -->
+        <section class="py-5 py-lg-7">
+            <div class="container">
+                <div class="section-header text-center mb-5">
+                    <h2 class="display-5 fw-bold mb-3">Meet Our Team</h2>
+                </div>
+                <div class="row g-4">
+                    @foreach ($teamMembers as $member)
+                        <div class="col-md-4">
+                            <div class="team-card bg-white p-4 h-100 rounded shadow-sm text-center">
+                                <x-site-image :src="$member['image']" class="rounded-circle mb-3" width="150" height="150" :alt="$member['name']" />
+                                <h3 class="h5 mb-2">{{ $member['name'] }}</h3>
+                                @if (filled($member['title']))
+                                    <p class="text-muted mb-2">{{ $member['title'] }}</p>
+                                @endif
+                                @if (filled($member['bio']))
+                                    <p class="text-muted">{{ $member['bio'] }}</p>
+                                @endif
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
             </div>
-            <div class="row g-4">
-                <div class="col-md-4">
-                    <div class="team-card bg-white p-4 h-100 rounded shadow-sm text-center">
-                        <img src="{{ asset('images/team-member1.jpg') }}" class="rounded-circle mb-3" width="150" height="150" alt="Team Member">
-                        <h3 class="h5 mb-2">{{$settings['gm_name']?? 'N/A'}}</h3>
-                        <p class="text-muted mb-2">General Manager</p>
-                        <p class="text-muted">With over 15 years in hospitality, Jane ensures every guest feels at home.</p>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="team-card bg-white p-4 h-100 rounded shadow-sm text-center">
-                        <img src="{{ asset('images/team-member2.jpg') }}" class="rounded-circle mb-3" width="150" height="150" alt="Team Member">
-                        <h3 class="h5 mb-2">{{$settings['chef_name']?? 'N/A'}}</h3>
-                        <p class="text-muted mb-2">Head Chef</p>
-                        <p class="text-muted">John crafts culinary masterpieces inspired by local and international flavors.</p>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="team-card bg-white p-4 h-100 rounded shadow-sm text-center">
-                        <img src="{{ asset('images/team-member3.jpg') }}" class="rounded-circle mb-3" width="150" height="150" alt="Team Member">
-                        <h3 class="h5 mb-2">{{$settings['spa_director']?? 'N/A'}}</h3>
-                        <p class="text-muted mb-2">Spa Director</p>
-                        <p class="text-muted">Emily creates serene experiences with her expertise in wellness therapies.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+        </section>
+    @endif
 
     <!-- Call to Action Section -->
     <section class="py-5 py-lg-7 btn-primary text-white">

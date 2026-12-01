@@ -246,7 +246,7 @@
 
 {{-- ═══ HERO ═══ --}}
 <section class="dining-hero">
-    <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1400&q=80" alt="On-site Restaurant">
+    <x-site-image :src="setting('dining_hero_image')" alt="On-site Restaurant" class="img-fluid" />
     <div class="dining-hero-overlay"></div>
     <div class="dining-hero-content">
         <span class="overline">{{ setting('hotel_name', 'Hotel') }}</span>

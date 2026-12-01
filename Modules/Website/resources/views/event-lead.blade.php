@@ -110,7 +110,7 @@
     @if ($event->hero_image_url)
         <img class="hero-bg" src="{{ $event->hero_image_url }}" alt="{{ $event->title }}">
     @else
-        <img class="hero-bg" src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1400&q=80" alt="Events">
+        <x-site-image class="hero-bg" :src="setting('events_hero_image')" alt="Events" />
     @endif
     <div class="lead-hero-overlay"></div>
     <div class="lead-hero-content">

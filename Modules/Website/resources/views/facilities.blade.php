@@ -246,7 +246,7 @@
     @if($page->hero_image)
         <img src="{{ $page->hero_image }}" alt="{{ $page->hero_title ?? 'Facilities' }}">
     @else
-        <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1400&q=80" alt="Facilities">
+        <x-site-image :src="setting('facilities_hero_image')" alt="Facilities" />
     @endif
     <div class="facilities-hero-overlay"></div>
     <div class="facilities-hero-content">

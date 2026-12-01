@@ -129,7 +129,7 @@
                                         {{-- Room Image (desktop) --}}
                                         <div class="col-md-4 d-none d-md-block">
                                             <div class="room-card-image-wrap h-100">
-                                                <img src="{{ $roomType->image_url ?? asset('images/default-room.jpg') }}"
+                                                <x-site-image :src="$roomType->image_url"
                                                     class="img-fluid h-100 w-100 object-fit-cover room-card-img"
                                                     alt="{{ $roomType->name }}">
                                                 <div class="room-price-badge">
@@ -142,7 +142,7 @@
                                         {{-- Room Image (mobile, full width) --}}
                                         <div class="col-12 d-md-none position-relative">
                                             <div class="room-card-image-wrap">
-                                                <img src="{{ $roomType->image_url ?? asset('images/default-room.jpg') }}"
+                                                <x-site-image :src="$roomType->image_url"
                                                     class="img-fluid w-100 object-fit-cover room-card-img"
                                                     alt="{{ $roomType->name }}" style="height: 200px;">
                                                 <div class="room-price-badge room-price-badge-mobile">
