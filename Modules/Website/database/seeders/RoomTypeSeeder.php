@@ -275,7 +275,7 @@ class RoomTypeSeeder extends Seeder
                     'capacity' => 4,
                     'size' => '270 sqm',
                     'bed_type' => 'King Size + Queen',
-                    'description' => 'The crown jewel of Brickspoint. This penthouse features a separate living room, dining area, open-plan kitchen, spacious terrace with garden, mini office, master and secondary bedrooms with sitting areas, standing showers, bathtub, guest toilet, ante room, private elevator, and panoramic 180° city views.',
+                    'description' => 'This penthouse features a separate living room, dining area, open-plan kitchen, spacious terrace with garden, mini office, master and secondary bedrooms with sitting areas, standing showers, bathtub, guest toilet, ante room, private elevator, and panoramic city views.',
                     'image_url' => 'https://images.unsplash.com/photo-1590490359683-658d3d23f972?q=80&w=800&auto=format&fit=crop',
                     'is_featured' => true,
                     'is_active' => true,

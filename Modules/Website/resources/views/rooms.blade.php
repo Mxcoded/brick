@@ -8,8 +8,7 @@
             <div class="section-header text-center mb-5">
                 <h1 class="display-4 fw-bold mb-3">Our Rooms & Suites</h1>
                 <p class="lead text-muted mx-auto" style="max-width: 700px;">
-                    Experience unparalleled comfort in our meticulously designed accommodations,
-                    each offering a perfect blend of luxury and functionality.
+                    {{ setting('rooms_intro', 'Explore our rooms and choose the space that fits your stay.') }}
                 </p>
             </div>
 

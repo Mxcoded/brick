@@ -16,7 +16,7 @@
 </head>
 <body>
     <div class="menu-header">
-        <h2>BRICKSPOINT</h2>
+        <h2>{{ strtoupper(setting('hotel_name', 'Hotel')) }}</h2>
         <small>On-site Restaurant</small>
         <div class="venue-name"><i class="fas fa-utensils me-1" style="color: #C8A165;"></i> {{ $dining->name }}</div>
     </div>

@@ -18,7 +18,7 @@ class MeetingPageController extends Controller
             ['id' => 1],
             [
                 'hero_title' => 'Meetings & Events Space',
-                'hero_subtitle' => 'Brickspoint ApartHotel',
+                'hero_subtitle' => setting('hotel_name', 'Your Hotel'),
                 'hero_description' => 'Discover our versatile meeting and event spaces...',
                 'is_published' => true,
             ]

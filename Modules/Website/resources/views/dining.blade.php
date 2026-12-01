@@ -1,6 +1,6 @@
 @extends('website::layouts.master')
 
-@section('title', 'On-site Restaurant - Brickspoint ApartHotel')
+@section('title', 'On-site Restaurant')
 
 @section('content')
 
@@ -249,7 +249,7 @@
     <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1400&q=80" alt="On-site Restaurant">
     <div class="dining-hero-overlay"></div>
     <div class="dining-hero-content">
-        <span class="overline">Brickspoint ApartHotel</span>
+        <span class="overline">{{ setting('hotel_name', 'Hotel') }}</span>
         <h1>On-site Restaurant</h1>
         <p>Experience exceptional dining without leaving the comfort of the hotel. From à la carte breakfasts to exquisite evening dinners.</p>
     </div>

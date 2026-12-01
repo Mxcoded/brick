@@ -30,8 +30,8 @@ class NewsletterMail extends Mailable
     public function envelope(): Envelope
     {
         // Use no-reply email from env, fallback to mail.from config
-        $fromAddress = config('mail.from.address', 'no-reply@brickspoint.com');
-        $fromName = config('mail.from.name', 'Brickspoint Hotel');
+        $fromAddress = config('mail.from.address', 'no-reply@example.com');
+        $fromName = config('mail.from.name', 'Hotel');
 
         return new Envelope(
             from: new Address($fromAddress, $fromName),

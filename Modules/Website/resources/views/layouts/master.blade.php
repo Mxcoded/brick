@@ -1310,8 +1310,6 @@
                                 class="text-muted-footer text-decoration-none">Home</a></li>
                         <li class="mb-2"> <a href="{{ route('website.rooms.index') }}"
                                 class="text-muted-footer text-decoration-none">Rooms</a></li>
-                        {{-- <a href="{{ url('https://guest.reservations.ng/BRICKSPOINTBOUTIQUEAPARTHOTELAS0/step1') }}"
-                                class="text-muted-footer text-decoration-none">Rooms</a> --}}
                         <li class="mb-2"><a href="{{ route('website.facilities') }}"
                                 class="text-muted-footer text-decoration-none">Facilities</a></li>
                         <li class="mb-2"><a href="{{ route('website.meetings') }}"

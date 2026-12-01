@@ -1,6 +1,6 @@
 @extends('website::layouts.master')
 
-@section('title', 'Meeting & Event Enquiry - Brickspoint ApartHotel')
+@section('title', 'Meeting & Event Enquiry')
 
 @section('content')
 
@@ -405,7 +405,7 @@
     </picture>
     <div class="enquiry-hero-overlay"></div>
     <div class="enquiry-hero-content">
-        <span class="overline">Brickspoint ApartHotel</span>
+        <span class="overline">{{ setting('hotel_name', 'Hotel') }}</span>
         <h1>Plan Your Event With Us</h1>
         <p>From intimate board meetings to grand celebrations — share your vision and our events team will craft a bespoke experience tailored to you.</p>
     </div>
@@ -699,7 +699,7 @@
 
                 <div class="info-card">
                     <div class="card-icon"><i class="fas fa-star"></i></div>
-                    <h5>Why Brickspoint?</h5>
+                    <h5>Why {{ setting('hotel_name', 'our hotel') }}?</h5>
                     <div class="feature-item">
                         <div class="feature-icon"><i class="fas fa-check"></i></div>
                         <span>Versatile event spaces for 10–500 guests</span>

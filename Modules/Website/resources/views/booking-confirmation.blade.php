@@ -218,8 +218,16 @@
                         {{-- Footer for Print --}}
                         <div class="card-footer bg-light p-4 text-center border-top">
                             <small class="text-muted">
-                                <strong>Brickspoint ApartHotel</strong> &bull; 24 Jose Marti Crescent, Asokoro, Abuja
-                                <br> +234 (809) 999-9627 &bull; rsv@brickspoint.com
+                                <strong>{{ setting('hotel_name', 'Hotel') }}</strong>
+                                @if (setting('address'))
+                                    &bull; {{ setting('address') }}
+                                @endif
+                                @if (setting('phone'))
+                                    <br> {{ setting('phone') }}
+                                @endif
+                                @if (setting('email'))
+                                    &bull; {{ setting('email') }}
+                                @endif
                             </small>
                         </div>
                     </div>

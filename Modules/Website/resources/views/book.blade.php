@@ -31,7 +31,7 @@
                     </span>
                     <h1 class="display-5 fw-bold mb-2">Book Your Stay</h1>
                     <p class="text-muted mx-auto mb-0" style="max-width: 520px;">
-                        Select your dates and choose from our available rooms at Brickspoint Boutique Aparthotel.
+                        Select your dates and choose from our available rooms at {{ setting('hotel_name', 'our hotel') }}.
                     </p>
                 </div>
 

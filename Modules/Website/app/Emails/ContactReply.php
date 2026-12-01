@@ -37,7 +37,7 @@ class ContactReply extends Mailable
     {
         $subject = $this->contactMessage->subject
             ? 'Re: '.$this->contactMessage->subject
-            : 'Re: Your message to Brickspoint';
+            : 'Re: Your message to '.setting('hotel_name', 'the hotel');
 
         return new Envelope(
             subject: $subject,

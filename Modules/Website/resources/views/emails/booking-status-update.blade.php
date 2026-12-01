@@ -26,7 +26,7 @@
                     <tr>
                         <td style="background-color:#1A1A1A; padding:35px 30px; text-align:center;">
                             <div style="text-align:center;">
-                                <h1 style="color:#C9A962; font-size:26px; font-weight:300; letter-spacing:6px; text-transform:uppercase; margin:0 0 4px 0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">Brickspoint</h1>
+                                <h1 style="color:#C9A962; font-size:26px; font-weight:300; letter-spacing:6px; text-transform:uppercase; margin:0 0 4px 0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">{{ setting('hotel_name', 'Hotel') }}</h1>
                                 <p style="color:#888888; font-size:10px; letter-spacing:3px; text-transform:uppercase; margin:0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">Boutique Aparthotel</p>
                             </div>
                         </td>
@@ -68,11 +68,11 @@
                                         <p style="font-size:17px; color:#2D2D2D; margin:0 0 12px 0; line-height:1.5;">Dear <strong>{{ $booking->guest_name }}</strong>,</p>
                                         @if($booking->status === 'checked_in')
                                             <p style="color:#666666; font-size:14px; margin:0 0 28px 0; line-height:1.7;">
-                                                Welcome to Brickspoint Boutique Aparthotel! Your check-in is complete and your room is ready. We hope you enjoy your stay.
+                                                Welcome to {{ setting('hotel_name', 'Hotel') }}! Your check-in is complete and your room is ready. We hope you enjoy your stay.
                                             </p>
                                         @elseif($booking->status === 'completed')
                                             <p style="color:#666666; font-size:14px; margin:0 0 28px 0; line-height:1.7;">
-                                                Thank you for choosing Brickspoint Boutique Aparthotel. We hope you had a wonderful stay and look forward to welcoming you again.
+                                                Thank you for choosing {{ setting('hotel_name', 'Hotel') }}. We hope you had a wonderful stay and look forward to welcoming you again.
                                             </p>
                                         @else
                                             <p style="color:#666666; font-size:14px; margin:0 0 28px 0; line-height:1.7;">
@@ -201,7 +201,7 @@
                                             <tr>
                                                 <td width="30" valign="top" style="font-size:18px; color:#7C3AED;">&#11088;</td>
                                                 <td style="color:#5B21B6; font-size:13px; line-height:1.5;">
-                                                    We hope you enjoyed your stay at Brickspoint. If you have a moment, we would love to hear your feedback.
+                                                    We hope you enjoyed your stay at {{ setting('hotel_name', 'Hotel') }}. If you have a moment, we would love to hear your feedback.
                                                     Safe travels and we look forward to welcoming you again!
                                                 </td>
                                             </tr>
@@ -238,7 +238,7 @@
                                             @else
                                                 If you have any questions, please don't hesitate to reach out.<br>
                                             @endif
-                                            <strong style="color:#C9A962;">The Brickspoint Team</strong>
+                                            <strong style="color:#C9A962;">The {{ setting('hotel_name', 'Hotel') }} Team</strong>
                                         </p>
                                     </td>
                                 </tr>
@@ -254,7 +254,7 @@
                     <!-- Footer -->
                     <tr>
                         <td style="background-color:#1A1A1A; padding:30px 30px; text-align:center;">
-                            <p style="color:#C9A962; font-size:16px; font-weight:300; letter-spacing:4px; margin:0 0 3px 0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">Brickspoint</p>
+                            <p style="color:#C9A962; font-size:16px; font-weight:300; letter-spacing:4px; margin:0 0 3px 0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">{{ setting('hotel_name', 'Hotel') }}</p>
                             <p style="color:#666666; font-size:9px; letter-spacing:3px; text-transform:uppercase; margin:0 0 18px 0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">Boutique Aparthotel</p>
                             <p style="color:#999999; font-size:11px; line-height:1.8; margin:0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">
                                 @if(config('app.address'))
@@ -267,7 +267,7 @@
                                 @endif
                             </p>
                             <p style="color:#555555; font-size:10px; margin:18px 0 0 0; padding-top:18px; border-top:1px solid #333333; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">
-                                &copy; {{ date('Y') }} Brickspoint Boutique Aparthotel. All rights reserved.
+                                &copy; {{ date('Y') }} {{ setting('hotel_name', 'Hotel') }}. All rights reserved.
                             </p>
                         </td>
                     </tr>

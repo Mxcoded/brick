@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Response from Brickspoint Boutique Aparthotel</title>
+    <title>Response from {{ setting('hotel_name', 'Hotel') }}</title>
     <style>
         body, table, td, p, a, li, blockquote {
             -webkit-text-size-adjust: 100%;
@@ -47,7 +47,7 @@
                             <v:fill type="gradient" color="#1A1A1A" color2="#2D2D2D" angle="135" />
                             <v:textbox style="mso-fit-shape-to-text:true" inset="0,0,0,0">
                             <![endif]-->
-                            <h1 style="color:#C9A962; font-size:24px; font-weight:300; letter-spacing:5px; text-transform:uppercase; margin:0 0 3px 0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">Brickspoint</h1>
+                            <h1 style="color:#C9A962; font-size:24px; font-weight:300; letter-spacing:5px; text-transform:uppercase; margin:0 0 3px 0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">{{ setting('hotel_name', 'Hotel') }}</h1>
                             <p style="color:#888888; font-size:10px; letter-spacing:3px; text-transform:uppercase; margin:0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">Boutique Aparthotel</p>
                             <!--[if mso]>
                             </v:textbox>
@@ -90,7 +90,7 @@
                                         <p style="color:#555555; font-size:14px; margin:0; line-height:1.8;">
                                             Warm regards,<br>
                                             <strong style="color:#C9A962;">{{ $staffName }}</strong><br>
-                                            Brickspoint Boutique Aparthotel
+                                            {{ setting('hotel_name', 'Hotel') }}
                                         </p>
                                     </td>
                                 </tr>
@@ -124,7 +124,7 @@
                             <v:fill type="gradient" color="#1A1A1A" color2="#0D0D0D" angle="180" />
                             <v:textbox style="mso-fit-shape-to-text:true" inset="0,0,0,0">
                             <![endif]-->
-                            <p style="color:#C9A962; font-size:14px; font-weight:300; letter-spacing:3px; margin:0 0 3px 0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">Brickspoint</p>
+                            <p style="color:#C9A962; font-size:14px; font-weight:300; letter-spacing:3px; margin:0 0 3px 0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">{{ setting('hotel_name', 'Hotel') }}</p>
                             <p style="color:#666666; font-size:9px; letter-spacing:2px; text-transform:uppercase; margin:0 0 15px 0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">Boutique Aparthotel</p>
                             <p style="color:#888888; font-size:11px; margin:0 0 15px 0; line-height:1.7; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">
                                 This email was sent in response to your inquiry.<br>
@@ -134,7 +134,7 @@
                                 <a href="{{ config('app.url') }}" style="color:#C9A962; text-decoration:none; font-size:11px; margin:0 8px; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">Visit Website</a>
                                 <a href="mailto:{{ config('mail.from.address') }}" style="color:#C9A962; text-decoration:none; font-size:11px; margin:0 8px; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">Contact Us</a>
                             </p>
-                            <p style="color:#555555; font-size:10px; margin:15px 0 0 0; padding-top:15px; border-top:1px solid #333333; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">&copy; {{ date('Y') }} Brickspoint Boutique Aparthotel. All rights reserved.</p>
+                            <p style="color:#555555; font-size:10px; margin:15px 0 0 0; padding-top:15px; border-top:1px solid #333333; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">&copy; {{ date('Y') }} {{ setting('hotel_name', 'Hotel') }}. All rights reserved.</p>
                             <!--[if mso]>
                             </v:textbox>
                             </v:rect>

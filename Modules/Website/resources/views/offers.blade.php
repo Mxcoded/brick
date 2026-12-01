@@ -1,6 +1,6 @@
 @extends('website::layouts.master')
 
-@section('title', 'Offers & Deals - Brickspoint ApartHotel')
+@section('title', 'Offers & Deals')
 
 @section('content')
 

@@ -42,7 +42,7 @@
                     <tr>
                         <td style="background-color:#1A1A1A; padding:35px 30px; text-align:center;">
                             <div style="text-align:center;">
-                                <h1 style="color:#C9A962; font-size:26px; font-weight:300; letter-spacing:6px; text-transform:uppercase; margin:0 0 4px 0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">Brickspoint</h1>
+                                <h1 style="color:#C9A962; font-size:26px; font-weight:300; letter-spacing:6px; text-transform:uppercase; margin:0 0 4px 0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">{{ setting('hotel_name', 'Hotel') }}</h1>
                                 <p style="color:#888888; font-size:10px; letter-spacing:3px; text-transform:uppercase; margin:0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">Boutique Aparthotel</p>
                             </div>
                         </td>
@@ -63,7 +63,7 @@
                                     <td style="font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">
                                         <p style="font-size:17px; color:#2D2D2D; margin:0 0 12px 0; line-height:1.5;">Dear <strong>{{ $booking->guest_name }}</strong>,</p>
                                         <p style="color:#666666; font-size:14px; margin:0 0 28px 0; line-height:1.7;">
-                                            Thank you for choosing Brickspoint Boutique Aparthotel. We hope you had a wonderful stay and look forward to welcoming you again.
+                                            Thank you for choosing {{ setting('hotel_name', 'Hotel') }}. We hope you had a wonderful stay and look forward to welcoming you again.
                                         </p>
                                     </td>
                                 </tr>
@@ -100,7 +100,7 @@
                                     <td align="center" style="font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">
                                         <p style="color:#888888; font-size:14px; margin:0; line-height:1.7;">
                                             We can't wait to host you again!<br>
-                                            <strong style="color:#C9A962;">The Brickspoint Team</strong>
+                                            <strong style="color:#C9A962;">The {{ setting('hotel_name', 'Hotel') }} Team</strong>
                                         </p>
                                     </td>
                                 </tr>
@@ -117,14 +117,14 @@
                     <!-- Footer -->
                     <tr>
                         <td style="background-color:#1A1A1A; padding:30px 30px; text-align:center;">
-                            <p style="color:#C9A962; font-size:16px; font-weight:300; letter-spacing:4px; margin:0 0 3px 0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">Brickspoint</p>
+                            <p style="color:#C9A962; font-size:16px; font-weight:300; letter-spacing:4px; margin:0 0 3px 0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">{{ setting('hotel_name', 'Hotel') }}</p>
                             <p style="color:#666666; font-size:9px; letter-spacing:3px; text-transform:uppercase; margin:0 0 18px 0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">Boutique Aparthotel</p>
                             <p style="color:#999999; font-size:11px; line-height:1.8; margin:0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">
                                 @if(config('app.address')){{ config('app.address') }}<br>@else Asokoro, Abuja, Nigeria<br>@endif
                                 @if(config('app.phone'))<a href="tel:{{ config('app.phone') }}" style="color:#C9A962; text-decoration:none;">{{ config('app.phone') }}</a>@endif
                             </p>
                             <p style="color:#555555; font-size:10px; margin:18px 0 0 0; padding-top:18px; border-top:1px solid #333333; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">
-                                &copy; {{ date('Y') }} Brickspoint Boutique Aparthotel. All rights reserved.
+                                &copy; {{ date('Y') }} {{ setting('hotel_name', 'Hotel') }}. All rights reserved.
                             </p>
                         </td>
                     </tr>

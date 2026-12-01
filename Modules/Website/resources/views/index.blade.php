@@ -55,26 +55,21 @@
                     </div>
                     <div class="container h-100 d-flex align-items-center position-relative z-index-1">
                         <div class="hero-content text-white text-center w-100 pt-5 pb-6">
-                            <img src="{{ Storage::url($settings['logo'] ?? 'images/brickspoint_logo.png') }}"
-                                alt="Brickspoint Logo" class="mb-4 hotel-logo" width="300" height="100">
+                            @if (setting('logo'))
+                                <img src="{{ setting_image_url(setting('logo')) }}"
+                                    alt="{{ setting('hotel_name', 'Hotel') }}" class="mb-4 hotel-logo" width="300" height="100">
+                            @endif
                             <h4 class="display-3 fw-light mb-4 text-white"
-                                style="text-transform: uppercase;">Experience Unmatched Luxury</h4>
-                            <p class="lead mb-5">Discover our
-                                exquisite accommodations in the heart of Abuja</p>
+                                style="text-transform: uppercase;">{{ setting('hero_headline', 'Experience Comfort and Convenience') }}</h4>
+                            <p class="lead mb-5">{{ setting('hero_subheading', 'Discover thoughtfully designed rooms and warm hospitality.') }}</p>
                             <div
                                 class="d-flex justify-content-center gap-3 mb-5">
                                 <a href="{{ route('website.rooms.index') }}" class="btn btn-primary btn-lg px-5 py-3">
                                     <i class="fas fa-bed me-2"></i>Explore Rooms
                                 </a>
-                                {{-- <a href={{url('https://guest.reservations.ng/BRICKSPOINTBOUTIQUEAPARTHOTELAS0/step1')}} class="btn btn-primary btn-lg px-5 py-3">
-                                    <i class="fas fa-bed me-2"></i>Explore Rooms
-                                </a> --}}
                                 <a href="{{ route('website.book') }}" class="btn btn-outline-light btn-lg px-5 py-3">
                                     <i class="fas fa-calendar-check me-2"></i>Book Direct
                                 </a>
-                                {{-- <a href="{{ url('https://guest.reservations.ng/BRICKSPOINTBOUTIQUEAPARTHOTELAS0/step1') }}" class="btn btn-outline-light btn-lg px-5 py-3">
-                                    <i class="fas fa-calendar-check me-2"></i>Book Direct
-                                </a> --}}
                             </div>
 
                             <!-- Quick Booking Form - Moved below CTA buttons -->
@@ -83,9 +78,6 @@
                                 <form action="{{ route('website.rooms.index') }}" method="GET"
                                     class="shadow-lg p-4 bg-white rounded rounded-3 position-relative z-index-1 mt-n5 mx-auto"
                                     style="max-width: 1000px;">
-                                    {{-- <form action="{{ url('https://guest.reservations.ng/BRICKSPOINTBOUTIQUEAPARTHOTELAS0/step1') }}" method="GET"
-                                    class="shadow-lg p-4 bg-white rounded rounded-3 position-relative z-index-1 mt-n5 mx-auto"
-                                    style="max-width: 1000px;"> --}}
                                     <div class="row g-3 align-items-end">
                                         <div class="col-md-3">
                                             <label class="form-label fw-bold text-uppercase small text-muted">Check
@@ -127,8 +119,8 @@
                     </div>
                     <div class="container h-100 d-flex align-items-center">
                         <div class="hero-content text-white text-center w-100">
-                            <h1 class="display-3 fw-bold mb-4 text-white">Premium Amenities</h1>
-                            <p class="lead mb-5">Enjoy world-class services and facilities</p>
+                            <h1 class="display-3 fw-bold mb-4 text-white">{{ setting('amenities_headline', 'Amenities for a Comfortable Stay') }}</h1>
+                            <p class="lead mb-5">{{ setting('amenities_subheading', 'Enjoy services and facilities designed around your stay.') }}</p>
                             <div class="d-flex justify-content-center gap-3 mb-5">
                                 <a href="{{ route('website.amenities') }}"
                                     class="btn btn-outline-light btn-lg px-5 py-3">Explore Amenities</a>
@@ -139,7 +131,6 @@
                             <div class="quick-booking-form bg-white p-4 rounded shadow mx-auto mt-4"
                                 style="max-width: 900px;">
                                 <form action="{{ route('website.book') }}" method="GET" class="row g-3 align-items-end">
-                                    {{-- <form action="{{ url('https://guest.reservations.ng/BRICKSPOINTBOUTIQUEAPARTHOTELAS0/step1') }}" method="GET" class="row g-3 align-items-end"> --}}
                                     <div class="col-md-3">
                                         <label for="check_in_2" class="form-label">Check-In</label>
                                         <input type="date" class="form-control" id="check_in_2" name="check_in"
@@ -196,8 +187,7 @@
             <div class="section-header text-center mb-5 reveal">
                 <h2 class="display-5 fw-bold mb-3" style="text-transform: uppercase;">Our Signature Rooms & Suites</h2>
                 <div class="section-accent"></div>
-                <p class="text-muted mx-auto" style="max-width: 700px;">Each of our accommodations is designed to provide
-                    the ultimate comfort and luxury experience.</p>
+                <p class="text-muted mx-auto" style="max-width: 700px;">{{ setting('rooms_intro', 'Each of our accommodations is designed to provide a comfortable stay.') }}</p>
             </div>
 
             <div class="row g-4">
@@ -243,10 +233,6 @@
                                     class="btn btn-primary w-100">
                                     <i class="fas fa-arrow-right me-2"></i>Select Room
                                 </a>
-                                {{-- <a href="{{ url('https://guest.reservations.ng/BRICKSPOINTBOUTIQUEAPARTHOTELAS0/step1') }}" class="btn btn-primary w-100">
-                                    <i class="fas fa-arrow-right me-2"></i>Select Room
-                                </a> --}}
-
                             </div>
                         </div>
                     </div>
@@ -256,8 +242,6 @@
             <div class="text-center mt-5">
                 <a href="{{ route('website.rooms.index') }}" class="btn btn-outline-primary btn-lg px-5">View All
                     Rooms</a>
-                {{-- <a href="{{ url('https://guest.reservations.ng/BRICKSPOINTBOUTIQUEAPARTHOTELAS0/step1') }}" class="btn btn-outline-primary btn-lg px-5">View All
-                    Rooms</a> --}}
             </div>
         </div>
     </section>
@@ -270,8 +254,7 @@
                     <div class="pe-lg-5">
                         <h2 class="display-5 fw-bold mb-4" style="font-family: FuturaLight;">Why Choose Our Hotel</h2>
                         <div class="section-accent-start"></div>
-                        <p class="lead mb-4" style="font-family: FuturaLight;">We provide exceptional services to make
-                            your stay unforgettable</p>
+                        <p class="lead mb-4" style="font-family: FuturaLight;">{{ setting('features_intro', 'We provide services to make your stay comfortable.') }}</p>
 
                         <div class="feature-list">
                             <div class="feature-item d-flex mb-4">
@@ -304,8 +287,8 @@
                                     <i class="fas fa-utensils fa-lg"></i>
                                 </div>
                                 <div>
-                                    <h3 class="h5 mb-2">Taste Restaurant</h3>
-                                    <p class="mb-0 text-muted">Award-winning restaurants offering world-class cuisine.</p>
+                                    <h3 class="h5 mb-2">{{ setting('restaurant_name', 'On-site Restaurant') }}</h3>
+                                    <p class="mb-0 text-muted">{{ setting('dining_short_description', 'On-site dining with a menu for every taste.') }}</p>
                                 </div>
                             </div>
                         </div>
@@ -327,11 +310,9 @@
     <section id="dining" class="py-5 py-lg-7 bg-light">
         <div class="container">
             <div class="section-header text-center mb-5 reveal">
-                <h2 class="display-5 fw-bold mb-3" style="font-family: FuturaLight; text-transform: uppercase;">Exquisite
-                    Dining Experiences</h2>
+                <h2 class="display-5 fw-bold mb-3" style="font-family: FuturaLight; text-transform: uppercase;">Dining at {{ setting('hotel_name', 'Our Hotel') }}</h2>
                 <div class="section-accent"></div>
-                <p class="text-muted mx-auto" style="max-width: 700px;">Indulge in culinary delights at our award-winning
-                    restaurants.</p>
+                <p class="text-muted mx-auto" style="max-width: 700px;">{{ setting('dining_section_intro', 'Enjoy a range of dishes prepared for your stay.') }}</p>
             </div>
 
             <div class="row g-4">
@@ -390,10 +371,9 @@
         <div class="container">
             <div class="row align-items-center">
                 <div class="col-lg-6 order-lg-2 ps-lg-5 reveal-right">
-                    <h2 class="display-5 fw-bold mb-4" style="font-family: FuturaLight;">Rejuvenate at Our Spa</h2>
+                    <h2 class="display-5 fw-bold mb-4" style="font-family: FuturaLight;">Relax at {{ setting('spa_name', 'Our Spa') }}</h2>
                     <div class="section-accent-start"></div>
-                    <p class="lead mb-4" style="font-family: FuturaLight;">Our world-class spa offers a sanctuary of
-                        relaxation and rejuvenation with treatments designed to restore balance to both body and mind.</p>
+                    <p class="lead mb-4" style="font-family: FuturaLight;">{{ setting('spa_section_intro', setting('spa_description', 'A calm space for rest and wellness during your stay.')) }}</p>
 
                     <div class="spa-features mb-4">
                         <div class="d-flex mb-3">
@@ -792,10 +772,9 @@
     <section class="py-5 py-lg-7 cta-section text-white">
         <div class="container text-center">
             <div class="reveal">
-                <h2 class="display-5 fw-bold mb-4">Ready for an Unforgettable Experience?</h2>
+                <h2 class="display-5 fw-bold mb-4">{{ setting('cta_headline', 'Ready to Plan Your Stay?') }}</h2>
                 <div class="section-accent"></div>
-                <p class="lead mb-5 mx-auto" style="max-width: 700px;">Book your stay today and discover the perfect blend of
-                    luxury, comfort, and exceptional service.</p>
+                <p class="lead mb-5 mx-auto" style="max-width: 700px;">{{ setting('cta_description', 'Book your stay and enjoy a comfortable place to rest.') }}</p>
                 <div class="d-flex justify-content-center gap-3 flex-wrap">
                     <a href="{{ route('website.rooms.index') }}" class="btn btn-light btn-lg px-5">
                         <i class="fas fa-bed me-2"></i>Browse Rooms

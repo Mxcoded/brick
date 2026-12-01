@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Unsubscribe - {{ config('app.name', 'Brickspoint') }}</title>
+    <title>Unsubscribe - {{ setting('hotel_name', 'Hotel') }}</title>
     <style>
         * {
             margin: 0;
@@ -125,7 +125,7 @@
 <body>
     <div class="container">
         <div class="logo">
-            <span class="logo-text">BRICKSPOINT</span>
+            <span class="logo-text">{{ strtoupper(setting('hotel_name', 'Hotel')) }}</span>
         </div>
         
         <div class="card">
@@ -151,7 +151,7 @@
         </div>
         
         <div class="footer">
-            <p>{{ config('app.name', 'Brickspoint') }} &copy; {{ date('Y') }}</p>
+            <p>{{ setting('hotel_name', 'Hotel') }} &copy; {{ date('Y') }}</p>
             <p>Questions? <a href="{{ route('website.contact') }}">Contact Us</a></p>
         </div>
     </div>

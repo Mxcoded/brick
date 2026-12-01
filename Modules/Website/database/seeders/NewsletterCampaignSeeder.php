@@ -19,7 +19,7 @@ class NewsletterCampaignSeeder extends Seeder
     /**
      * Subject used to keep the seeder idempotent.
      */
-    protected string $subject = 'October Offers at Brickspoint — An Exclusive Escape Awaits';
+    protected string $subject = 'October Offers — An Exclusive Escape Awaits';
 
     /**
      * Run the database seeds.
@@ -92,7 +92,7 @@ class NewsletterCampaignSeeder extends Seeder
         return <<<'HTML'
         <div style="text-align:center; margin:0 0 28px 0;">
             <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=1200&auto=format&fit=crop"
-                 alt="Brickspoint Boutique Aparthotel"
+                 alt="Hotel"
                  width="560"
                  style="width:100%; max-width:560px; height:auto; display:block; margin:0 auto; border:0; border-radius:8px;">
         </div>
@@ -102,7 +102,7 @@ class NewsletterCampaignSeeder extends Seeder
         </h2>
 
         <p style="margin:0 0 16px 0;">
-            Thank you for being part of the Brickspoint family. This month we have curated
+            Thank you for being part of our community. This month we have curated
             a collection of experiences designed to make your next stay unforgettable —
             from serene suites to memorable dining.
         </p>
@@ -118,7 +118,7 @@ class NewsletterCampaignSeeder extends Seeder
         </ul>
 
         <div style="text-align:center; margin:30px 0;">
-            <a href="https://brickspoint.com/rooms"
+            <a href="/rooms"
                style="display:inline-block; background-color:#C9A962; color:#1A1A1A; font-size:15px; font-weight:700; letter-spacing:1px; text-transform:uppercase; text-decoration:none; padding:16px 40px; border-radius:4px;">
                 Reserve Your Stay
             </a>
@@ -140,7 +140,7 @@ class NewsletterCampaignSeeder extends Seeder
 
         <p style="margin:0;">
             Warm regards,<br>
-            <strong>The Brickspoint Team</strong>
+            <strong>The Hotel Team</strong>
         </p>
         HTML;
     }

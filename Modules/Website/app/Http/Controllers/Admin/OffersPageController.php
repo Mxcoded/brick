@@ -16,7 +16,7 @@ class OffersPageController extends Controller
             ['id' => 1],
             [
                 'hero_title' => 'Exclusive Offers',
-                'hero_subtitle' => 'Brickspoint ApartHotel',
+                'hero_subtitle' => setting('hotel_name', 'Your Hotel'),
                 'intro_heading' => 'Special Packages & Deals',
                 'intro_description' => 'Discover our latest offers and experience great savings on your stay.',
             ]

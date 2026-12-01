@@ -40,9 +40,9 @@
                                     <tr>
                                         <td style="padding:45px 40px 35px; text-align:center; font-family:'Segoe UI', Tahoma, Arial, sans-serif;">
                                             @if(config('app.logo'))
-                                                <img src="{{ config('app.logo') }}" alt="Brickspoint Boutique Aparthotel" style="max-width:200px; height:auto; display:block; margin:0 auto; border:0; outline:none;" border="0">
+                                                <img src="{{ config('app.logo') }}" alt="{{ setting('hotel_name', 'Hotel') }}" style="max-width:200px; height:auto; display:block; margin:0 auto; border:0; outline:none;" border="0">
                                             @else
-                                                <h1 style="color:#C9A962; font-size:32px; font-weight:300; letter-spacing:6px; margin:0 0 8px 0; text-transform:uppercase; font-family:'Segoe UI', Tahoma, Arial, sans-serif;">Brickspoint</h1>
+                                                <h1 style="color:#C9A962; font-size:32px; font-weight:300; letter-spacing:6px; margin:0 0 8px 0; text-transform:uppercase; font-family:'Segoe UI', Tahoma, Arial, sans-serif;">{{ setting('hotel_name', 'Hotel') }}</h1>
                                                 <p style="color:#B8B8B8; font-size:12px; letter-spacing:3px; text-transform:uppercase; margin:0; font-weight:400; font-family:'Segoe UI', Tahoma, Arial, sans-serif;">Boutique Aparthotel</p>
                                             @endif
                                         </td>
@@ -101,7 +101,7 @@
                                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                                     <tr>
                                         <td style="background-color:#0D0D0D; background: linear-gradient(180deg, #1A1A1A 0%, #0D0D0D 100%); padding:45px 40px 35px; text-align:center; font-family:'Segoe UI', Tahoma, Arial, sans-serif;">
-                                            <p style="color:#C9A962; font-size:22px; font-weight:300; letter-spacing:4px; margin:0 0 5px 0; font-family:'Segoe UI', Tahoma, Arial, sans-serif;">Brickspoint</p>
+                                            <p style="color:#C9A962; font-size:22px; font-weight:300; letter-spacing:4px; margin:0 0 5px 0; font-family:'Segoe UI', Tahoma, Arial, sans-serif;">{{ setting('hotel_name', 'Hotel') }}</p>
                                             <p style="color:#888888; font-size:11px; letter-spacing:2px; text-transform:uppercase; margin:0 0 25px 0; font-family:'Segoe UI', Tahoma, Arial, sans-serif;">Boutique Aparthotel</p>
 
                                             <p style="color:#AAAAAA; font-size:13px; line-height:1.8; margin-bottom:25px; font-family:'Segoe UI', Tahoma, Arial, sans-serif;">
@@ -132,7 +132,7 @@
 
                                             <p style="color:#777777; font-size:12px; line-height:1.7; margin:20px 0 0 0; font-family:'Segoe UI', Tahoma, Arial, sans-serif;">
                                                 You're receiving this email because you subscribed to our newsletter<br>
-                                                for exclusive offers and updates from Brickspoint Boutique Aparthotel.
+                                                for exclusive offers and updates from {{ setting('hotel_name', 'Hotel') }}.
                                             </p>
 
                                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
@@ -145,7 +145,7 @@
                                             </table>
 
                                             <p style="color:#555555; font-size:11px; margin-top:20px; font-family:'Segoe UI', Tahoma, Arial, sans-serif;">
-                                                &copy; {{ date('Y') }} Brickspoint Boutique Aparthotel. All rights reserved.
+                                                &copy; {{ date('Y') }} {{ setting('hotel_name', 'Hotel') }}. All rights reserved.
                                             </p>
                                         </td>
                                     </tr>

@@ -6,6 +6,6 @@
             <i class="fas fa-arrow-left me-1"></i>Back to Rooms
         </a>
         <h1><i class="fas fa-pen-alt me-2" style="color: var(--brand-gold);"></i>Complete Your Reservation</h1>
-        <p class="mb-0">Fill in your details below to secure your stay at Brickspoint Boutique Aparthotel</p>
+        <p class="mb-0">Fill in your details below to secure your stay at {{ setting('hotel_name', 'our hotel') }}</p>
     </div>
 </div>

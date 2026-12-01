@@ -33,7 +33,7 @@ class FixConfirmedBookingBalances extends Command
 
         $this->info('');
         $this->info('=================================================');
-        $this->info('  Brickspoint Booking Balance Fix Tool');
+        $this->info('  Booking Balance Fix Tool');
         $this->info('=================================================');
         $this->info('');
 

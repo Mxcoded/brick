@@ -11,7 +11,7 @@ class DiningSeeder extends Seeder
     {
         Dining::create([
             'name' => 'The Grand Dining Room',
-            'description' => 'Experience fine dining with a menu curated by our Michelin-starred chef.',
+            'description' => 'On-site dining with a menu for every taste.',
             'image_url' => asset('images/dining-1.jpg'),
             'opening_hours' => '6:00 PM - 10:00 PM',
             'cuisine_type' => 'French',

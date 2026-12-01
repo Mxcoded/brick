@@ -1,6 +1,6 @@
 @extends('website::layouts.master')
 
-@section('title', 'About Us - Our Luxury Hotel')
+@section('title', 'About Us')
 
 @section('content')
     <!-- Hero Section -->
@@ -8,7 +8,7 @@
         <div class="container h-100 d-flex align-items-center justify-content-center">
             <div class="text-center text-white">
                 <h1 class="display-4 fw-bold mb-3 animate__animated animate__fadeInDown">About Our Hotel</h1>
-                <p class="lead mb-0 animate__animated animate__fadeInUp animate__delay-1s">Discover the story behind our commitment to luxury and hospitality</p>
+                <p class="lead mb-0 animate__animated animate__fadeInUp animate__delay-1s">Learn more about our hotel and the way we work</p>
             </div>
         </div>
     </section>
@@ -24,8 +24,8 @@
                 </div>
                 <div class="col-lg-6 ps-lg-5">
                     <h2 class="display-5 fw-bold mb-4">Our Story</h2>
-                    <p class="lead mb-4">Established in the heart of Abuja, our hotel was born from a vision to redefine luxury hospitality in Nigeria.</p>
-                    <p class="text-muted">With a commitment to excellence, we blend modern elegance with warm, personalized service. Our journey began with a single goal: to create unforgettable experiences for every guest, whether they’re here for business or leisure.</p>
+                    <p class="lead mb-4">{{ setting('about_story_1', 'Our hotel offers a comfortable base for business and leisure guests.') }}</p>
+                    <p class="text-muted">{{ setting('about_story_2', 'We focus on straightforward service and a convenient stay. Add your own story in Branding & Legal settings.') }}</p>
                     <a href="{{ route('website.contact') }}" class="btn btn-primary btn-lg mt-3">Contact Us</a>
                 </div>
             </div>
@@ -37,7 +37,7 @@
         <div class="container">
             <div class="section-header text-center mb-5">
                 <h2 class="display-5 fw-bold mb-3">Our Mission & Values</h2>
-                <p class="text-muted mx-auto" style="max-width: 700px;">We are dedicated to delivering exceptional experiences guided by our core values.</p>
+                <p class="text-muted mx-auto" style="max-width: 700px;">{{ setting('about_mission', 'Our values guide how we look after guests and the spaces they use.') }}</p>
             </div>
             <div class="row g-4">
                 <div class="col-md-4">

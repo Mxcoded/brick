@@ -130,7 +130,7 @@
                     </div>
                     <div class="col-lg-6 mb-3">
                         <label class="form-label fw-semibold small text-uppercase text-secondary">Subtitle</label>
-                        <input type="text" name="hero_subtitle" class="form-control form-control-lg" value="{{ old('hero_subtitle', $page->hero_subtitle) }}" placeholder="e.g. Brickspoint ApartHotel">
+                        <input type="text" name="hero_subtitle" class="form-control form-control-lg" value="{{ old('hero_subtitle', $page->hero_subtitle) }}" placeholder="e.g. Your Hotel">
                     </div>
                 </div>
 

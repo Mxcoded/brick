@@ -1,6 +1,6 @@
 @extends('website::layouts.master')
 
-@section('title', $event->title.' - Register Interest - Brickspoint ApartHotel')
+@section('title', $event->title.' - Register Interest')
 
 @section('content')
 <style>

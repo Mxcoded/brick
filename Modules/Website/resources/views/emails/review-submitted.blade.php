@@ -20,7 +20,7 @@
                     <!-- Header -->
                     <tr>
                         <td style="background-color:#1A1A1A; padding:35px 30px; text-align:center;">
-                            <h1 style="color:#C9A962; font-size:26px; font-weight:300; letter-spacing:6px; text-transform:uppercase; margin:0 0 4px 0;">Brickspoint</h1>
+                            <h1 style="color:#C9A962; font-size:26px; font-weight:300; letter-spacing:6px; text-transform:uppercase; margin:0 0 4px 0;">{{ setting('hotel_name', 'Hotel') }}</h1>
                             <p style="color:#888888; font-size:10px; letter-spacing:3px; text-transform:uppercase; margin:0;">Boutique Aparthotel</p>
                         </td>
                     </tr>
@@ -38,7 +38,7 @@
                         <td style="background-color:#FFFFFF; padding:40px 35px 30px 35px;">
                             <p style="font-size:16px; color:#2D2D2D; margin:0 0 16px 0; line-height:1.6;">Dear <strong>{{ $testimonial->guest_name }}</strong>,</p>
                             <p style="color:#666666; font-size:14px; margin:0 0 20px 0; line-height:1.7;">
-                                Thank you for taking the time to share your experience at Brickspoint Boutique Aparthotel.
+                                Thank you for taking the time to share your experience at {{ setting('hotel_name', 'Hotel') }}.
                                 We truly value your feedback.
                             </p>
 
@@ -86,7 +86,7 @@
 
                             <p style="color:#888888; font-size:14px; margin:0 0 8px 0; line-height:1.7;">
                                 Warm regards,<br>
-                                <strong style="color:#C9A962;">The Brickspoint Team</strong>
+                                <strong style="color:#C9A962;">The {{ setting('hotel_name', 'Hotel') }} Team</strong>
                             </p>
 
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 0 0;">
@@ -100,7 +100,7 @@
                     <!-- Footer -->
                     <tr>
                         <td style="background-color:#1A1A1A; padding:30px 30px; text-align:center;">
-                            <p style="color:#C9A962; font-size:16px; font-weight:300; letter-spacing:4px; margin:0 0 3px 0;">Brickspoint</p>
+                            <p style="color:#C9A962; font-size:16px; font-weight:300; letter-spacing:4px; margin:0 0 3px 0;">{{ setting('hotel_name', 'Hotel') }}</p>
                             <p style="color:#666666; font-size:9px; letter-spacing:3px; text-transform:uppercase; margin:0 0 18px 0;">Boutique Aparthotel</p>
                             <p style="color:#999999; font-size:11px; line-height:1.8; margin:0;">
                                 @if(config('app.address'))
@@ -113,7 +113,7 @@
                                 @endif
                             </p>
                             <p style="color:#555555; font-size:10px; margin:18px 0 0 0; padding-top:18px; border-top:1px solid #333333;">
-                                &copy; {{ date('Y') }} Brickspoint Boutique Aparthotel. All rights reserved.
+                                &copy; {{ date('Y') }} {{ setting('hotel_name', 'Hotel') }}. All rights reserved.
                             </p>
                         </td>
                     </tr>

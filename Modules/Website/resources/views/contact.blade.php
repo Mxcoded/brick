@@ -147,8 +147,8 @@
                             <div>
                                 <h4 class="h5 mb-1">Email</h4>
                                 <p class="text-muted mb-0">
-                                    {{ $settings['email'] ?? 'rsv@brickspoint.com '}}<br>
-                                    {{ $settings['email_2'] ?? 'rsv@brickspoint.ng' }}
+                                    {{ $settings['email'] ?? '' }}<br>
+                                    {{ $settings['email_2'] ?? '' }}
                                 </p>
                             </div>
                         </div>

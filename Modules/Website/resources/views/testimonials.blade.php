@@ -223,7 +223,7 @@
                 <div class="col-lg-8">
                     <div class="text-center mb-4">
                         <h2 class="fw-bold mb-2">Share Your Experience</h2>
-                        <p class="text-muted">Help others discover what makes Brickspoint special.</p>
+                        <p class="text-muted">Help others discover what makes {{ setting('hotel_name', 'our hotel') }} special.</p>
                     </div>
 
                     <div class="card border-0 shadow-sm rounded-4">

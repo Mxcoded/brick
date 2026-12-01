@@ -256,7 +256,7 @@
                         <div class="mb-4">
                             <label class="form-label">Inbox Preview</label>
                             <div class="inbox-preview" id="inboxPreview">
-                                <div class="sender">Brickspoint Boutique Aparthotel &lt;no-reply@brickspoint.com&gt;</div>
+                                <div class="sender">{{ setting('hotel_name', 'Hotel') }} &lt;{{ config('mail.from.address') }}&gt;</div>
                                 <div class="subject-preview" id="inboxSubject">{{ old('subject', $newsletter->subject ?? 'Your subject line appears here') }}</div>
                                 <div class="preview-preview" id="inboxPreviewText">{{ old('preview_text', $newsletter->preview_text ?? 'Preview text appears below the subject in most email clients') }}</div>
                             </div>
