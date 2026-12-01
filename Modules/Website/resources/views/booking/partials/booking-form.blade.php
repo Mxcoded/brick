@@ -89,7 +89,7 @@
                                     data-extra-child-fee="{{ $roomOption->extra_child_fee ?? 0 }}"
                                     data-units="{{ $roomOption->units_count }}">
                                     <x-site-image :src="$roomOption->image_url"
-                                        alt="{{ $roomOption->name }}" class="card-img-top" loading="lazy">
+                                        alt="{{ $roomOption->name }}" class="card-img-top" loading="lazy" />
                                     <span class="capacity-badge"><i
                                             class="fas fa-user-friends me-1"></i>{{ $roomOption->capacity }}</span>
                                     <span class="selected-badge"><i class="fas fa-check me-1"></i>Selected</span>

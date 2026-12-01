@@ -90,7 +90,18 @@
                                     $flexibleTotal = $actualNights * $roomRate;
                                     $flexibleBalance = $flexibleTotal - $amountPaid;
                                     $unusedCredit = $amountPaid - $flexibleTotal;
+                                    $agreedTotal = (float) ($booking->agreed_total ?? 0);
+                                    $chargedTotal = (float) ($registration->total_amount ?? 0);
                                 @endphp
+
+                                @if ($agreedTotal > 0 && abs($chargedTotal - $agreedTotal) > 0.01)
+                                    <div class="alert alert-warning border-warning" role="alert">
+                                        <strong><i class="fas fa-triangle-exclamation me-2"></i>Charged total differs from the agreed booking total.</strong>
+                                        Agreed total: ₦{{ number_format($agreedTotal, 2) }}.
+                                        Current charges: ₦{{ number_format($chargedTotal, 2) }}.
+                                        Review the difference before completing check-out.
+                                    </div>
+                                @endif
 
                                 @if ($lateArrivalDays > 0 || $extensionDays > 0)
                                     <div class="card border-warning mb-5">

@@ -131,7 +131,7 @@
                                             <div class="room-card-image-wrap h-100">
                                                 <x-site-image :src="$roomType->image_url"
                                                     class="img-fluid h-100 w-100 object-fit-cover room-card-img"
-                                                    alt="{{ $roomType->name }}">
+                                                    alt="{{ $roomType->name }}" />
                                                 <div class="room-price-badge">
                                                     <span
                                                         class="room-price-amount">₦{{ number_format($roomType->display_price, 2) }}</span>
@@ -144,7 +144,7 @@
                                             <div class="room-card-image-wrap">
                                                 <x-site-image :src="$roomType->image_url"
                                                     class="img-fluid w-100 object-fit-cover room-card-img"
-                                                    alt="{{ $roomType->name }}" style="height: 200px;">
+                                                    alt="{{ $roomType->name }}" style="height: 200px;" />
                                                 <div class="room-price-badge room-price-badge-mobile">
                                                     <span
                                                         class="room-price-amount">₦{{ number_format($roomType->display_price, 2) }}</span>

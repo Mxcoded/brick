@@ -147,6 +147,9 @@ class PolicyAndConsentTest extends TestCase
 
         $this->assertNotNull($booking->identity_consent_at);
         $this->assertNotNull($booking->policy_acknowledged_at);
+        $this->assertSame('direct', $booking->source_channel);
+        $this->assertSame(2, $booking->guest_count);
+        $this->assertGreaterThan(0, (float) $booking->agreed_total);
     }
 
     #[Test]

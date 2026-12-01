@@ -268,6 +268,11 @@ $checkoutConfirmMsg = $isGroupLead
                             $totalCharges = $registration->total_amount ?? $roomCharges;
                             $balanceDue = $totalCharges - $totalPaid;
                             $hasCredit = $balanceDue < 0;
+
+                            $agreedTotal = $hasOnlineBooking ? (float) ($registration->booking->agreed_total ?? 0) : 0;
+                            $sourceChannel = $hasOnlineBooking ? ($registration->booking->source_channel ?? 'direct') : 'walk_in';
+                            $mealPlan = $hasOnlineBooking ? ($registration->booking->meal_plan ?? null) : null;
+                            $guestCount = $hasOnlineBooking ? ($registration->booking->guest_count ?? $registration->no_of_guests) : $registration->no_of_guests;
                         @endphp
                         
                         <div class="mt-4 p-3 bg-light rounded-3">
@@ -380,6 +385,25 @@ $checkoutConfirmMsg = $isGroupLead
                                             @endif
                                         </p>
                                     </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mt-3 pt-3 border-top">
+                                <div class="col-md-3">
+                                    <p class="text-muted small text-uppercase fw-bold mb-1">Source channel</p>
+                                    <p class="mb-0 fw-semibold">{{ ucfirst(str_replace('_', ' ', $sourceChannel)) }}</p>
+                                </div>
+                                <div class="col-md-3">
+                                    <p class="text-muted small text-uppercase fw-bold mb-1">Agreed total</p>
+                                    <p class="mb-0 fw-semibold">₦{{ number_format($agreedTotal, 2) }}</p>
+                                </div>
+                                <div class="col-md-3">
+                                    <p class="text-muted small text-uppercase fw-bold mb-1">Meal plan</p>
+                                    <p class="mb-0 fw-semibold">{{ $mealPlan ?: 'Not specified' }}</p>
+                                </div>
+                                <div class="col-md-3">
+                                    <p class="text-muted small text-uppercase fw-bold mb-1">Guests</p>
+                                    <p class="mb-0 fw-semibold">{{ $guestCount }}</p>
                                 </div>
                             </div>
                         </div>

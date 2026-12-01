@@ -26,7 +26,7 @@
 
     <x-site-image :src="$roomType->image_url"
         class="card-img-top {{ $hasRoom ? '' : 'd-none' }}"
-        style="height: 180px; object-fit: cover;" alt="{{ $roomType->name ?? 'Selected room' }}">
+        style="height: 180px; object-fit: cover;" alt="{{ $roomType->name ?? 'Selected room' }}" />
 
     <div class="card-body">
         <div class="text-center mb-3">
