@@ -337,6 +337,8 @@ class BookingAddonTest extends TestCase
 
         $this->post(route('website.booking.store'), [
             'guest_name' => 'Test Guest',
+            'identity_consent' => '1',
+            'policy_acknowledgement' => '1',
             'guest_email' => 'guest@example.com',
             'guest_phone' => '08012345678',
             'guest_gender' => 'male',
@@ -382,6 +384,8 @@ class BookingAddonTest extends TestCase
 
         $this->post(route('website.booking.store'), [
             'guest_name' => 'Test Guest',
+            'identity_consent' => '1',
+            'policy_acknowledgement' => '1',
             'guest_email' => 'guest2@example.com',
             'guest_phone' => '08012345678',
             'guest_gender' => 'male',
@@ -416,6 +420,8 @@ class BookingAddonTest extends TestCase
 
         $this->post(route('website.booking.store'), [
             'guest_name' => 'Test Guest',
+            'identity_consent' => '1',
+            'policy_acknowledgement' => '1',
             'guest_email' => 'guest3@example.com',
             'guest_phone' => '08012345678',
             'guest_gender' => 'male',
@@ -452,6 +458,8 @@ class BookingAddonTest extends TestCase
 
         $this->post(route('website.booking.store'), [
             'guest_name' => 'Test Guest',
+            'identity_consent' => '1',
+            'policy_acknowledgement' => '1',
             'guest_email' => 'guest@example.com',
             'guest_phone' => '08012345678',
             'guest_gender' => 'male',
@@ -488,6 +496,8 @@ class BookingAddonTest extends TestCase
 
         $this->post(route('website.booking.store'), [
             'guest_name' => 'Test Guest',
+            'identity_consent' => '1',
+            'policy_acknowledgement' => '1',
             'guest_email' => 'guest@example.com',
             'guest_phone' => '08012345678',
             'guest_gender' => 'male',
@@ -563,6 +573,8 @@ class BookingAddonTest extends TestCase
 
         $this->post(route('website.booking.store'), [
             'guest_name' => 'Test Guest',
+            'identity_consent' => '1',
+            'policy_acknowledgement' => '1',
             'guest_email' => 'guest@example.com',
             'guest_phone' => '08012345678',
             'guest_gender' => 'male',

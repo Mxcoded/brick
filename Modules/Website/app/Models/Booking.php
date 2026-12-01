@@ -58,6 +58,8 @@ class Booking extends Model implements AuditableContract
         'admin_notes',
         'source',
         'follow_up_sent_at',
+        'identity_consent_at',
+        'policy_acknowledged_at',
     ];
 
     protected $casts = [
@@ -66,6 +68,8 @@ class Booking extends Model implements AuditableContract
         'total_amount' => 'decimal:2',
         'amount_paid' => 'decimal:2',
         'follow_up_sent_at' => 'datetime',
+        'identity_consent_at' => 'datetime',
+        'policy_acknowledged_at' => 'datetime',
         'deleted_at' => 'datetime',
     ];
 

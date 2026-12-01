@@ -1404,8 +1404,8 @@
                     </p>
                 </div>
                 <div class="col-md-6 text-center text-md-end">
-                    <a href="#" class="text-muted-footer text-decoration-none me-3">Privacy Policy</a>
-                    <a href="#" class="text-muted-footer text-decoration-none">Terms of Service</a>
+                    <a href="{{ route('policies.privacy') }}" class="text-muted-footer text-decoration-none me-3">Privacy Policy</a>
+                    <a href="{{ route('policies.terms') }}" class="text-muted-footer text-decoration-none">Terms of Service</a>
                 </div>
             </div>
         </div>

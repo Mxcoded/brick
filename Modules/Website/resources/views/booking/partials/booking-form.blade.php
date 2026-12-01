@@ -237,6 +237,23 @@
             <span class="step-badge">Step {{ $sectionStep }}</span>
         </div>
         <div class="form-section-body">
+            @php
+                $idNotice = setting(
+                    'id_collection_notice',
+                    'We collect identity document details to verify your identity for check-in and to meet legal record-keeping requirements. Access is limited to authorised staff. [INSERT PURPOSE, RETENTION PERIOD AND ACCESS ROLES]'
+                );
+                $idRetention = setting('id_retention_period', '[INSERT RETENTION PERIOD]');
+                $idAccessNote = setting('id_access_note', '[INSERT ACCESS ROLES]');
+            @endphp
+            <div class="alert alert-light border mb-4">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <span class="badge bg-warning text-dark">DRAFT — for legal review</span>
+                    <strong>Identity document notice</strong>
+                </div>
+                <p class="mb-2 small">{{ $idNotice }}</p>
+                <p class="mb-1 small"><strong>Retention:</strong> {{ $idRetention }}</p>
+                <p class="mb-0 small"><strong>Access:</strong> {{ $idAccessNote }}</p>
+            </div>
             <div class="row g-3">
                 <div class="col-md-6">
                     <label class="form-label" for="guest_id_type">ID Card Type <span
@@ -273,6 +290,17 @@
                         value="{{ old('guest_id_number', $draft['guest_id_number'] ?? ($guest->identification_number ?? '')) }}" required
                         {{ $hasIdNumber ? 'readonly' : '' }}>
                 </div>
+            </div>
+            <div class="form-check mt-3">
+                <input type="checkbox" class="form-check-input @error('identity_consent') is-invalid @enderror"
+                    id="identity_consent" name="identity_consent" value="1" required
+                    {{ old('identity_consent', $draft['identity_consent'] ?? false) ? 'checked' : '' }}>
+                <label class="form-check-label small" for="identity_consent">
+                    I have read the identity document notice above and agree to the collection and use of my ID details for verification. <span class="text-danger">*</span>
+                </label>
+                @error('identity_consent')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
             </div>
             <div class="form-text text-muted mt-2">
                 <i class="fas fa-shield-alt me-1" style="color: var(--brand-gold);"></i>
@@ -661,6 +689,22 @@
                 <i class="fas fa-lock me-1"></i> We never store your card details — payments are securely
                 processed by Paystack.
             </p>
+            <div class="form-check mt-4 text-start">
+                <input type="checkbox" class="form-check-input @error('policy_acknowledgement') is-invalid @enderror"
+                    id="policy_acknowledgement" name="policy_acknowledgement" value="1" required
+                    {{ old('policy_acknowledgement', $draft['policy_acknowledgement'] ?? false) ? 'checked' : '' }}>
+                <label class="form-check-label small" for="policy_acknowledgement">
+                    I have read and accept the
+                    <a href="{{ route('policies.cancellation') }}" target="_blank" rel="noopener noreferrer">Cancellation and Refund Policy</a>
+                    and
+                    <a href="{{ route('policies.terms') }}" target="_blank" rel="noopener noreferrer">Terms of Service</a>.
+                    <span class="badge bg-warning text-dark ms-1">DRAFT — for legal review</span>
+                    <span class="text-danger">*</span>
+                </label>
+                @error('policy_acknowledgement')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
         </div>
     </div>
 

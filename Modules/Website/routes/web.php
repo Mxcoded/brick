@@ -13,6 +13,7 @@ use Modules\Website\Http\Controllers\Admin\InventoryCalendarController;
 use Modules\Website\Http\Controllers\Admin\MeetingPageController;
 use Modules\Website\Http\Controllers\Admin\NewsletterController;
 use Modules\Website\Http\Controllers\Admin\OffersPageController;
+use Modules\Website\Http\Controllers\Admin\PolicyController as AdminPolicyController;
 use Modules\Website\Http\Controllers\Admin\RoomController as AdminRoomController;
 use Modules\Website\Http\Controllers\Admin\RoomTypeController;
 use Modules\Website\Http\Controllers\Admin\SettingController;
@@ -20,6 +21,7 @@ use Modules\Website\Http\Controllers\Admin\SiteSettingsController;
 use Modules\Website\Http\Controllers\Admin\TestimonialController;
 use Modules\Website\Http\Controllers\Admin\WebsiteAdminController;
 use Modules\Website\Http\Controllers\GuestController;
+use Modules\Website\Http\Controllers\PolicyController;
 use Modules\Website\Http\Controllers\WebsiteController;
 
 /*
@@ -64,6 +66,11 @@ Route::middleware(['web'])->group(function () {
         Route::get('/amenities', 'amenities')->name('website.amenities');
         Route::get('/facilities', 'facilities')->name('website.facilities');
         Route::get('/offers', 'offers')->name('website.offers');
+
+        // Legal policies
+        Route::get('/privacy-policy', [PolicyController::class, 'privacy'])->name('policies.privacy');
+        Route::get('/terms-of-service', [PolicyController::class, 'terms'])->name('policies.terms');
+        Route::get('/cancellation-and-refund-policy', [PolicyController::class, 'cancellation'])->name('policies.cancellation');
 
         // Rooms & Booking
         Route::get('/rooms', 'rooms')->name('website.rooms.index');
@@ -199,6 +206,10 @@ Route::middleware(['web'])->group(function () {
             Route::get('addons/{addon}/edit', [AddonController::class, 'edit'])->name('addons.edit')->middleware($p('addons', 'update'));
             Route::match(['put', 'patch'], 'addons/{addon}', [AddonController::class, 'update'])->name('addons.update')->middleware($p('addons', 'update'));
             Route::delete('addons/{addon}', [AddonController::class, 'destroy'])->name('addons.destroy')->middleware($p('addons', 'delete'));
+            // Legal policies
+            Route::get('policies', [AdminPolicyController::class, 'index'])->name('policies.index')->middleware($p('settings', 'read'));
+            Route::get('policies/{policy}/edit', [AdminPolicyController::class, 'edit'])->name('policies.edit')->middleware($p('settings', 'update'));
+            Route::match(['put', 'patch'], 'policies/{policy}', [AdminPolicyController::class, 'update'])->name('policies.update')->middleware($p('settings', 'update'));
             // Branding & legal settings
             Route::get('settings/branding', [SiteSettingsController::class, 'index'])->name('settings.branding')->middleware($p('settings', 'read'));
             Route::match(['put', 'patch'], 'settings/branding', [SiteSettingsController::class, 'update'])->name('settings.branding.update')->middleware($p('settings', 'update'));

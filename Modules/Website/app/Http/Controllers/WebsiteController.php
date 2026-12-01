@@ -21,11 +21,11 @@ use Modules\Banquet\Models\EventLead;
 use Modules\Banquet\Models\LeadEvent;
 use Modules\Banquet\Notifications\NewEnquiryNotification;
 use Modules\Frontdeskcrm\Models\Guest;
-use Modules\Frontdeskcrm\Rules\ValidEmail;
 use Modules\Frontdeskcrm\Rules\ValidPhoneNumber;
 use Modules\Website\Emails\BookingConfirmation; // ✅ Import Contact Mail
 use Modules\Website\Emails\ContactMessageReceived;
 use Modules\Website\Emails\ReviewSubmitted;
+use Modules\Website\Http\Requests\StoreBookingRequest;
 use Modules\Website\Models\Addon; // ✅ Import Booking Mail
 use Modules\Website\Models\Amenity;
 use Modules\Website\Models\Booking;
@@ -382,62 +382,13 @@ class WebsiteController extends Controller
      * Handle Booking Submission (POST)
      * Supports both cart-based multi-room booking and legacy single-room booking.
      */
-    public function storeBooking(Request $request)
+    public function storeBooking(StoreBookingRequest $request)
     {
         $cartService = new BookingCartService;
         $cart = $cartService->getCartSummary();
         $useCart = ! empty($cart['items']);
 
-        // 1. Validation - Guest details are always required
-        $rules = [
-            'guest_name' => 'required|string|max:255',
-            'guest_email' => 'required|email|max:255',
-            'guest_phone' => ['required', 'string', 'max:20', new ValidPhoneNumber],
-            'guest_gender' => 'required|in:male,female,other',
-            'guest_address' => 'required|string|max:500',
-            'guest_nationality' => 'required|string|max:100',
-            'guest_dob' => 'nullable|date',
-            'guest_id_type' => 'required|string|max:50',
-            'guest_id_number' => [
-                'required', 'string', 'max:50',
-                function ($attribute, $value, $fail) {
-                    $type = request('guest_id_type');
-                    if ($type === 'NIN' && ! preg_match('/^\d{11}$/', $value)) {
-                        $fail('NIN must be exactly 11 digits (e.g., 12345678901).');
-                    }
-                    if ($type === 'International Passport' && ! preg_match('/^[A-Za-z]\d{7,9}$/', $value)) {
-                        $fail('International Passport number must start with a letter followed by 7-9 digits (e.g., A01234567).');
-                    }
-                    if ($type === 'Drivers License' && ! preg_match('/^[A-Za-z]{3}\d{12}[A-Za-z]$/', $value)) {
-                        $fail('Driver\'s License must be 3 letters + 12 digits + 1 letter (e.g., ABC123456789012X).');
-                    }
-                    if ($type === 'Voters Card' && ! preg_match('/^\d{19}$/', $value)) {
-                        $fail('Voter\'s Card number must be 19 digits.');
-                    }
-                },
-            ],
-            'adults' => 'required|integer|min:1',
-            'children' => 'nullable|integer|min:0',
-            'payment_method' => 'required|in:paystack,pay_on_arrival',
-            'special_requests' => 'nullable|string|max:1000',
-        ];
-
-        // Legacy single-room validation (when not using cart)
-        if (! $useCart) {
-            $rules['room_type_id'] = 'required|exists:room_types,id';
-            $rules['room_unit_id'] = 'nullable|exists:room_units,id';
-            $rules['check_in_date'] = 'required|date|after_or_equal:today';
-            $rules['check_out_date'] = 'required|date|after:check_in_date';
-        }
-
-        if (! Auth::check() && $request->has('create_account')) {
-            $rules['password'] = 'required|string|min:8';
-            $rules['guest_email'] = ['required', 'email', 'unique:users,email', new ValidEmail];
-            $rules['website'] = 'nullable|string|max:0';
-            $rules['register_time'] = 'required|integer';
-        }
-
-        $validated = $request->validate($rules);
+        $validated = $request->validated();
 
         if ($request->has('create_account')) {
             $registerTime = (int) $request->input('register_time');
@@ -555,6 +506,7 @@ class WebsiteController extends Controller
                 $bookings = [];
                 $bookingGroupId = null;
                 $totalAmount = 0;
+                $consentedAt = now();
 
                 if ($useCart) {
                     // CART-BASED BOOKING: Create bookings from cart
@@ -615,6 +567,8 @@ class WebsiteController extends Controller
                                 'status' => 'pending',
                                 'payment_method' => $validated['payment_method'],
                                 'special_requests' => $validated['special_requests'] ?? null,
+                                'identity_consent_at' => $consentedAt,
+                                'policy_acknowledged_at' => $consentedAt,
                             ]);
 
                             $bookings[] = $booking;
@@ -663,6 +617,8 @@ class WebsiteController extends Controller
                         'status' => 'pending',
                         'payment_method' => $validated['payment_method'],
                         'special_requests' => $validated['special_requests'] ?? null,
+                        'identity_consent_at' => $consentedAt,
+                        'policy_acknowledged_at' => $consentedAt,
                     ]);
 
                     $bookings[] = $booking;

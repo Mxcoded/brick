@@ -97,6 +97,8 @@ class BookingCheckoutAndRateCodePricingTest extends TestCase
             'check_in_date' => now()->addDays(5)->format('Y-m-d'),
             'check_out_date' => now()->addDays(7)->format('Y-m-d'),
             'special_requests' => null,
+            'identity_consent' => '1',
+            'policy_acknowledgement' => '1',
         ], $overrides);
     }
 

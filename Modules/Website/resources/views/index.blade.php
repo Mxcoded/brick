@@ -547,8 +547,8 @@
                                             <input type="checkbox" name="terms" class="form-check-input" id="terms" required
                                                 style="border-color: #C8A165;">
                                             <label class="form-check-label" for="terms" style="color: #555;">
-                                                I agree to the <a href="#" style="color: #C8A165; font-weight: 600;">Terms of Service</a> and
-                                                <a href="#" style="color: #C8A165; font-weight: 600;">Privacy Policy</a>
+                                                I agree to the <a href="{{ route('policies.terms') }}" target="_blank" rel="noopener noreferrer" style="color: #C8A165; font-weight: 600;">Terms of Service</a> and
+                                                <a href="{{ route('policies.privacy') }}" target="_blank" rel="noopener noreferrer" style="color: #C8A165; font-weight: 600;">Privacy Policy</a>
                                             </label>
                                         </div>
                                         <button type="submit" class="btn w-100 py-2 fw-bold mt-4 border-0"

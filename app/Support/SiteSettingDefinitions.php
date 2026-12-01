@@ -47,6 +47,9 @@ class SiteSettingDefinitions
             'branch_secondary_address' => ['label' => 'Secondary branch address', 'type' => 'text'],
             'branch_secondary_url' => ['label' => 'Secondary branch URL', 'type' => 'url'],
             'theme_color' => ['label' => 'Theme colour', 'type' => 'text'],
+            'id_collection_notice' => ['label' => 'Identity document notice', 'type' => 'textarea', 'help' => 'Explain why ID documents are collected. Marked DRAFT for legal review.'],
+            'id_retention_period' => ['label' => 'Identity document retention period', 'type' => 'text'],
+            'id_access_note' => ['label' => 'Identity document access note', 'type' => 'text'],
             'powered_by_enabled' => ['label' => 'Show "Powered by INNCORE" credit', 'type' => 'boolean'],
         ];
     }

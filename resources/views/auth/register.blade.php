@@ -413,8 +413,8 @@
                     <div class="form-check mb-4">
                         <input class="form-check-input" type="checkbox" id="terms" name="terms" required>
                         <label class="form-check-label" for="terms" style="font-size: 0.85rem;">
-                            I agree to the <a href="#" class="auth-link">Terms of Service</a> and 
-                            <a href="#" class="auth-link">Privacy Policy</a>
+                            I agree to the <a href="{{ route('policies.terms') }}" class="auth-link" target="_blank" rel="noopener noreferrer">Terms of Service</a> and
+                            <a href="{{ route('policies.privacy') }}" class="auth-link" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
                         </label>
                     </div>
                     

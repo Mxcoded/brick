@@ -1436,6 +1436,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!el) return;
             data[name] = el.value ?? '';
         });
+        ['identity_consent', 'policy_acknowledgement'].forEach(name => {
+            const el = bookingForm.querySelector('[name="' + name + '"]');
+            if (el) data[name] = el.checked ? 1 : 0;
+        });
         const accountEl = document.getElementById('createAccountToggle');
         if (accountEl) data.create_account = accountEl.checked ? 1 : 0;
         const selectedAddons = getSelectedAddonIds();

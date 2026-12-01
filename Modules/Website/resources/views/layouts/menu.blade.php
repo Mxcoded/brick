@@ -174,6 +174,10 @@
        class="list-group-item list-group-item-action {{ request()->routeIs('website.admin.settings.branding*') ? 'active' : '' }}">
         <i class="fas fa-palette fa-fw me-2"></i> Branding &amp; Legal
     </a>
+    <a href="{{ route('website.admin.policies.index') }}"
+       class="list-group-item list-group-item-action {{ request()->routeIs('website.admin.policies.*') ? 'active' : '' }}">
+        <i class="fas fa-file-contract fa-fw me-2"></i> Legal Policies
+    </a>
     <a href="{{ route('website.admin.settings.index') }}"
        class="list-group-item list-group-item-action {{ request()->routeIs('website.admin.settings.index') ? 'active' : '' }}">
         <i class="fas fa-cog fa-fw me-2"></i> CMS Settings

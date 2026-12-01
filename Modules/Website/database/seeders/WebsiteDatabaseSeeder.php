@@ -14,6 +14,7 @@ class WebsiteDatabaseSeeder extends Seeder
         $this->call(AmenitySeeder::class);
         $this->call(AddonSeeder::class);
         $this->call(DiningSeeder::class);
+        $this->call(PolicySeeder::class);
 
         // Legacy room seeder (for backward compatibility)
         // $this->call(RoomSeeder::class);

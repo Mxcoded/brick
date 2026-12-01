@@ -73,6 +73,11 @@
             </a>
         </li>
         <li class="nav-item">
+            <a class="nav-link" href="{{ route('website.admin.policies.index') }}">
+                <i class="fas fa-file-contract me-2"></i> Legal Policies
+            </a>
+        </li>
+        <li class="nav-item">
             <a class="nav-link" href="{{ route('website.admin.settings.index') }}">
                 <i class="fas fa-cog me-2"></i> Settings
             </a>
