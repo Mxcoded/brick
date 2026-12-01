@@ -37,19 +37,9 @@
                 @csrf
                 @method('PUT')
 
-                <div class="row g-4">
-                    <div class="col-lg-6">
-                        <label for="domain" class="form-label">Applies to domain</label>
-                        <input type="text" class="form-control @error('domain') is-invalid @enderror" id="domain"
-                            name="domain" value="{{ old('domain') }}" placeholder="Leave blank for all domains">
-                        @error('domain')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                        <div class="form-text">Enter a hostname to override these values for one website only.</div>
-                    </div>
+                <div class="alert alert-info">
+                    These settings apply to the public website. Fields left blank will use neutral defaults.
                 </div>
-
-                <hr class="my-4">
 
                 <div class="row g-4">
                     @foreach ($definitions as $key => $definition)

@@ -115,7 +115,6 @@ class SiteSettingDefinitions
         }
 
         $rules['share_image'] = 'nullable|file|mimes:jpg,jpeg,png,webp|max:2048|dimensions:min_width=1200,min_height=630';
-        $rules['domain'] = 'nullable|string|max:255|regex:/^[a-z0-9.\-]+$/i';
 
         return $rules;
     }

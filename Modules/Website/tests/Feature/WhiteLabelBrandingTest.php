@@ -169,6 +169,53 @@ class WhiteLabelBrandingTest extends TestCase
     }
 
     #[Test]
+    public function branding_form_always_saves_global_settings_and_is_visible_on_the_site(): void
+    {
+        $response = $this->actingAs($this->admin())->put(route('website.admin.settings.branding.update'), [
+            'hotel_name' => 'Visible Global Hotel',
+            'description' => 'Visible global description.',
+            'domain' => 'legacy.example',
+        ]);
+
+        $response->assertRedirect(route('website.admin.settings.branding'));
+        $response->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('settings', [
+            'key' => 'hotel_name',
+            'domain' => null,
+            'value' => 'Visible Global Hotel',
+        ]);
+
+        $this->get(route('website.home'))
+            ->assertOk()
+            ->assertSee('Visible Global Hotel')
+            ->assertSee('Visible global description.');
+    }
+
+    #[Test]
+    public function legacy_domain_scoped_values_are_promoted_to_global_settings(): void
+    {
+        Settings::whereNotNull('domain')->delete();
+
+        Settings::create([
+            'key' => 'legacy_test_key',
+            'domain' => 'legacy.example',
+            'value' => 'Legacy value',
+            'type' => 'string',
+        ]);
+
+        $this->actingAs($this->admin())
+            ->get(route('website.admin.settings.branding'))
+            ->assertOk();
+
+        $this->assertDatabaseHas('settings', [
+            'key' => 'legacy_test_key',
+            'domain' => null,
+            'value' => 'Legacy value',
+        ]);
+    }
+
+    #[Test]
     public function share_image_must_be_at_least_1200_by_630(): void
     {
         $response = $this->actingAs($this->admin())->put(route('website.admin.settings.branding.update'), [
