@@ -7,10 +7,10 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
-    <title>@yield('title', 'Gym &amp; Club') — {{ config('app.name', 'BRICKSPOINT ERP') }}</title>
+    <title>@yield('title', 'Gym &amp; Club') — {{ config('app.name', 'INNCORE ERP') }}</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 
-    <meta name="description" content="@yield('meta_description', config('app.name', 'BRICKSPOINT ERP') . ' — Gym & Club Management')">
+    <meta name="description" content="@yield('meta_description', config('app.name', 'INNCORE ERP') . ' — Gym & Club Management')">
     <meta name="author" content="{{ config('app.name') }}">
 
     <title>Gym Membership Registration</title>
@@ -601,7 +601,7 @@
 
     <footer class="bg-dark text-white p-3">
         <div class="container">
-            <p class="text-center">&copy; {{ date('Y') }} BRICKSPOINT<sup style="font-size: 8pt">ERP</sup><sub style="font-size: 7pt">V 1.0</sub>. All rights reserved.</p>
+            <p class="text-center">&copy; {{ date('Y') }} INNCORE<sup style="font-size: 8pt">ERP</sup><sub style="font-size: 7pt">V 1.0</sub>. All rights reserved.</p>
         </div>
     </footer>
     <!-- Before </body> -->

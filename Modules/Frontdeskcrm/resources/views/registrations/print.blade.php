@@ -151,7 +151,7 @@
                 <td style="border: 0; text-align: center; padding-left: 15px;">
                     <h1 style="margin: 0; font-size: 20px;">Guest Check-in Registration Form</h1>
                     {{-- <p style="margin: 0;">123 Hotel Address, City, Country</p>
-                    <p style="margin: 0;">Phone: (123) 456-7890 | Email: info@brickspoint.com</p> --}}
+                    <p style="margin: 0;">Phone: (123) 456-7890 | Email: info@example.com</p> --}}
                 </td>
                 <td style="border: 0; text-align: right; vertical-align: top;">
                     <h2 style="margin: 0; font-size: 16px;"></h2>
@@ -376,7 +376,7 @@
         </table>
         
         <div class="policy" style="font-size: 8px; text-align: center; margin-top: 20px;">
-            Thank you for choosing Brickspoint Boutique Aparthotel.
+            Thank you for choosing {{ setting('hotel_name', 'Hotel') }}.
         </div>
 
     </div>

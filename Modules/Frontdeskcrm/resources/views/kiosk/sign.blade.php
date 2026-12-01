@@ -29,7 +29,7 @@
     <div class="container" style="max-width: 600px;">
         <div class="card kiosk-card">
             <div class="brand-bar">
-                <h2>BRICKSPOINT</h2>
+                <h2>{{ strtoupper(setting('hotel_name', 'HOTEL')) }}</h2>
                 <small>Guest Signature Kiosk</small>
             </div>
             <div class="card-body p-4">

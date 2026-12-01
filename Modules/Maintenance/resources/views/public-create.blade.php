@@ -18,7 +18,7 @@
 @section('content')
 <div class="report-header text-center">
     <div class="container">
-        <span class="brand-mark">BRICKSPOINT<sup>&trade;</sup></span>
+        <span class="brand-mark">{{ strtoupper(setting('hotel_name', 'Hotel')) }}<sup>&trade;</sup></span>
         <h1 class="mt-3"><i class="fas fa-tools me-2"></i>Report a Maintenance Issue</h1>
         <p class="mb-0">Use this form to report any facility or IT issue. Our team will follow up.</p>
     </div>

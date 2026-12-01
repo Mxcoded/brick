@@ -3,9 +3,9 @@
         Ready to Transform Your Operations?
     </h2>
     <p class="mt-4 text-gray-600 dark:text-gray-400">
-        Contact us to schedule a personalized demo of BRICKSPOINT.
+        Contact us to schedule a personalized demo of INNCORE.
     </p>
-    <a href="mailto:it@brickspoint.com" class="mt-8 inline-block px-10 py-4 bg-primary text-gray-900 font-bold rounded-full transition duration-300 transform hover:scale-105 hover:bg-opacity-80">
+    <a href="mailto:it@INNCORE.com" class="mt-8 inline-block px-10 py-4 bg-primary text-gray-900 font-bold rounded-full transition duration-300 transform hover:scale-105 hover:bg-opacity-80">
         Get in Touch
     </a>
 </section>

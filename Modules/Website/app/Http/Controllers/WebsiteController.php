@@ -25,6 +25,7 @@ use Modules\Frontdeskcrm\Rules\ValidPhoneNumber;
 use Modules\Website\Emails\BookingConfirmation; // ✅ Import Contact Mail
 use Modules\Website\Emails\ContactMessageReceived;
 use Modules\Website\Emails\ReviewSubmitted;
+use Modules\Website\Http\Requests\ContactMessageRequest;
 use Modules\Website\Http\Requests\StoreBookingRequest;
 use Modules\Website\Models\Addon; // ✅ Import Booking Mail
 use Modules\Website\Models\Amenity;
@@ -834,7 +835,7 @@ class WebsiteController extends Controller
         return view('website::contact', compact('settings', 'meta_description', 'meta_keywords', 'og_title'));
     }
 
-    public function sendMessage(Request $request)
+    public function sendMessage(ContactMessageRequest $request)
     {
         $ip = $request->ip();
         $userAgent = $request->userAgent();
@@ -933,16 +934,7 @@ class WebsiteController extends Controller
         // 5. FORM VALIDATION
         // ==========================================
 
-        $validated = $request->validate([
-            'name' => 'required|string|max:255|regex:/^[\pL\s\-\']+$/u',
-            'email' => 'required|email:rfc,dns|max:255',
-            'subject' => 'nullable|string|max:255',
-            'message' => 'required|string|min:10|max:2000',
-        ], [
-            'name.regex' => 'Please enter a valid name.',
-            'email.email' => 'Please enter a valid email address.',
-            'message.min' => 'Your message must be at least 10 characters.',
-        ]);
+        $validated = $request->validated();
 
         // ==========================================
         // 6. SUSPICIOUS PATTERN DETECTION

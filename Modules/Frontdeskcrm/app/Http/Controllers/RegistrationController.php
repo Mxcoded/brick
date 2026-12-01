@@ -1464,11 +1464,10 @@ class RegistrationController extends Controller
         }
 
         // 2. Hotel Logo
-        // This assumes your logo is at 'public/storage/images/BrickspointLogo.png'
-        // Ensure you have run `php artisan storage:link`
-        $logoPath = public_path('storage/images/BrickspointLogo.png');
+        // Ensure you have run `php artisan storage:link`.
+        $logoPath = setting('logo') ? Storage::disk('public')->path(setting('logo')) : null;
         $logoBase64 = null;
-        if (file_exists($logoPath)) {
+        if ($logoPath && file_exists($logoPath)) {
             $logoBase64 = base64_encode(file_get_contents($logoPath));
         }
 

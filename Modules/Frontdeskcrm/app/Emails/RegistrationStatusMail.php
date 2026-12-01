@@ -24,7 +24,7 @@ class RegistrationStatusMail extends Mailable
         // Dynamic Content based on Status
         switch ($registration->stay_status) {
             case 'checked_in':
-                $this->headline = 'Welcome to Brickspoint!';
+                $this->headline = 'Welcome to '.setting('hotel_name', 'the hotel').'!';
                 $this->messageBody = 'You have successfully checked in. We wish you a pleasant stay.';
                 break;
             case 'reserved':

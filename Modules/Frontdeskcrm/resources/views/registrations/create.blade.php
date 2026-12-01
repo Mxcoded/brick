@@ -11,7 +11,7 @@
                     <div class="hotel-brand mb-3">
                         <h1 class="text-charcoal text-5xl font-bold mb-2"
                             style="font-family: Brownsugar; font-size: 1.75rem; font-weight: 600;">
-                            Brickspoint Boutique Aparthotel
+                            {{ setting('hotel_name', 'Hotel') }}
                         </h1>
                         <div class="welcome-badge">
                             <span class="badge fs-6 px-4 py-2 rounded-pill shadow-sm bg-charcoal">
@@ -710,7 +710,7 @@
                                                     policies.</li>
                                             </ul>
                                         </div>
-                                        <p class="mt-3 text-center text-muted">Thank you for choosing Brickspoint
+                                        <p class="mt-3 text-center text-muted">Thank you for choosing {{ setting('hotel_name', 'Hotel') }}
                                             Aparthotel. We look forward to redefining your hospitality experience.</p>
                                     </div>
 

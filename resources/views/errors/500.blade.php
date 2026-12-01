@@ -8,7 +8,7 @@
     <a href="{{ route('home') }}" class="btn btn-gold">
         <i class="fas fa-home"></i> Back to Home
     </a>
-    <a href="mailto:support@brickspoint.com" class="btn btn-outline">
-        <i class="fas fa-envelope"></i> Contact Support
+    <a href="{{ route('website.contact') }}" class="btn btn-outline">
+        <i class="fas fa-envelope"></i> Contact Us
     </a>
 @endsection

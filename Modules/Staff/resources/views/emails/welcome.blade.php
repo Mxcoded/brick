@@ -1,7 +1,7 @@
 <x-mail::message>
-# Welcome to Brickspoint, {{ $name }}!
+# Welcome to {{ setting('hotel_name', 'the team') }}, {{ $name }}!
 
-We are pleased to inform you that your staff record has been successfully created in the **Brickspoint ERP** system.
+We are pleased to inform you that your staff record has been successfully created in the **INNCORE ERP** system.
 
 Here is a summary of your registered details:
 

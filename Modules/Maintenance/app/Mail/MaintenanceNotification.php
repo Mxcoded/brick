@@ -48,11 +48,11 @@ class MaintenanceNotification extends Mailable implements ShouldQueue
 
         return new Envelope(
             from: new Address(
-                config('mail.from.address', 'no-reply@brickspoint.com'),
-                config('mail.from.name', 'Brickspoint Maintenance')
+                config('mail.from.address', 'no-reply@example.com'),
+                config('mail.from.name', 'Maintenance')
             ),
             replyTo: [
-                new Address(config('mail.from.address', 'no-reply@brickspoint.com'), config('mail.from.name', 'Brickspoint Maintenance')),
+                new Address(config('mail.from.address', 'no-reply@example.com'), config('mail.from.name', 'Maintenance')),
             ],
             subject: $subject,
         );

@@ -144,7 +144,7 @@ class StaffExport implements FromCollection, ShouldAutoSize, WithHeadings, WithM
                 ],
                 'fill' => [
                     'fillType' => Fill::FILL_SOLID,
-                    'startColor' => ['rgb' => '1a472a'], // Brickspoint green
+                    'startColor' => ['rgb' => '1a472a'], // brand green
                 ],
                 'alignment' => [
                     'horizontal' => Alignment::HORIZONTAL_CENTER,

@@ -67,7 +67,7 @@
                         </div>
                         <div class="col-md-4">
                             <label class="form-label">Property / Branch</label>
-                            <input type="text" name="location" class="form-control" value="{{ old('location', $agreement?->location) }}" placeholder="Brickspoint Asokoro">
+                            <input type="text" name="location" class="form-control" value="{{ old('location', $agreement?->location) }}" placeholder="e.g. Main Branch">
                         </div>
                         <div class="col-md-4">
                             <label class="form-label">Department</label>
@@ -223,7 +223,7 @@
                     <div class="row g-2 mb-3">
                         <div class="col-12">
                             <input type="text" name="hotel_legal_name" class="form-control @error('hotel_legal_name') is-invalid @enderror"
-                                   value="{{ old('hotel_legal_name', $agreement?->hotelParty()?->legal_name ?? 'Brickspoint Boutique Aparthotel') }}" placeholder="Legal name" required>
+                                   value="{{ old('hotel_legal_name', $agreement?->hotelParty()?->legal_name ?? setting('hotel_name', 'Hotel')) }}" placeholder="Legal name" required>
                             @error('hotel_legal_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-12">

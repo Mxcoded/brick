@@ -8,7 +8,7 @@
                 class="rounded-xl px-5 py-3 border border-[var(--glass-border)] bg-[var(--glass-effect)] shadow-[4px_4px_15px_rgba(228,149,4,0.5),-4px_-4px_15px_rgba(255,255,255,0.1)] transform perspective-[600px] rotate-x-[2deg] transition-[var(--transition)]">
                 <a href="/home"
                     class="font-extrabold text-[1.4rem] text-[var(--text-primary)] no-underline tracking-tight text-shadow-sm">
-                    BRICKSPOINT<sup>&trade;</sup><sub class="text-xs">ERP</sub> <sub class="text-[8pt]">v1.0</sub>
+                    INNCORE<sup>&trade;</sup><sub class="text-xs">ERP</sub> <sub class="text-[8pt]">v1.0</sub>
                 </a>
             </div>
         </div>

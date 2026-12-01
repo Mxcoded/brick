@@ -11,7 +11,7 @@
                     <img src="{{ Storage::url($logoSetting) }}" alt="Logo" style="height: 40px; width: auto; object-fit: contain;">
                 @endif
                 <span class="fw-bold" style="font-size: 1.3rem; color: var(--sidebar-brand); letter-spacing: -0.5px;">
-                    BRICKSPOINT<sup>&trade;</sup><sub style="font-size:9pt;">ERP</sub>
+                    INNCORE<sup>&trade;</sup><sub style="font-size:9pt;">ERP</sub>
                 </span>
             </div>
         </a>

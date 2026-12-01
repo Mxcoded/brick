@@ -17,7 +17,7 @@
 
             <footer class="bg-light p-3 mt-auto border-top">
                 <div class="container-fluid">
-                    <p class="mb-0 text-muted">&copy; {{ date('Y') }} BRICKSPOINT v1.0. All rights reserved.</p>
+                    <p class="mb-0 text-muted">&copy; {{ date('Y') }} INNCORE v1.0. All rights reserved.</p>
                 </div>
             </footer>
         </div>

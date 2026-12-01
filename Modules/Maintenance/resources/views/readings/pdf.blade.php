@@ -21,7 +21,7 @@
     </style>
 </head>
 <body>
-    <h1>BRICKSPOINT</h1>
+    <h1>{{ strtoupper(setting('hotel_name', 'Hotel')) }}</h1>
     <div class="subtitle">Daily Readings Report &mdash; Generated {{ now()->format('M d, Y') }}</div>
 
     <table class="summary">
@@ -73,7 +73,7 @@
     </table>
 
     <div class="footer">
-        &copy; {{ date('Y') }} BRICKSPOINT. All rights reserved. &bull; Developed with love by IT Team
+        &copy; {{ date('Y') }} {{ strtoupper(setting('hotel_name', 'Hotel')) }}. All rights reserved. &bull; Developed with love by IT Team
     </div>
 </body>
 </html>

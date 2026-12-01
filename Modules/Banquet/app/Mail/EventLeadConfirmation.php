@@ -24,8 +24,8 @@ class EventLeadConfirmation extends Mailable
     {
         return new Envelope(
             from: new Address(
-                config('mail.from.address', 'no-reply@brickspoint.com'),
-                config('mail.from.name', 'Brickspoint'),
+                config('mail.from.address', 'no-reply@example.com'),
+                config('mail.from.name', 'Hotel'),
             ),
             subject: "Registration Confirmed — {$this->event->title}",
         );
@@ -34,7 +34,7 @@ class EventLeadConfirmation extends Mailable
     public function content(): Content
     {
         $body = $this->event->confirmation_email_body
-            ?: "Hi {name},\n\nThank you for registering your interest for {event}.\n\nYour registration code is: **{code}**\n\nWe will be in touch with more details soon.\n\nBest regards,\nBrickspoint Team";
+            ?: "Hi {name},\n\nThank you for registering your interest for {event}.\n\nYour registration code is: **{code}**\n\nWe will be in touch with more details soon.\n\nBest regards,\n".setting('hotel_name', 'the team');
 
         $body = str_replace(
             ['{name}', '{event}', '{code}', '{date}', '{location}'],

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ config('app.name', 'Brickspoint') }} - Sign In</title>
+    <title>{{ setting('hotel_name', 'Hotel') }} - Sign In</title>
     
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -320,10 +320,12 @@
             </a>
             
             <div class="brand-content">
-                <img src="{{ Storage::url('images/brickspoint_logo.png') }}" alt="Brickspoint" class="brand-logo">
+                @if (setting('logo'))
+                    <img src="{{ setting_image_url(setting('logo')) }}" alt="{{ setting('hotel_name', 'Hotel') }}" class="brand-logo">
+                @endif
                 <h2 class="brand-tagline">Experience Luxury Living</h2>
                 <p class="brand-subtitle">
-                    Welcome to Brickspoint Boutique Aparthotel. Your sanctuary of comfort and elegance in the heart of Abuja.
+                    Welcome to {{ setting('hotel_name', 'our hotel') }}. Sign in to manage your bookings and account.
                 </p>
                 
                 <div class="brand-features">
@@ -347,7 +349,9 @@
         <div class="auth-form-container">
             <div class="auth-form-wrapper">
                 <div class="auth-header">
-                    <img src="{{ Storage::url('images/brickspoint_logo.png') }}" alt="Brickspoint" class="mobile-logo">
+                    @if (setting('logo'))
+                        <img src="{{ setting_image_url(setting('logo')) }}" alt="{{ setting('hotel_name', 'Hotel') }}" class="mobile-logo">
+                    @endif
                     <h1>Welcome Back</h1>
                     <p>Sign in to access your account</p>
                 </div>

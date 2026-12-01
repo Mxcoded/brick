@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ config('app.name', 'Brickspoint') }} - Create Account</title>
+    <title>{{ setting('hotel_name', 'Hotel') }} - Create Account</title>
     
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -293,10 +293,12 @@
             </a>
             
             <div class="brand-content">
-                <img src="{{ Storage::url('images/brickspoint_logo.png') }}" alt="Brickspoint" class="brand-logo">
+                @if (setting('logo'))
+                    <img src="{{ setting_image_url(setting('logo')) }}" alt="{{ setting('hotel_name', 'Hotel') }}" class="brand-logo">
+                @endif
                 <h2 class="brand-tagline">Join Our Guest Community</h2>
                 <p class="brand-subtitle">
-                    Create your account and enjoy exclusive benefits with Brickspoint Boutique Aparthotel.
+                    Create your account to manage bookings and account details with {{ setting('hotel_name', 'our hotel') }}.
                 </p>
                 
                 <div class="benefits-list">
@@ -324,7 +326,9 @@
         <div class="auth-form-container">
             <div class="auth-form-wrapper">
                 <div class="auth-header">
-                    <img src="{{ Storage::url('images/brickspoint_logo.png') }}" alt="Brickspoint" class="mobile-logo">
+                    @if (setting('logo'))
+                        <img src="{{ setting_image_url(setting('logo')) }}" alt="{{ setting('hotel_name', 'Hotel') }}" class="mobile-logo">
+                    @endif
                     <h1>Create Your Account</h1>
                     <p>Fill in your details to get started</p>
                 </div>

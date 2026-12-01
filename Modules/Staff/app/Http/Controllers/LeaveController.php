@@ -477,7 +477,7 @@ class LeaveController extends Controller
             'status' => 'pending',
         ]);
         // 5. Send notification email to HR/Admin
-        $adminEmail = config('staff.hr_email', 'hr@brickspoint.com');
+        $adminEmail = config('staff.hr_email', setting('email', config('mail.from.address')));
         Mail::to($adminEmail)->send(new LeaveRequestSubmitted($leaveRequest));
 
         // return redirect()->route('staff.leaves.admin')->with('success', "Leave request for {$employee->name} has been submitted successfully.");

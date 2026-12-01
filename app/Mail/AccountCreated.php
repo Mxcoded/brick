@@ -27,8 +27,8 @@ class AccountCreated extends Mailable
     {
         return new Envelope(
             from: new Address(
-                config('mail.from.address', 'no-reply@brickspoint.com'),
-                config('mail.from.name', 'Brickspoint ERP'),
+                config('mail.from.address', 'no-reply@example.com'),
+                config('mail.from.name', 'INNCORE'),
             ),
             subject: 'Your Staff Account Has Been Created',
         );

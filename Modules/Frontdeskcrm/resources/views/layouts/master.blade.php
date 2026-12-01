@@ -7,13 +7,13 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
-    <title>Brickspoint Aparthotel - @yield('title', 'Guest Check-in')</title>
+    <title>{{ setting('hotel_name', 'Hotel') }} - @yield('title', 'Guest Check-in')</title>
 
     <meta name="description"
         content="{{ $description ?? 'Luxury apartment hotel experience with premium amenities and personalized service' }}">
     <meta name="keywords"
         content="{{ $keywords ?? 'aparthotel, luxury stay, business travel, vacation rental, premium accommodation' }}">
-    <meta name="author" content="{{ $author ?? 'Brickspoint Aparthotel' }}">
+    <meta name="author" content="{{ $author ?? setting('hotel_name', 'Hotel') }}">
 
     {{-- Core CSS Frameworks --}}
     @vite(['resources/sass/app.scss'])
@@ -26,7 +26,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script>
-        // ENHANCED TAILWIND CONFIG WITH BRICKSPOINT BRAND COLORS
+        // ENHANCED TAILWIND CONFIG WITH INNCORE BRAND COLORS
         tailwind.config = {
             theme: {
                 extend: {
@@ -241,7 +241,7 @@
     {
         "@@context": "https://schema.org",
         "@type": "Hotel",
-        "name": "Brickspoint Aparthotel",
+        "name": "{{ setting('hotel_name', 'Hotel') }}",
         "description": "Luxury apartment hotel offering premium accommodations with personalized service",
         "url": "{{ url('/') }}",
         "logo": "{{ asset('images/logo.png') }}",
@@ -269,12 +269,14 @@
                     {{-- Brand Logo & Name --}}
                     <div class="flex items-center space-x-3">
                         <div class="w-12 h-12 bg-white rounded-lg flex items-center justify-center shadow-md">
-                            <img src="{{ asset('storage/images/BrickspointLogo.png') }}" alt="Brickspoint Aparthotel"
-                                class="w-full h-full object-cover rounded-lg">
+                            @if (setting('logo'))
+                                <img src="{{ setting_image_url(setting('logo')) }}" alt="{{ setting('hotel_name', 'Hotel') }}"
+                                    class="w-full h-full object-cover rounded-lg">
+                            @endif
                         </div>
                         <div>
                             {{-- UPDATED: Applied brand colors --}}
-                            <h1 class="text-xl font-bold text-charcoal">Brickspoint Boutique Aparthotel</h1>
+                            <h1 class="text-xl font-bold text-charcoal">{{ setting('hotel_name', 'Hotel') }}</h1>
                             <p class="text-xs text-muted">Front Desk Portal</p>
                         </div>
                     </div>
@@ -324,7 +326,7 @@
                 {{-- Thank You Message --}}
                 {{-- <p UPDATED: Applied brand colors
                     class="text-center text-charcoal text-lg md:text-xl font-medium leading-relaxed bg-white p-6 rounded-lg shadow-sm">
-                    Thank you for using the <span class="font-semibold text-gold">Brickspoint Aparthotel Front
+                    Thank you for using the <span class="font-semibold text-gold">{{ setting('hotel_name', 'Hotel') }} Front
                         Desk Portal</span>. We're committed to delivering exceptional service and a seamless
                     experience for both our guests and staff.
                 </p> --}}
@@ -336,7 +338,7 @@
                         <p class="mb-0 text-light">
                             &copy; {{ date('Y') }}
                             <a href="#" class="footer-link">
-                                BRICKSPOINT<sup>&trade;</sup><sub style="font-size:9pt;">ERP</sub> <sub
+                                INNCORE<sup>&trade;</sup><sub style="font-size:9pt;">ERP</sub> <sub
                                     style="font-size:8pt;">v1.0</sub>
                             </a>
                             . All rights reserved.

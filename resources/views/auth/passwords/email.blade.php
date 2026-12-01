@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ config('app.name', 'Brickspoint') }} - Reset Password</title>
+    <title>{{ setting('hotel_name', 'Hotel') }} - Reset Password</title>
     
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=Playfair+Display:400,500,600,700&display=swap" rel="stylesheet">
@@ -160,7 +160,9 @@
     <div class="reset-container">
         <div class="reset-card">
             <div class="reset-header">
-                <img src="{{ Storage::url('images/brickspoint_logo.png') }}" alt="Brickspoint">
+                @if (setting('logo'))
+                    <img src="{{ setting_image_url(setting('logo')) }}" alt="{{ setting('hotel_name', 'Hotel') }}">
+                @endif
                 <div class="reset-icon">
                     <i class="fas fa-key"></i>
                 </div>

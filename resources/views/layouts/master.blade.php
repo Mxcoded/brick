@@ -27,7 +27,7 @@
                     <p class="mb-0" style="color: var(--theme-text-muted);">
                         &copy; {{ date('Y') }}
                         <span class="fw-bold" style="color: var(--sidebar-brand);">
-                            BRICKSPOINT<sup>&trade;</sup><sub style="font-size:9pt;">ERP</sub>
+                            INNCORE<sup>&trade;</sup><sub style="font-size:9pt;">ERP</sub>
                         </span>
                         . All rights reserved.
                     </p>

@@ -1,9 +1,9 @@
 @php
     $settings = \Modules\Website\Models\Settings::pluck('value', 'key')->toArray();
-    $hotelName = $settings['hotel_name'] ?? 'Brickspoint Boutique Aparthotel';
+    $hotelName = $settings['hotel_name'] ?? setting('hotel_name', 'Hotel');
     $address = $settings['address'] ?? '24 Jose Marti Crescent Asokoro, Abuja, Nigeria';
     $phone = $settings['phone'] ?? '+234 809 999 9627';
-    $email = $settings['email'] ?? 'rsv@brickspoint.com';
+    $email = $settings['email'] ?? setting('email', '');
     $logo = $settings['logo'] ?? null;
 @endphp
 <table style="width: 100%; border: 0; border-bottom: 2px solid #C8A165; padding-bottom: 10px; margin-bottom: 15px;">

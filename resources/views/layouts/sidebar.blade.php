@@ -6,7 +6,7 @@
                 @if($logoSetting ?? null)
                     <img src="{{ Storage::url($logoSetting) }}" alt="Logo" style="height: 28px; width: auto; object-fit: contain;">
                 @endif
-                BRICKSPOINT<sup>&trade;</sup><sub class="brand-sub">ERP</sub>
+                INNCORE<sup>&trade;</sup><sub class="brand-sub">ERP</sub>
             </a>
         </div>
         <button class="btn btn-sm p-0 text-white border-0 d-md-none mt-2" id="sidebarClose" onclick="document.getElementById('wrapper').classList.remove('toggled')">

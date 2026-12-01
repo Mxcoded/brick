@@ -1,6 +1,6 @@
 @extends('website::layouts.master')
 
-@section('title', 'Contact Us - Our Luxury Hotel')
+@section('title', 'Contact Us')
 
 @section('content')
     <!-- Hero Section -->

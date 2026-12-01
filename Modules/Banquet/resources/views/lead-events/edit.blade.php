@@ -110,7 +110,7 @@
                         <label class="form-label fw-semibold">Hero Subtitle</label>
                         <input type="text" name="hero_subtitle" class="form-control @error('hero_subtitle') is-invalid @enderror"
                                value="{{ old('hero_subtitle', $event->hero_subtitle) }}"
-                               placeholder="e.g. Brickspoint ApartHotel">
+                               placeholder="e.g. {{ strtoupper(setting('hotel_name', 'Hotel')) }} ApartHotel">
                         <small class="text-muted">Small text above the title.</small>
                         @error('hero_subtitle')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>

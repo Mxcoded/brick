@@ -47,7 +47,7 @@
                             <v:fill type="gradient" color="#1A1A1A" color2="#2D2D2D" angle="135" />
                             <v:textbox style="mso-fit-shape-to-text:true" inset="0,0,0,0">
                             <![endif]-->
-                            <h1 style="color:#C9A962; font-size:24px; font-weight:300; letter-spacing:5px; text-transform:uppercase; margin:0 0 3px 0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">Brickspoint</h1>
+                            <h1 style="color:#C9A962; font-size:24px; font-weight:300; letter-spacing:5px; text-transform:uppercase; margin:0 0 3px 0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">INNCORE</h1>
                             <p style="color:#888888; font-size:10px; letter-spacing:3px; text-transform:uppercase; margin:0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">Staff Portal</p>
                             <!--[if mso]>
                             </v:textbox>
@@ -76,7 +76,7 @@
                                     <td style="font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">
                                         <p style="color:#555555; font-size:15px; margin:0 0 25px 0; line-height:1.6;">Hi <strong>{{ $name }}</strong>,</p>
                                         <p style="color:#555555; font-size:14px; margin:0 0 25px 0; line-height:1.6;">
-                                            A staff account has been created for you on the <strong>Brickspoint ERP</strong> system. Use the credentials below to log in and access the staff portal.
+                                            A staff account has been created for you on the <strong>INNCORE ERP</strong> system. Use the credentials below to log in and access the staff portal.
                                         </p>
                                     </td>
                                 </tr>
@@ -145,10 +145,10 @@
                             <v:fill type="gradient" color="#1A1A1A" color2="#0D0D0D" angle="180" />
                             <v:textbox style="mso-fit-shape-to-text:true" inset="0,0,0,0">
                             <![endif]-->
-                            <p style="color:#C9A962; font-size:14px; font-weight:300; letter-spacing:3px; margin:0 0 3px 0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">Brickspoint</p>
+                            <p style="color:#C9A962; font-size:14px; font-weight:300; letter-spacing:3px; margin:0 0 3px 0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">INNCORE</p>
                             <p style="color:#666666; font-size:9px; letter-spacing:2px; text-transform:uppercase; margin:0 0 15px 0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">Hospitality Management System</p>
                             <p style="color:#888888; font-size:10px; margin:0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">This is an automated message. Do not reply directly.</p>
-                            <p style="color:#555555; font-size:10px; margin:15px 0 0 0; padding-top:15px; border-top:1px solid #333333; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">&copy; {{ date('Y') }} Brickspoint. All rights reserved.</p>
+                            <p style="color:#555555; font-size:10px; margin:15px 0 0 0; padding-top:15px; border-top:1px solid #333333; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">&copy; {{ date('Y') }} INNCORE. All rights reserved.</p>
                             <!--[if mso]>
                             </v:textbox>
                             </v:rect>

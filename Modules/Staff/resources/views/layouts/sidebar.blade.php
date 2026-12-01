@@ -3,7 +3,7 @@
     <div class="sidebar-heading">
         <div class="brand-wrapper">
             <a href="{{ route('home') }}" class="brand-link">
-                BRICKSPOINT<sup>&trade;</sup><sub class="brand-sub">ERP</sub>
+                INNCORE<sup>&trade;</sup><sub class="brand-sub">ERP</sub>
             </a>
         </div>
         <button class="btn btn-sm p-0 text-white border-0 d-md-none mt-2" id="sidebarClose" onclick="document.getElementById('wrapper').classList.remove('toggled')">

@@ -6,7 +6,7 @@
     {{-- <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
         <div class="container-fluid">
             <!-- Brand Logo -->
-            <a class="navbar-brand fw-bold" href="#">BRICKSPOINT</a>
+            <a class="navbar-brand fw-bold" href="#">INNCORE</a>
 
             <!-- Toggle Button for Mobile -->
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"

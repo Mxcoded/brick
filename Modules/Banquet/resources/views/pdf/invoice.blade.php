@@ -33,7 +33,7 @@
 <body>
 
     <div class="header">
-        <span class="logo">BRICKSPOINT BOUTIQUE APARTHOTEL</span>
+        <span class="logo">{{ strtoupper(setting('hotel_name', 'Hotel')) }}</span>
         <span class="invoice-title">INVOICE</span>
     </div>
 

@@ -57,6 +57,8 @@ Route::middleware(['web'])->group(function () {
         Route::get('/site.webmanifest', 'manifest')->name('website.manifest');
         Route::get('/about-us', 'about')->name('website.about');
         Route::get('/contact-us', 'contact')->name('website.contact');
+        Route::get('/contact', 'contact')->name('website.contact.short');
+        Route::post('/contact', 'sendMessage')->name('website.contact.send.short')->middleware('throttle:5,60');
         Route::get('/testimonials', 'testimonials')->name('website.testimonials');
         Route::post('/testimonials', 'storeTestimonial')->name('website.testimonials.store');
         Route::get('/guest-feedback', 'testimonials')->name('website.guest-feedback');
@@ -101,7 +103,7 @@ Route::middleware(['web'])->group(function () {
         Route::post('/event-interest/{slug}', 'storeEventLead')->name('website.event-lead.store');
 
         // Form Submission
-        Route::post('/contact/send', 'sendMessage')->name('website.contact.send');
+        Route::post('/contact/send', 'sendMessage')->name('website.contact.send')->middleware('throttle:5,60');
         Route::post('/check-email', 'checkEmail')->name('website.checkEmail');
         Route::post('/booking/resend', 'resendConfirmation')->name('website.booking.resend');
         Route::post('/newsletter/subscribe', 'subscribeNewsletter')->name('website.newsletter.subscribe');

@@ -6,8 +6,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
-    <title>@yield('title', config('app.name', 'BRICKSPOINT ERP'))</title>
-    <meta name="description" content="@yield('meta_description', config('app.name', 'BRICKSPOINT ERP') . ' — Administration Portal')">
+    <title>@yield('title', config('app.name', 'INNCORE ERP'))</title>
+    <meta name="description" content="@yield('meta_description', config('app.name', 'INNCORE ERP') . ' — Administration Portal')">
     <meta name="author" content="{{ config('app.name') }}">
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 
@@ -46,7 +46,7 @@
     <!-- Footer Section -->
     <footer class="bg-dark text-white p-3">
         <div class="container">
-            <p class="text-center">&copy; {{ date('Y') }} BRICKSPOINT<sup style="font-size: 8pt">ERP</sup><sub style="font-size: 7pt">V 1.0</sub>. All rights reserved.</p>
+            <p class="text-center">&copy; {{ date('Y') }} INNCORE<sup style="font-size: 8pt">ERP</sup><sub style="font-size: 7pt">V 1.0</sub>. All rights reserved.</p>
         </div>
     </footer>
 

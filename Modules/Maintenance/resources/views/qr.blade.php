@@ -20,7 +20,7 @@
 @section('content')
 <div class="qr-page">
     <div class="qr-card" id="printArea">
-        <div class="brand-mark">BRICKSPOINT&trade;</div>
+        <div class="brand-mark">{{ strtoupper(setting('hotel_name', 'Hotel')) }}&trade;</div>
         <h3 class="qr-title"><i class="fas fa-tools me-2" style="color: #C8A165;"></i>Report an Issue</h3>
         <p class="qr-sub">Scan to report a maintenance or facility issue</p>
 

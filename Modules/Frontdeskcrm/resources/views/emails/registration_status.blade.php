@@ -30,7 +30,7 @@
         </div>
 
         <div style="text-align: center; margin-top: 20px; font-size: 12px; color: #777;">
-            <p>&copy; {{ date('Y') }} Brickspoint Aparthotel. All rights reserved.</p>
+            <p>&copy; {{ date('Y') }} {{ setting('hotel_name', 'Hotel') }}. All rights reserved.</p>
         </div>
     </div>
 </body>

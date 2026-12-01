@@ -1,7 +1,7 @@
 <section id="hero" class="py-24 text-center fade-in-up">
     <div class="relative z-10 max-w-4xl mx-auto">
         <h1 class="text-4xl md:text-6xl font-bold leading-tight font-['Poppins']">
-            <span class="text-primary">BRICKSPOINT.</span> <br>Your Modern Hospitality ERP.
+            <span class="text-primary">INNCORE.</span> <br>Your Modern Hospitality ERP.
         </h1>
         <p class="mt-4 text-lg md:text-xl text-gray-600 dark:text-gray-400">
             Streamline your operations with our all-in-one platform. Built for efficiency, designed for success.

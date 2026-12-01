@@ -89,7 +89,7 @@
             </div>
             <footer class="bg-light p-3 mt-auto border-top">
                 <div class="container-fluid text-center">
-                    <p class="mb-0 text-muted">&copy; {{ date('Y') }} BRICKSPOINT<sup>&trade;</sup>ERP. All rights reserved.</p>
+                    <p class="mb-0 text-muted">&copy; {{ date('Y') }} INNCORE<sup>&trade;</sup>ERP. All rights reserved.</p>
                 </div>
             </footer>
         </div>

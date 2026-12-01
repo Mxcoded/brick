@@ -317,7 +317,7 @@
 
         }
 
-        /* Style for "BRICKSPOINT" */
+        /* Style for "{{ strtoupper(setting('hotel_name', 'Hotel')) }}" */
         .logo-text {
             font-family: 'Lobster', cursive;
             /* Placeholder for Brown Sugar */
@@ -365,7 +365,7 @@
     <div class="logo-container">
         <div class="logo">
             <span class="logo-letter">B</span><br>
-            <span class="logo-text">BRICKSPOINT</span><br>
+            <span class="logo-text">{{ strtoupper(setting('hotel_name', 'Hotel')) }}</span><br>
             <span class="logo-subtitle">Boutique Aparthotel</span><br>
             <span class="logo-location">Asokoro</span>
 

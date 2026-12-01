@@ -19,7 +19,7 @@ class BulkSmsNigeria
     public function __construct()
     {
         $this->apiToken = config('services.bulksmsnigeria.api_token');
-        $this->sender = config('services.bulksmsnigeria.sender', 'Brickspoint');
+        $this->sender = config('services.bulksmsnigeria.sender', 'Hotel');
         $this->baseUrl = config('services.bulksmsnigeria.base_url', 'https://www.bulksmsnigeria.com/api/sandbox/v2');
         $this->verifySsl = config('services.bulksmsnigeria.verify_ssl', false);
     }

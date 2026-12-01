@@ -28,7 +28,7 @@
     <div class="container" style="max-width: 560px;">
         <div class="card verify-card">
             <div class="brand-bar">
-                <h2>BRICKSPOINT</h2>
+                <h2>{{ strtoupper(setting('hotel_name', 'HOTEL')) }}</h2>
                 <small>Staff Verification Portal</small>
             </div>
             <div class="card-body p-4">

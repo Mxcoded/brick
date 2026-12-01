@@ -2,7 +2,7 @@
     $themes = [
         'gold-legacy' => [
             'label' => 'Gold Legacy',
-            'desc' => 'Warm gold accents on deep navy — the signature Brickspoint look.',
+            'desc' => 'Warm gold accents on deep navy.',
             'preview' => ['#C8A165', '#1e1e2d', '#f0f2f5'],
         ],
         'platinum-noir' => [
@@ -396,7 +396,7 @@
                             </span>
                         @endif
                         <span class="fw-bold" style="color: var(--sidebar-brand); font-size: 1rem; letter-spacing: -0.3px;">
-                            BRICKSPOINT<sup>&trade;</sup><sub style="font-size:7pt;">ERP</sub>
+                            INNCORE<sup>&trade;</sup><sub style="font-size:7pt;">ERP</sub>
                         </span>
                     </div>
                     {{-- Simulated sidebar + content --}}

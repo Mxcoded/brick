@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title') — {{ config('app.name', 'BRICKSPOINT') }}</title>
+    <title>@yield('title') — {{ setting('hotel_name', 'Hotel') }}</title>
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=Playfair+Display:400,500,600,700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -102,7 +102,7 @@
 </head>
 <body>
     <div class="error-container">
-        <div class="brand-name">BRICKSPOINT<sub class="brand-sub">ERP</sub></div>
+        <div class="brand-name">{{ strtoupper(setting('hotel_name', 'HOTEL')) }}</div>
 
         <div class="error-code">@yield('code')</div>
         <div class="error-message">@yield('message')</div>

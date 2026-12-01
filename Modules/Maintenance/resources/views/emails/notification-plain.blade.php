@@ -27,4 +27,4 @@ Nature of Complaint:
 View full details: {{ route('maintenance.show', $log->id) }}
 
 ---
-&copy; {{ date('Y') }} Brickspoint. All rights reserved.
+&copy; {{ date('Y') }} {{ strtoupper(setting('hotel_name', 'Hotel')) }}. All rights reserved.

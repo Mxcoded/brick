@@ -9,7 +9,7 @@
                             <a href="home"
                                 style="font-weight: 800; font-size: 1.4rem; color:text-primary;  text-decoration: none; letter-spacing: -0.5px; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
                  ">
-                                BRICKSPOINT<sup>&trade;</sup><sub style="font-size:9pt;">ERP</sub> <sub
+                                INNCORE<sup>&trade;</sup><sub style="font-size:9pt;">ERP</sub> <sub
                                     style="font-size:8pt;">v1.0</sub>
                             </a>
                             . All rights reserved.

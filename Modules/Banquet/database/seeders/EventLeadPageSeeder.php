@@ -13,11 +13,11 @@ class EventLeadPageSeeder extends Seeder
     {
         $events = [
             [
-                'title' => 'Brickspoint New Year Gala 2026',
+                'title' => 'New Year Gala 2026',
                 'description' => 'Ring in the new year with an unforgettable evening of fine dining, live music, and fireworks at our luxury venue.',
                 'event_date' => Carbon::parse('2026-12-31'),
-                'location' => 'Brickspoint Boutique Aparthotel, Abuja',
-                'organizer' => 'Brickspoint Events',
+                'location' => 'Main Hotel, Abuja',
+                'organizer' => 'Events Team',
                 'hero_subtitle' => 'Exclusive New Year Celebration',
                 'form_heading' => 'Register Your Interest',
                 'form_subtext' => 'Be the first to know when tickets go on sale. Fill in your details and our events team will reach out.',
@@ -28,8 +28,8 @@ class EventLeadPageSeeder extends Seeder
                 'title' => 'Corporate Conference: Innovation in Hospitality',
                 'description' => 'A two-day conference exploring the latest trends in hospitality management, technology, and guest experience.',
                 'event_date' => Carbon::parse('2026-09-15'),
-                'location' => 'Adamawa Hall, Brickspoint ApartHotel',
-                'organizer' => 'Brickspoint Business Hub',
+                'location' => 'Adamawa Hall, Main Hotel',
+                'organizer' => 'Business Hub',
                 'hero_subtitle' => 'Industry Leaders Summit',
                 'form_heading' => 'Register for the Conference',
                 'form_subtext' => 'Limited seats available. Register your interest to secure a spot.',
@@ -40,8 +40,8 @@ class EventLeadPageSeeder extends Seeder
                 'title' => 'Weekend Wedding Expo',
                 'description' => 'Plan your dream wedding with top vendors, decor showcases, cake tastings, and exclusive venue tours.',
                 'event_date' => Carbon::parse('2026-08-22'),
-                'location' => 'Brickspoint Grand Ballroom',
-                'organizer' => 'Brickspoint Weddings',
+                'location' => 'Grand Ballroom',
+                'organizer' => 'Weddings Team',
                 'hero_subtitle' => 'Your Dream Wedding Starts Here',
                 'form_heading' => 'Pre-Register for the Expo',
                 'form_subtext' => 'Free entry for pre-registered guests. Bring your partner and start planning!',
@@ -56,7 +56,7 @@ class EventLeadPageSeeder extends Seeder
                 $data
             );
 
-            if ($event->wasRecentlyCreated && $event->title === 'Brickspoint New Year Gala 2026') {
+            if ($event->wasRecentlyCreated && $event->title === 'New Year Gala 2026') {
                 EventLead::create([
                     'event_id' => $event->id,
                     'name' => 'Chioma Okafor',

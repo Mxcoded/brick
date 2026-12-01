@@ -17,7 +17,7 @@
                 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%;">
                     <tr>
                         <td style="background-color:#1A1A1A; padding:30px; text-align:center;">
-                            <h1 style="color:#C9A962; font-size:24px; font-weight:300; letter-spacing:5px; text-transform:uppercase; margin:0;">Brickspoint</h1>
+                            <h1 style="color:#C9A962; font-size:24px; font-weight:300; letter-spacing:5px; text-transform:uppercase; margin:0;">{{ setting('hotel_name', 'Hotel') }}</h1>
                         </td>
                     </tr>
                     <tr>
@@ -46,9 +46,9 @@
                     </tr>
                     <tr>
                         <td style="background-color:#1A1A1A; padding:28px 30px; text-align:center;">
-                            <p style="color:#C9A962; font-size:14px; font-weight:300; letter-spacing:3px; margin:0 0 3px 0;">Brickspoint</p>
+                            <p style="color:#C9A962; font-size:14px; font-weight:300; letter-spacing:3px; margin:0 0 3px 0;">{{ setting('hotel_name', 'Hotel') }}</p>
                             <p style="color:#888888; font-size:10px; margin:0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">This is an automated message. Do not reply directly.</p>
-                            <p style="color:#555555; font-size:10px; margin:15px 0 0 0; padding-top:15px; border-top:1px solid #333333;">&copy; {{ date('Y') }} Brickspoint. All rights reserved.</p>
+                            <p style="color:#555555; font-size:10px; margin:15px 0 0 0; padding-top:15px; border-top:1px solid #333333;">&copy; {{ date('Y') }} {{ setting('hotel_name', 'Hotel') }}. All rights reserved.</p>
                         </td>
                     </tr>
                 </table>

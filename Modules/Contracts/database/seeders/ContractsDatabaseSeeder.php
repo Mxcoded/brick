@@ -14,7 +14,7 @@ class ContractsDatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $createdBy = User::where('email', 'it@brickspoint.com')->value('id');
+        $createdBy = User::query()->where('type', 'staff')->value('id');
 
         $templates = [
             [

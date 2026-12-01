@@ -31,12 +31,18 @@ class SiteSettings
      */
     public function all(): array
     {
-        $rows = Cache::remember(self::CACHE_KEY, now()->addMinutes(5), function () {
-            return Settings::query()
-                ->select(['key', 'domain', 'value'])
-                ->get()
-                ->toArray();
-        });
+        try {
+            $rows = Cache::remember(self::CACHE_KEY, now()->addMinutes(5), function () {
+                return Settings::query()
+                    ->select(['key', 'domain', 'value'])
+                    ->get()
+                    ->toArray();
+            });
+        } catch (\Throwable) {
+            // Error pages and fresh installs must still render when the
+            // settings table, database, or cache store is unavailable.
+            return [];
+        }
 
         $global = [];
         $domain = [];

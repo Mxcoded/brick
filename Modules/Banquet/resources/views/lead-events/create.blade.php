@@ -53,7 +53,7 @@
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">Location</label>
                         <input type="text" name="location" class="form-control @error('location') is-invalid @enderror"
-                               value="{{ old('location') }}" placeholder="e.g. Brickspoint Banquet Hall">
+                               value="{{ old('location') }}" placeholder="e.g. {{ strtoupper(setting('hotel_name', 'Hotel')) }} Banquet Hall">
                         @error('location')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                     <div class="col-12">

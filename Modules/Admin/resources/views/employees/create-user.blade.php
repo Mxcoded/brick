@@ -113,7 +113,7 @@
                                 <label for="email" class="form-label fw-semibold">Email Address <span class="text-danger">*</span></label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-light"><i class="fas fa-envelope text-muted"></i></span>
-                                    <input type="email" name="email" id="email" class="form-control" value="{{ old('email') }}" required placeholder="employee@brickspoint.com">
+                                    <input type="email" name="email" id="email" class="form-control" value="{{ old('email') }}" required placeholder="employee@example.com">
                                 </div>
                                 <div class="form-text d-flex align-items-center gap-1" id="emailHelp">
                                     <i class="fas fa-sync-alt text-gold" style="font-size: 0.7rem;"></i>

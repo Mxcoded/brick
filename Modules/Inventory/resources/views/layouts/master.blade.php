@@ -7,10 +7,10 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
-    <title>@yield('title', 'Inventory') — {{ config('app.name', 'BRICKSPOINT ERP') }}</title>
+    <title>@yield('title', 'Inventory') — {{ config('app.name', 'INNCORE ERP') }}</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 
-    <meta name="description" content="@yield('meta_description', config('app.name', 'BRICKSPOINT ERP') . ' — Inventory Management')">
+    <meta name="description" content="@yield('meta_description', config('app.name', 'INNCORE ERP') . ' — Inventory Management')">
     <meta name="author" content="{{ config('app.name') }}">
 
     <!-- Fonts -->

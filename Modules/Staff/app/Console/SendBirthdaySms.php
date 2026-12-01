@@ -46,7 +46,7 @@ class SendBirthdaySms extends Command
             return 0;
         }
 
-        $senderId = config('services.bulksmsnigeria.sender', 'Brickspoint');
+        $senderId = config('services.bulksmsnigeria.sender', 'Hotel');
         $this->line("Sender ID: {$senderId}");
 
         foreach ($employees as $employee) {
