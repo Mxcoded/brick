@@ -56,6 +56,10 @@ return [
         'secret' => env('RECAPTCHA_SECRET_KEY'),
     ],
 
+    'tawk' => [
+        'property_id' => env('TAWK_PROPERTY_ID'),
+    ],
+
     'bulksmsnigeria' => [
         'api_token' => env('BULKSMSNIGERIA_API_TOKEN'),
         'sender' => env('BULKSMSNIGERIA_SENDER', 'Hotel'),

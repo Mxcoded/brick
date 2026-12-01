@@ -878,14 +878,14 @@
             bottom: 0;
             left: 0;
             right: 0;
-            z-index: 9998;
+            z-index: 2147483000;
             display: flex;
             gap: 0;
             background: rgba(26, 26, 26, 0.98);
             backdrop-filter: blur(12px);
             border-top: 1px solid rgba(200, 161, 101, 0.2);
             transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-            padding: 0;
+            padding: 0 0 env(safe-area-inset-bottom);
             box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3);
         }
 
@@ -933,6 +933,16 @@
 
             .btn-newsletter-trigger {
                 bottom: 30px;
+            }
+        }
+
+        @media (max-width: 991.98px) {
+            body {
+                padding-bottom: calc(62px + env(safe-area-inset-bottom));
+            }
+
+            .mobile-sticky-bar {
+                z-index: 2147483000;
             }
         }
     </style>
@@ -1681,21 +1691,29 @@
     </div>
 
     @include('website::layouts.partials.schema-hotel')
-    <!--Start of Tawk.to Script-->
-    <script type="text/javascript">
-        var Tawk_API = Tawk_API || {};
-        Tawk_LoadStart = new Date();
-        (function() {
-            var s1 = document.createElement("script"),
-                s0 = document.getElementsByTagName("script")[0];
-            s1.async = true;
-            s1.src = 'https://embed.tawk.to/6a486fab1f54021d42ef772e/1jslf8ea6';
-            s1.charset = 'UTF-8';
-            s1.setAttribute('crossorigin', '*');
-            s0.parentNode.insertBefore(s1, s0);
-        })();
-    </script>
-    <!--End of Tawk.to Script-->
+    @if (config('services.tawk.property_id'))
+        <!--Start of Tawk.to Script-->
+        <script type="text/javascript">
+            var Tawk_API = Tawk_API || {};
+            Tawk_API.customStyle = {
+                visibility: {
+                    desktop: { position: 'br', xOffset: 20, yOffset: 90, zIndex: 2147482999 },
+                    mobile: { position: 'br', xOffset: 10, yOffset: 80, zIndex: 2147482999 }
+                }
+            };
+            Tawk_LoadStart = new Date();
+            (function() {
+                var s1 = document.createElement("script"),
+                    s0 = document.getElementsByTagName("script")[0];
+                s1.async = true;
+                s1.src = 'https://embed.tawk.to/{{ config('services.tawk.property_id') }}';
+                s1.charset = 'UTF-8';
+                s1.setAttribute('crossorigin', '*');
+                s0.parentNode.insertBefore(s1, s0);
+            })();
+        </script>
+        <!--End of Tawk.to Script-->
+    @endif
 </body>
 
 </html>
