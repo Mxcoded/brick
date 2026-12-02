@@ -23,12 +23,15 @@ class MobileChatWidgetTest extends TestCase
     #[Test]
     public function chat_widget_is_offset_above_the_sticky_mobile_bar(): void
     {
-        config(['services.tawk.property_id' => 'configured-property/widget']);
+        config([
+            'services.tawk.property_id' => 'configured-property',
+            'services.tawk.widget_id' => 'configured-widget',
+        ]);
 
         $response = $this->get(route('website.home'));
 
         $response->assertOk();
-        $response->assertSee('embed.tawk.to/configured-property/widget', false);
+        $response->assertSee('embed.tawk.to/configured-property/configured-widget', false);
         $response->assertSee('yOffset: 80', false);
         $response->assertSee('2147483000', false);
         $response->assertSee('env(safe-area-inset-bottom)', false);
