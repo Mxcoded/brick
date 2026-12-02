@@ -2,7 +2,6 @@
 
 namespace Modules\Website\Http\Controllers;
 
-use App\Enums\RoleEnum;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -13,13 +12,12 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 // use Modules\Website\Models\GuestProfile;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use Modules\Banquet\Jobs\SendBanquetEnquiryEmail;
 use Modules\Banquet\Mail\EventLeadConfirmation;
 use Modules\Banquet\Models\BanquetEnquiry;
 use Modules\Banquet\Models\EventLead;
 use Modules\Banquet\Models\LeadEvent;
-use Modules\Banquet\Notifications\NewEnquiryNotification;
 use Modules\Frontdeskcrm\Models\Guest;
 use Modules\Frontdeskcrm\Rules\ValidPhoneNumber;
 use Modules\Website\Emails\BookingConfirmation; // ✅ Import Contact Mail
@@ -1027,6 +1025,49 @@ class WebsiteController extends Controller
 
             // If reCAPTCHA service fails, allow submission but log it
             return true;
+        }
+    }
+
+    /**
+     * Verify Cloudflare Turnstile token when the feature is enabled.
+     */
+    protected function verifyTurnstile(string $token, string $ip): bool
+    {
+        $secret = (string) setting('turnstile_secret_key', '');
+
+        if ($secret === '' || $token === '') {
+            Log::warning('Turnstile verification failed: missing secret or token', ['ip' => $ip]);
+
+            return false;
+        }
+
+        try {
+            $response = Http::asForm()->post('https://challenges.cloudflare.com/turnstile/v0/siteverify', [
+                'secret' => $secret,
+                'response' => $token,
+                'remoteip' => $ip,
+            ]);
+
+            $result = $response->json();
+
+            if ($result['success'] ?? false) {
+                return true;
+            }
+
+            Log::warning('Turnstile verification failed', [
+                'ip' => $ip,
+                'error_codes' => $result['error-codes'] ?? [],
+            ]);
+
+            return false;
+        } catch (\Throwable $e) {
+            Log::error('Turnstile verification error', [
+                'ip' => $ip,
+                'error' => $e->getMessage(),
+            ]);
+
+            // Fail closed: an enabled CAPTCHA should not silently disappear.
+            return false;
         }
     }
 
@@ -2191,6 +2232,17 @@ class WebsiteController extends Controller
             }
         }
 
+        if (setting_enabled('turnstile_enabled')) {
+            $turnstileToken = (string) $request->input('cf-turnstile-response', '');
+
+            if (! $this->verifyTurnstile($turnstileToken, $ip)) {
+                $this->logSpamAttempt($ip, 'turnstile_failed', []);
+
+                return back()->withInput()
+                    ->with('error', 'Security verification failed. Please try again.');
+            }
+        }
+
         // ==========================================
         // 4. FORM VALIDATION
         // ==========================================
@@ -2216,6 +2268,9 @@ class WebsiteController extends Controller
             'hear_about_us' => 'nullable|string|max:255',
             'special_requirements' => 'nullable|string|max:2000',
             'venue_interest' => 'nullable|string|max:255',
+            'privacy_consent' => 'required|accepted',
+        ], [
+            'privacy_consent.accepted' => 'Please agree to the Privacy Policy before submitting your enquiry.',
         ]);
 
         $validated['accommodation_required'] = $request->boolean('accommodation_required');
@@ -2231,6 +2286,8 @@ class WebsiteController extends Controller
                 $enquiry = BanquetEnquiry::create($validated + [
                     'status' => 'Pending',
                     'submitted_at' => now('Africa/Lagos'),
+                    'consent_at' => now('Africa/Lagos'),
+                    'email_status' => 'queued',
                 ]);
 
                 $enquiry->forceFill([
@@ -2254,21 +2311,19 @@ class WebsiteController extends Controller
         cache([$cacheKey => $submissions + 1], now()->addHour());
         cache([$dailyCacheKey => $dailySubmissions + 1], now()->addDay());
 
-        // Notifications must not turn a saved enquiry into an error response.
+        // Email/PDF delivery must never turn a saved enquiry into an error response.
         try {
-            $managers = User::role(RoleEnum::ADMIN->value)
-                ->orWhere(function ($q) {
-                    $q->where('type', 'staff')
-                        ->whereHas('permissions', fn ($p) => $p->where('name', 'banquet.update'));
-                })
-                ->get();
-
-            if ($managers->isNotEmpty()) {
-                Notification::send($managers, new NewEnquiryNotification($enquiry));
-            }
+            SendBanquetEnquiryEmail::dispatch($enquiry);
         } catch (\Throwable $e) {
-            Log::error('Meeting enquiry notification failed', [
+            $enquiry->update([
+                'email_status' => 'failed',
+                'email_failed' => true,
+                'email_error' => mb_substr($e->getMessage(), 0, 2000),
+            ]);
+
+            Log::error('Meeting enquiry email could not be queued', [
                 'enquiry_id' => $enquiry->id,
+                'reference' => $enquiry->reference,
                 'error' => $e->getMessage(),
             ]);
         }

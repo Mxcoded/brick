@@ -35,6 +35,12 @@ class BanquetEnquiry extends Model implements AuditableContract
         'venue_interest',
         'status',
         'submitted_at',
+        'consent_at',
+        'email_status',
+        'email_failed',
+        'email_error',
+        'email_sent_at',
+        'pdf_path',
         'admin_notes',
         'converted_to_order_id',
     ];
@@ -47,6 +53,9 @@ class BanquetEnquiry extends Model implements AuditableContract
         'arrival_date' => 'date',
         'departure_date' => 'date',
         'submitted_at' => 'datetime',
+        'consent_at' => 'datetime',
+        'email_failed' => 'boolean',
+        'email_sent_at' => 'datetime',
     ];
 
     public function convertedOrder()

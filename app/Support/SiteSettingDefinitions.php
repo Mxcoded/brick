@@ -92,6 +92,12 @@ class SiteSettingDefinitions
             'spa_director_title' => ['label' => 'Spa director title', 'type' => 'text'],
             'spa_director_bio' => ['label' => 'Spa director bio', 'type' => 'textarea'],
             'spa_director_image' => ['label' => 'Spa director image', 'type' => 'image'],
+            'enquiry_recipient_email' => ['label' => 'Enquiry notification recipient', 'type' => 'email', 'help' => 'Receives event enquiry PDF attachments. Defaults to the main email when blank.'],
+            'enquiry_cc_emails' => ['label' => 'Enquiry notification CC emails', 'type' => 'text', 'help' => 'Separate multiple addresses with commas.'],
+            'enquiry_bcc_emails' => ['label' => 'Enquiry notification BCC emails', 'type' => 'text', 'help' => 'Separate multiple addresses with commas.'],
+            'turnstile_enabled' => ['label' => 'Enable Cloudflare Turnstile on enquiry forms', 'type' => 'boolean'],
+            'turnstile_site_key' => ['label' => 'Turnstile site key', 'type' => 'text'],
+            'turnstile_secret_key' => ['label' => 'Turnstile secret key', 'type' => 'text'],
             'powered_by_enabled' => ['label' => 'Show "Powered by INNCORE" credit', 'type' => 'boolean'],
         ];
     }

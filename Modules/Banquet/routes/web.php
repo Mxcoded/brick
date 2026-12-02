@@ -56,6 +56,8 @@ Route::prefix('banquet')
             Route::get('/', [EnquiryController::class, 'index'])->name('index');
             Route::get('/datatable', [EnquiryController::class, 'datatable'])->name('datatable');
             Route::get('/{id}', [EnquiryController::class, 'show'])->name('show');
+            Route::get('/{id}/pdf', [EnquiryController::class, 'downloadPdf'])->name('pdf');
+            Route::post('/{id}/resend-email', [EnquiryController::class, 'resendEmail'])->name('resend-email')->middleware('can:banquet.update');
             Route::patch('/{id}/status', [EnquiryController::class, 'updateStatus'])->name('update-status')->middleware('can:banquet.update');
             Route::put('/{id}/notes', [EnquiryController::class, 'updateNotes'])->name('update-notes')->middleware('can:banquet.update');
             Route::post('/{id}/convert', [EnquiryController::class, 'convertToOrder'])->name('convert')->middleware('can:banquet.create');

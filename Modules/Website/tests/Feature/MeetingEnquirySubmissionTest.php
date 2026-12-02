@@ -5,7 +5,10 @@ namespace Modules\Website\Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Queue;
+use Modules\Banquet\Jobs\SendBanquetEnquiryEmail;
 use Modules\Banquet\Models\BanquetEnquiry;
+use Modules\Website\Models\Settings;
 use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\PermissionRegistrar;
@@ -20,6 +23,7 @@ class MeetingEnquirySubmissionTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware([ValidateCsrfToken::class]);
+        Queue::fake();
 
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
         Permission::firstOrCreate(['name' => 'access_banquet_dashboard', 'guard_name' => 'web']);
@@ -51,7 +55,32 @@ class MeetingEnquirySubmissionTest extends TestCase
             'hear_about_us' => 'Website',
             'special_requirements' => 'Projector and microphones.',
             'venue_interest' => 'Main Hall',
+            'privacy_consent' => '1',
         ];
+    }
+
+    #[Test]
+    public function form_shows_privacy_consent_and_optional_turnstile(): void
+    {
+        $this->get(route('website.meeting-enquiry'))
+            ->assertOk()
+            ->assertSee('name="privacy_consent"', false)
+            ->assertSee(route('policies.privacy'), false);
+
+        Settings::updateOrCreate(
+            ['key' => 'turnstile_enabled', 'domain' => null],
+            ['value' => '1', 'type' => 'string']
+        );
+        Settings::updateOrCreate(
+            ['key' => 'turnstile_site_key', 'domain' => null],
+            ['value' => 'test-site-key', 'type' => 'string']
+        );
+        flush_site_settings();
+
+        $this->get(route('website.meeting-enquiry'))
+            ->assertOk()
+            ->assertSee('cf-turnstile', false)
+            ->assertSee('test-site-key', false);
     }
 
     #[Test]
@@ -67,6 +96,10 @@ class MeetingEnquirySubmissionTest extends TestCase
         $this->assertNotNull($enquiry, 'The public enquiry was not saved.');
         $this->assertNotNull($enquiry->reference);
         $this->assertNotNull($enquiry->submitted_at);
+        $this->assertNotNull($enquiry->consent_at);
+        $this->assertSame('queued', $enquiry->email_status);
+
+        Queue::assertPushed(SendBanquetEnquiryEmail::class, fn ($job) => $job->enquiry->is($enquiry));
 
         $location = (string) $response->headers->get('Location');
         $this->assertStringStartsWith(url('/meeting-enquiry/thank-you/'), $location);

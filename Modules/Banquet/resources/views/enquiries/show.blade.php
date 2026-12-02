@@ -22,16 +22,55 @@
         </div>
     @endif
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    @if ($enquiry->email_failed)
+        <div class="alert alert-warning border-warning" role="alert">
+            <div class="d-flex justify-content-between align-items-start gap-3">
+                <div>
+                    <strong><i class="fas fa-triangle-exclamation me-2"></i>Enquiry email delivery failed.</strong>
+                    <div class="small mt-1">{{ $enquiry->email_error ?: 'The email could not be delivered after all retries.' }}</div>
+                </div>
+                <form action="{{ route('banquet.enquiries.resend-email', $enquiry->id) }}" method="POST">
+                    @csrf
+                    <button type="submit" class="btn btn-sm btn-warning">Retry email</button>
+                </form>
+            </div>
+        </div>
+    @endif
+
+    <div class="d-flex justify-content-between align-items-start gap-3 mb-4">
         <div>
             <h1 class="h3 mb-0 fw-bold text-charcoal">
                 <i class="fas fa-question-circle me-2 text-gold"></i>Enquiry Details
             </h1>
-            <p class="text-muted mb-0">From {{ $enquiry->name }} &middot; {{ $enquiry->created_at->format('F d, Y h:i A') }}</p>
+            <p class="text-muted mb-0">
+                {{ $enquiry->reference ?: 'No reference' }} &middot;
+                From {{ $enquiry->name }} &middot;
+                {{ ($enquiry->submitted_at ?? $enquiry->created_at)->timezone('Africa/Lagos')->format('F d, Y h:i A') }}
+            </p>
+            <p class="text-muted small mb-0">
+                Email status: <strong>{{ ucfirst($enquiry->email_status ?? 'pending') }}</strong>
+                @if ($enquiry->email_sent_at)
+                    &middot; sent {{ $enquiry->email_sent_at->timezone('Africa/Lagos')->format('M d, Y H:i') }}
+                @endif
+                @if ($enquiry->consent_at)
+                    &middot; privacy consent {{ $enquiry->consent_at->timezone('Africa/Lagos')->format('M d, Y H:i') }}
+                @endif
+            </p>
         </div>
-        <a href="{{ route('banquet.enquiries.index') }}" class="btn btn-outline-charcoal">
-            <i class="fas fa-arrow-left me-2"></i>Back to Enquiries
-        </a>
+        <div class="d-flex gap-2 flex-shrink-0">
+            <a href="{{ route('banquet.enquiries.pdf', $enquiry->id) }}" class="btn btn-outline-charcoal">
+                <i class="fas fa-file-pdf me-2"></i>PDF
+            </a>
+            <form action="{{ route('banquet.enquiries.resend-email', $enquiry->id) }}" method="POST">
+                @csrf
+                <button type="submit" class="btn btn-outline-charcoal">
+                    <i class="fas fa-paper-plane me-2"></i>Resend email
+                </button>
+            </form>
+            <a href="{{ route('banquet.enquiries.index') }}" class="btn btn-outline-charcoal">
+                <i class="fas fa-arrow-left me-2"></i>Back
+            </a>
+        </div>
     </div>
 
     <div class="row g-4">

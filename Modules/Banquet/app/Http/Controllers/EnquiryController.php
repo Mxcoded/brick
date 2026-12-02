@@ -6,7 +6,10 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Modules\Banquet\Jobs\SendBanquetEnquiryEmail;
 use Modules\Banquet\Models\BanquetEnquiry;
+use Modules\Banquet\Services\BanquetEnquiryPdfService;
 use Modules\Banquet\Models\BanquetOrder;
 use Modules\Banquet\Models\Customer;
 use Yajra\DataTables\DataTables;
@@ -66,6 +69,46 @@ class EnquiryController extends Controller
         $enquiry = BanquetEnquiry::with('convertedOrder')->findOrFail($id);
 
         return view('banquet::enquiries.show', compact('enquiry'));
+    }
+
+    public function downloadPdf($id, BanquetEnquiryPdfService $pdfService)
+    {
+        $enquiry = BanquetEnquiry::findOrFail($id);
+        $path = $pdfService->generate($enquiry);
+
+        $enquiry->update(['pdf_path' => $path]);
+
+        return Storage::disk('local')->download($path, $pdfService->downloadName($enquiry));
+    }
+
+    public function resendEmail($id)
+    {
+        $enquiry = BanquetEnquiry::findOrFail($id);
+
+        $enquiry->update([
+            'email_status' => 'queued',
+            'email_failed' => false,
+            'email_error' => null,
+        ]);
+
+        try {
+            SendBanquetEnquiryEmail::dispatch($enquiry);
+        } catch (\Throwable $e) {
+            $enquiry->update([
+                'email_status' => 'failed',
+                'email_failed' => true,
+                'email_error' => mb_substr($e->getMessage(), 0, 2000),
+            ]);
+
+            Log::error('Banquet enquiry email resend could not be queued', [
+                'enquiry_id' => $enquiry->id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return back()->with('error', 'The enquiry email could not be queued.');
+        }
+
+        return back()->with('success', 'The enquiry email has been queued for resend.');
     }
 
     public function updateStatus(Request $request, $id)

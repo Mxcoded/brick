@@ -664,6 +664,24 @@
 
                     <div class="section-divider"><i class="fas fa-asterisk"></i></div>
 
+                    <div class="form-check mb-4">
+                        <input class="form-check-input @error('privacy_consent') is-invalid @enderror"
+                            type="checkbox" value="1" id="privacy_consent" name="privacy_consent"
+                            {{ old('privacy_consent') ? 'checked' : '' }} required>
+                        <label class="form-check-label small" for="privacy_consent">
+                            I agree to the
+                            <a href="{{ route('policies.privacy') }}" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+                            and consent to being contacted about this enquiry.
+                            <span class="text-danger">*</span>
+                        </label>
+                        @error('privacy_consent')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    @if (setting_enabled('turnstile_enabled'))
+                        <div class="cf-turnstile mb-4" data-sitekey="{{ setting('turnstile_site_key') }}"></div>
+                        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+                    @endif
+
                     {{-- reCAPTCHA v3 hidden token --}}
                     @if(config('services.recaptcha.site_key'))
                         <input type="hidden" name="g-recaptcha-response" id="recaptcha-token">
