@@ -97,6 +97,7 @@ Route::middleware(['web'])->group(function () {
         // Meeting Enquiry (Banquet Quote Request)
         Route::get('/meeting-enquiry', 'meetingEnquiry')->name('website.meeting-enquiry');
         Route::post('/meeting-enquiry', 'storeEnquiry')->name('website.meeting-enquiry.store');
+        Route::get('/meeting-enquiry/thank-you/{reference}', 'enquiryThankYou')->name('website.meeting-enquiry.thank-you');
 
         // Event Lead Capture (Public Form)
         Route::get('/event-interest/{slug}', 'eventLead')->name('website.event-lead');

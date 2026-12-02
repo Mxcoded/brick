@@ -12,6 +12,7 @@ class BanquetEnquiry extends Model implements AuditableContract
     use Auditable, HasFactory;
 
     protected $fillable = [
+        'reference',
         'name',
         'email',
         'phone',
@@ -33,6 +34,7 @@ class BanquetEnquiry extends Model implements AuditableContract
         'special_requirements',
         'venue_interest',
         'status',
+        'submitted_at',
         'admin_notes',
         'converted_to_order_id',
     ];
@@ -44,6 +46,7 @@ class BanquetEnquiry extends Model implements AuditableContract
         'site_inspection_required' => 'boolean',
         'arrival_date' => 'date',
         'departure_date' => 'date',
+        'submitted_at' => 'datetime',
     ];
 
     public function convertedOrder()

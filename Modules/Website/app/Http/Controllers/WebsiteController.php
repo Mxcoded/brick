@@ -2099,6 +2099,13 @@ class WebsiteController extends Controller
         return view('website::meeting-enquiry', compact('settings'));
     }
 
+    public function enquiryThankYou(string $reference)
+    {
+        $enquiry = BanquetEnquiry::where('reference', $reference)->firstOrFail();
+
+        return view('website::meeting-enquiry-thank-you', compact('enquiry'));
+    }
+
     public function storeEnquiry(Request $request)
     {
         $ip = $request->ip();
@@ -2114,27 +2121,34 @@ class WebsiteController extends Controller
             return $this->fakeSuccessResponse();
         }
 
-        // Validate encrypted form token
+        // Validate encrypted form token. The token contains the Unix timestamp
+        // when the form was rendered.
         if ($token = $request->input('_form_token')) {
             try {
-                $timeTaken = now()->diffInSeconds(now()->subSeconds(decrypt($token)) ?? now());
+                $tokenTime = (int) decrypt($token);
+            } catch (\Throwable $e) {
+                Log::warning('Meeting enquiry form token could not be decrypted', [
+                    'ip' => $ip,
+                    'error' => $e->getMessage(),
+                ]);
 
-                // Submissions faster than 3 seconds are likely bots
-                if ($timeTaken < 3) {
-                    $this->logSpamAttempt($ip, 'too_fast_submission', ['time_taken' => $timeTaken]);
+                return back()->withInput()
+                    ->with('error', 'Your form session is invalid. Please reload the page and try again.');
+            }
 
-                    return $this->fakeSuccessResponse();
-                }
+            $timeTaken = time() - $tokenTime;
 
-                // If form token is older than 30 minutes, reject (stale form)
-                if ($timeTaken > 1800) {
-                    return redirect()->route('website.meeting-enquiry')
-                        ->with('error', 'Your session has expired. Please try again.');
-                }
-            } catch (\Exception $e) {
-                $this->logSpamAttempt($ip, 'invalid_form_token', []);
+            if ($tokenTime <= 0 || $timeTaken > 1800) {
+                return back()->withInput()
+                    ->with('error', 'Your session has expired. Please reload the page and try again.');
+            }
 
-                return $this->fakeSuccessResponse();
+            // Submissions faster than 3 seconds are likely bots.
+            if ($timeTaken < 3) {
+                $this->logSpamAttempt($ip, 'too_fast_submission', ['time_taken' => $timeTaken]);
+
+                return back()->withInput()
+                    ->with('error', 'Please take a moment to check your details and try again.');
             }
         }
 
@@ -2212,23 +2226,54 @@ class WebsiteController extends Controller
         // 5. SAVE & NOTIFY
         // ==========================================
 
-        $enquiry = BanquetEnquiry::create($validated);
+        try {
+            $enquiry = DB::transaction(function () use ($validated) {
+                $enquiry = BanquetEnquiry::create($validated + [
+                    'status' => 'Pending',
+                    'submitted_at' => now('Africa/Lagos'),
+                ]);
+
+                $enquiry->forceFill([
+                    'reference' => 'EVT-'.now('Africa/Lagos')->format('Ymd').'-'.str_pad((string) $enquiry->id, 4, '0', STR_PAD_LEFT),
+                ])->save();
+
+                return $enquiry;
+            });
+        } catch (\Throwable $e) {
+            Log::error('Meeting enquiry could not be saved', [
+                'email' => $validated['email'] ?? null,
+                'name' => $validated['name'] ?? null,
+                'ip' => $ip,
+                'error' => $e->getMessage(),
+            ]);
+
+            return back()->withInput()
+                ->with('error', 'We could not save your enquiry. Please try again or contact us directly.');
+        }
 
         cache([$cacheKey => $submissions + 1], now()->addHour());
         cache([$dailyCacheKey => $dailySubmissions + 1], now()->addDay());
 
-        $managers = User::role(RoleEnum::ADMIN->value)
-            ->orWhere(function ($q) {
-                $q->where('type', 'staff')
-                    ->whereHas('permissions', fn ($p) => $p->where('name', 'banquet.update'));
-            })
-            ->get();
+        // Notifications must not turn a saved enquiry into an error response.
+        try {
+            $managers = User::role(RoleEnum::ADMIN->value)
+                ->orWhere(function ($q) {
+                    $q->where('type', 'staff')
+                        ->whereHas('permissions', fn ($p) => $p->where('name', 'banquet.update'));
+                })
+                ->get();
 
-        if ($managers->isNotEmpty()) {
-            Notification::send($managers, new NewEnquiryNotification($enquiry));
+            if ($managers->isNotEmpty()) {
+                Notification::send($managers, new NewEnquiryNotification($enquiry));
+            }
+        } catch (\Throwable $e) {
+            Log::error('Meeting enquiry notification failed', [
+                'enquiry_id' => $enquiry->id,
+                'error' => $e->getMessage(),
+            ]);
         }
 
-        return redirect()->route('website.meeting-enquiry')
+        return redirect()->route('website.meeting-enquiry.thank-you', $enquiry->reference)
             ->with('success', 'Thank you! Your enquiry has been submitted successfully. Our team will contact you shortly.');
     }
 
