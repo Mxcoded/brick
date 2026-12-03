@@ -19,6 +19,7 @@
         "maatwebsite/excel": "*",
         "nwidart/laravel-modules": "^11.1",
         "owen-it/laravel-auditing": "^14",
+        "phpoffice/phpword": "1.4",
         "picqer/php-barcode-generator": "*",
         "spatie/laravel-permission": "^6.16",
         "yajra/laravel-datatables": "^12.0"
