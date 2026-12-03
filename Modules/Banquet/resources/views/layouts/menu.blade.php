@@ -24,9 +24,13 @@
         <i class="fas fa-users fa-fw me-2"></i> Customers
     </a>
 
+    @php $unreviewedEnquiries = \Modules\Banquet\Models\BanquetEnquiry::whereIn('status', ['new', 'Pending'])->count(); @endphp
     <a href="{{ route('banquet.enquiries.index') }}"
-       class="list-group-item list-group-item-action {{ request()->routeIs('banquet.enquiries.*') ? 'active' : '' }}">
-        <i class="fas fa-question-circle fa-fw me-2"></i> Enquiries
+       class="list-group-item list-group-item-action d-flex justify-content-between align-items-center {{ request()->routeIs('banquet.enquiries.*') ? 'active' : '' }}">
+        <span><i class="fas fa-question-circle fa-fw me-2"></i> Enquiries</span>
+        @if ($unreviewedEnquiries > 0)
+            <span class="badge bg-warning text-dark rounded-pill">{{ $unreviewedEnquiries }}</span>
+        @endif
     </a>
 
     <a href="{{ route('banquet.lead-events.index') }}"

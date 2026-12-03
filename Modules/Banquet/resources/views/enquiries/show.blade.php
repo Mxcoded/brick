@@ -61,6 +61,17 @@
             <a href="{{ route('banquet.enquiries.pdf', $enquiry->id) }}" class="btn btn-outline-charcoal">
                 <i class="fas fa-file-pdf me-2"></i>PDF
             </a>
+            <a href="{{ route('banquet.enquiries.docx', $enquiry->id) }}" class="btn btn-outline-charcoal">
+                <i class="fas fa-file-word me-2"></i>Word
+            </a>
+            @can('banquet.update')
+                <form action="{{ route('banquet.enquiries.regenerate', $enquiry->id) }}" method="POST">
+                    @csrf
+                    <button type="submit" class="btn btn-outline-charcoal">
+                        <i class="fas fa-rotate me-2"></i>Regenerate
+                    </button>
+                </form>
+            @endcan
             <form action="{{ route('banquet.enquiries.resend-email', $enquiry->id) }}" method="POST">
                 @csrf
                 <button type="submit" class="btn btn-outline-charcoal">
@@ -100,6 +111,14 @@
                         <div class="col-md-6">
                             <label class="text-muted small text-uppercase">Company</label>
                             <p class="fw-bold mb-0">{{ $enquiry->company ?? 'N/A' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small text-uppercase">Preferred contact</label>
+                            <p class="fw-bold mb-0">{{ $enquiry->preferred_contact_method ?: 'Not specified' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small text-uppercase">Preferred branch</label>
+                            <p class="fw-bold mb-0">{{ $enquiry->preferred_branch ? (setting('branch_'.$enquiry->preferred_branch.'_name') ?: ucfirst($enquiry->preferred_branch)) : 'Not specified' }}</p>
                         </div>
                     </div>
                 </div>
@@ -144,6 +163,13 @@
                         <div class="col-md-6">
                             <label class="text-muted small text-uppercase">Catering Preference</label>
                             <p class="fw-bold mb-0">{{ $enquiry->catering_option }}</p>
+                            @if ($enquiry->catering_details)
+                                <p class="text-muted small mb-0">{{ $enquiry->catering_details }}</p>
+                            @endif
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small text-uppercase">Audio-visual</label>
+                            <p class="fw-bold mb-0">{{ $enquiry->audio_visual_requirements ?: 'Not specified' }}</p>
                         </div>
                         <div class="col-md-6">
                             <label class="text-muted small text-uppercase">Accommodation Required</label>
@@ -174,6 +200,9 @@
                             <p class="fw-bold mb-0">
                                 @if ($enquiry->parking_required)
                                     <span class="badge bg-success rounded-pill">Yes</span>
+                                    @if ($enquiry->parking_vehicles)
+                                        <span class="text-muted small">({{ $enquiry->parking_vehicles }} vehicles)</span>
+                                    @endif
                                 @else
                                     <span class="badge bg-secondary rounded-pill">No</span>
                                 @endif
@@ -184,6 +213,9 @@
                             <p class="fw-bold mb-0">
                                 @if ($enquiry->site_inspection_required)
                                     <span class="badge bg-success rounded-pill">Yes</span>
+                                    @if ($enquiry->site_inspection_notes)
+                                        <span class="text-muted small d-block">{{ $enquiry->site_inspection_notes }}</span>
+                                    @endif
                                 @else
                                     <span class="badge bg-secondary rounded-pill">No</span>
                                 @endif
@@ -207,17 +239,50 @@
             @can('banquet.update')
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white py-3">
-                    <h5 class="mb-0 fw-bold"><i class="fas fa-sticky-note me-2 text-gold"></i>Admin Notes</h5>
+                    <h5 class="mb-0 fw-bold"><i class="fas fa-sticky-note me-2 text-gold"></i>Sales follow-up</h5>
                 </div>
                 <div class="card-body">
-                    <form action="{{ route('banquet.enquiries.update-notes', $enquiry->id) }}" method="POST">
+                    <form action="{{ route('banquet.enquiries.update-follow-up', $enquiry->id) }}" method="POST">
                         @csrf
                         @method('PUT')
-                        <div class="mb-3">
-                            <textarea name="admin_notes" class="form-control" rows="4" placeholder="Add internal notes about this enquiry...">{{ old('admin_notes', $enquiry->admin_notes) }}</textarea>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Assigned to</label>
+                                <select name="assigned_to" class="form-select">
+                                    <option value="">Unassigned</option>
+                                    @foreach ($staff as $member)
+                                        <option value="{{ $member->id }}" @selected((string) old('assigned_to', $enquiry->assigned_to) === (string) $member->id)>{{ $member->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Outcome</label>
+                                <select name="outcome" class="form-select">
+                                    <option value="">Pending</option>
+                                    @foreach (['quoted', 'confirmed', 'lost'] as $outcome)
+                                        <option value="{{ $outcome }}" @selected(old('outcome', $enquiry->outcome) === $outcome)>{{ ucfirst($outcome) }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Date first contacted</label>
+                                <input type="date" name="first_contacted_at" class="form-control" value="{{ old('first_contacted_at', $enquiry->first_contacted_at?->format('Y-m-d')) }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Site visit date</label>
+                                <input type="date" name="site_visit_at" class="form-control" value="{{ old('site_visit_at', $enquiry->site_visit_at?->format('Y-m-d')) }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Quotation sent</label>
+                                <input type="date" name="quotation_sent_at" class="form-control" value="{{ old('quotation_sent_at', $enquiry->quotation_sent_at?->format('Y-m-d')) }}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Internal notes</label>
+                                <textarea name="admin_notes" class="form-control" rows="4" placeholder="Add internal notes about this enquiry...">{{ old('admin_notes', $enquiry->admin_notes) }}</textarea>
+                            </div>
                         </div>
-                        <button type="submit" class="btn btn-gold btn-sm">
-                            <i class="fas fa-save me-1"></i> Save Notes
+                        <button type="submit" class="btn btn-gold btn-sm mt-3">
+                            <i class="fas fa-save me-1"></i> Save follow-up
                         </button>
                     </form>
                 </div>
@@ -232,9 +297,14 @@
                 </div>
                 <div class="card-body" id="enquiryStatusCard">
                     <div class="d-flex flex-wrap gap-2 mb-3">
-                        @php $statuses = ['Pending', 'Contacted', 'Converted', 'Closed']; @endphp
-                        @php $colors = ['Pending' => 'warning', 'Contacted' => 'info', 'Converted' => 'success', 'Closed' => 'secondary']; @endphp
-                        @php $icons = ['Pending' => 'fa-clock', 'Contacted' => 'fa-phone', 'Converted' => 'fa-check-circle', 'Closed' => 'fa-ban']; @endphp
+                        @php
+                            $statuses = ['new', 'contacted', 'quoted', 'confirmed', 'lost'];
+                            if ($enquiry->status && ! in_array($enquiry->status, $statuses, true)) {
+                                $statuses[] = $enquiry->status;
+                            }
+                        @endphp
+                        @php $colors = ['new' => 'warning', 'contacted' => 'info', 'quoted' => 'primary', 'confirmed' => 'success', 'lost' => 'danger', 'Pending' => 'warning', 'Contacted' => 'info', 'Converted' => 'success', 'Closed' => 'secondary']; @endphp
+                        @php $icons = ['new' => 'fa-clock', 'contacted' => 'fa-phone', 'quoted' => 'fa-file-invoice', 'confirmed' => 'fa-check-circle', 'lost' => 'fa-ban', 'Pending' => 'fa-clock', 'Contacted' => 'fa-phone', 'Converted' => 'fa-check-circle', 'Closed' => 'fa-ban']; @endphp
                         @foreach ($statuses as $s)
                             @php $active = $enquiry->status === $s; @endphp
                             <button type="button"
@@ -242,7 +312,7 @@
                                 data-status="{{ $s }}"
                                 data-url="{{ route('banquet.enquiries.update-status', $enquiry->id) }}"
                                 @if($active) disabled @endif>
-                                <i class="fas {{ $icons[$s] }}"></i> {{ $s }}
+                                <i class="fas {{ $icons[$s] }}"></i> {{ ucfirst($s) }}
                             </button>
                         @endforeach
                     </div>
@@ -403,15 +473,18 @@
                     cls.includes('btn-success') ? 'btn-outline-success' :
                     cls.includes('btn-secondary') ? 'btn-outline-secondary' : 'btn-outline-warning');
 
-                const btnIcons = { Pending: 'fa-clock', Contacted: 'fa-phone', Converted: 'fa-check-circle', Closed: 'fa-ban' };
+                const btnIcons = { new: 'fa-clock', contacted: 'fa-phone', quoted: 'fa-file-invoice', confirmed: 'fa-check-circle', lost: 'fa-ban', Pending: 'fa-clock', Contacted: 'fa-phone', Converted: 'fa-check-circle', Closed: 'fa-ban' };
+                const btnColors = { new: 'warning', contacted: 'info', quoted: 'primary', confirmed: 'success', lost: 'danger', Pending: 'warning', Contacted: 'info', Converted: 'success', Closed: 'secondary' };
+                const label = status.charAt(0).toUpperCase() + status.slice(1);
                 btn.removeClass((i, cls) => cls.split(' ').filter(c => c.startsWith('btn-')).join(' '));
-                btn.addClass('btn-' + (status === 'Pending' ? 'warning' : status === 'Contacted' ? 'info' : status === 'Converted' ? 'success' : 'secondary'));
-                btn.prop('disabled', true).html('<i class="fas ' + btnIcons[status] + '"></i> ' + status);
+                btn.addClass('btn-' + (btnColors[status] || 'secondary'));
+                btn.prop('disabled', true).html('<i class="fas ' + (btnIcons[status] || 'fa-tag') + '"></i> ' + label);
             },
             error: function () {
                 alert('Failed to update status. Please try again.');
-                const btnIcons = { Pending: 'fa-clock', Contacted: 'fa-phone', Converted: 'fa-check-circle', Closed: 'fa-ban' };
-                btn.prop('disabled', false).html('<i class="fas ' + btnIcons[status] + '"></i> ' + status);
+                const btnIcons = { new: 'fa-clock', contacted: 'fa-phone', quoted: 'fa-file-invoice', confirmed: 'fa-check-circle', lost: 'fa-ban', Pending: 'fa-clock', Contacted: 'fa-phone', Converted: 'fa-check-circle', Closed: 'fa-ban' };
+                const label = status.charAt(0).toUpperCase() + status.slice(1);
+                btn.prop('disabled', false).html('<i class="fas ' + (btnIcons[status] || 'fa-tag') + '"></i> ' + label);
             }
         });
     });

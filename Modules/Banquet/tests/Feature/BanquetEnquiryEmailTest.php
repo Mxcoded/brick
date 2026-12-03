@@ -12,6 +12,7 @@ use Modules\Banquet\Jobs\SendBanquetEnquiryEmail;
 use Modules\Banquet\Mail\BanquetEnquiryConfirmation;
 use Modules\Banquet\Mail\BanquetEnquiryMail;
 use Modules\Banquet\Models\BanquetEnquiry;
+use Modules\Banquet\Services\BanquetEnquiryDocxService;
 use Modules\Banquet\Services\BanquetEnquiryPdfService;
 use Modules\Website\Models\Settings;
 use PHPUnit\Framework\Attributes\Test;
@@ -37,9 +38,11 @@ class BanquetEnquiryEmailTest extends TestCase
         Permission::firstOrCreate(['name' => 'banquet.update', 'guard_name' => 'web']);
 
         foreach ([
-            'enquiry_recipient_email' => 'events@example.com',
-            'enquiry_cc_emails' => 'cc@example.com',
-            'enquiry_bcc_emails' => 'bcc@example.com',
+            'events_enquiry_recipient' => 'events@example.com',
+            'events_enquiry_cc' => 'cc@example.com',
+            'events_enquiry_bcc' => 'bcc@example.com',
+            'events_enquiry_response_time' => '24 hours on business days',
+            'events_enquiry_whatsapp' => '08012345678',
             'email' => 'hotel@example.com',
         ] as $key => $value) {
             Settings::updateOrCreate(
@@ -56,6 +59,7 @@ class BanquetEnquiryEmailTest extends TestCase
             'name' => 'Email Test Guest',
             'email' => 'guest@example.com',
             'phone' => '08012345678',
+            'preferred_contact_method' => 'Email',
             'company' => 'Test Company',
             'event_type' => 'Conference',
             'event_date' => now()->addDays(10)->toDateString(),
@@ -63,11 +67,19 @@ class BanquetEnquiryEmailTest extends TestCase
             'start_time' => '09:00',
             'end_time' => '17:00',
             'setup_style' => 'Theatre',
+            'preferred_branch' => 'primary',
             'catering_option' => 'Full Catering',
-            'status' => 'Pending',
+            'catering_details' => 'Morning tea and lunch.',
+            'audio_visual_requirements' => 'Projector and microphones.',
+            'parking_required' => true,
+            'parking_vehicles' => 20,
+            'site_inspection_required' => true,
+            'site_inspection_notes' => 'Week of 7 December 2026.',
+            'status' => 'new',
             'reference' => $reference,
             'submitted_at' => now('Africa/Lagos'),
             'consent_at' => now('Africa/Lagos'),
+            'contact_consent_at' => now('Africa/Lagos'),
             'email_status' => 'queued',
         ]);
     }
@@ -89,16 +101,20 @@ class BanquetEnquiryEmailTest extends TestCase
         $enquiry = $this->enquiry();
         $job = new SendBanquetEnquiryEmail($enquiry);
 
-        $job->handle(app(BanquetEnquiryPdfService::class));
+        $job->handle(
+            app(BanquetEnquiryPdfService::class),
+            app(BanquetEnquiryDocxService::class)
+        );
 
         Storage::disk('local')->assertExists('banquet-enquiries/EVT-20261202-0001.pdf');
+        Storage::disk('local')->assertExists('banquet-enquiries/EVT-20261202-0001.docx');
 
         Mail::assertSent(BanquetEnquiryMail::class, function (BanquetEnquiryMail $mail) {
             return $mail->hasTo('events@example.com')
                 && $mail->hasCc('cc@example.com')
                 && $mail->hasBcc('bcc@example.com')
                 && $mail->hasReplyTo('guest@example.com')
-                && count($mail->attachments()) === 1;
+                && count($mail->attachments()) === 2;
         });
 
         Mail::assertSent(BanquetEnquiryConfirmation::class, fn ($mail) => $mail->hasTo('guest@example.com'));
@@ -108,6 +124,8 @@ class BanquetEnquiryEmailTest extends TestCase
         $this->assertFalse($enquiry->email_failed);
         $this->assertNotNull($enquiry->email_sent_at);
         $this->assertNotNull($enquiry->pdf_path);
+        $this->assertNotNull($enquiry->docx_path);
+        $this->assertNotNull($enquiry->documents_generated_at);
     }
 
     #[Test]
@@ -135,6 +153,15 @@ class BanquetEnquiryEmailTest extends TestCase
             ->assertHeader('content-type', 'application/pdf');
 
         $this->actingAs($admin)
+            ->get(route('banquet.enquiries.docx', $enquiry->id))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+
+        $this->actingAs($admin)
+            ->post(route('banquet.enquiries.regenerate', $enquiry->id))
+            ->assertRedirect();
+
+        $this->actingAs($admin)
             ->post(route('banquet.enquiries.resend-email', $enquiry->id))
             ->assertRedirect();
 
@@ -152,7 +179,36 @@ class BanquetEnquiryEmailTest extends TestCase
 
         Queue::assertPushed(SendBanquetEnquiryEmail::class);
         Storage::disk('local')->assertExists('banquet-enquiries/'.$enquiry->reference.'.pdf');
+        Storage::disk('local')->assertExists('banquet-enquiries/'.$enquiry->reference.'.docx');
         $this->assertSame('queued', $enquiry->email_status);
+    }
+
+    #[Test]
+    public function admin_can_update_status_assignment_and_follow_up(): void
+    {
+        $enquiry = $this->enquiry('EVT-20261202-0005');
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->patch(route('banquet.enquiries.update-status', $enquiry->id), ['status' => 'quoted'])
+            ->assertRedirect();
+
+        $this->actingAs($admin)
+            ->put(route('banquet.enquiries.update-follow-up', $enquiry->id), [
+                'assigned_to' => $admin->id,
+                'first_contacted_at' => now()->toDateString(),
+                'site_visit_at' => now()->addDay()->toDateString(),
+                'quotation_sent_at' => now()->addDays(2)->toDateString(),
+                'outcome' => 'quoted',
+                'admin_notes' => 'Proposal sent for review.',
+            ])
+            ->assertRedirect();
+
+        $enquiry->refresh();
+        $this->assertSame('quoted', $enquiry->status);
+        $this->assertSame($admin->id, $enquiry->assigned_to);
+        $this->assertSame('quoted', $enquiry->outcome);
+        $this->assertSame('Proposal sent for review.', $enquiry->admin_notes);
     }
 
     #[Test]

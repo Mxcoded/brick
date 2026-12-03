@@ -2,6 +2,7 @@
 
 namespace Modules\Banquet\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
@@ -9,6 +10,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Modules\Banquet\Jobs\SendBanquetEnquiryEmail;
 use Modules\Banquet\Models\BanquetEnquiry;
+use Modules\Banquet\Services\BanquetEnquiryDocxService;
 use Modules\Banquet\Services\BanquetEnquiryPdfService;
 use Modules\Banquet\Models\BanquetOrder;
 use Modules\Banquet\Models\Customer;
@@ -20,9 +22,9 @@ class EnquiryController extends Controller
     {
         $stats = [
             'total' => BanquetEnquiry::count(),
-            'pending' => BanquetEnquiry::where('status', 'Pending')->count(),
-            'contacted' => BanquetEnquiry::where('status', 'Contacted')->count(),
-            'converted' => BanquetEnquiry::where('status', 'Converted')->count(),
+            'pending' => BanquetEnquiry::whereIn('status', ['new', 'Pending'])->count(),
+            'contacted' => BanquetEnquiry::whereIn('status', ['contacted', 'Contacted'])->count(),
+            'converted' => BanquetEnquiry::whereIn('status', ['confirmed', 'Converted'])->count(),
             'new_this_month' => BanquetEnquiry::whereMonth('created_at', now()->month)
                 ->whereYear('created_at', now()->year)->count(),
         ];
@@ -49,7 +51,11 @@ class EnquiryController extends Controller
                 return $enquiry->event_date->format('M d, Y');
             })
             ->addColumn('status_badge', function ($enquiry) {
-                $colors = ['Pending' => 'warning', 'Contacted' => 'info', 'Converted' => 'success', 'Closed' => 'secondary'];
+                $colors = [
+                    'new' => 'warning', 'contacted' => 'info', 'quoted' => 'primary',
+                    'confirmed' => 'success', 'lost' => 'danger',
+                    'Pending' => 'warning', 'Contacted' => 'info', 'Converted' => 'success', 'Closed' => 'secondary',
+                ];
                 $color = $colors[$enquiry->status] ?? 'secondary';
 
                 return '<span class="badge bg-'.$color.' rounded-pill px-3">'.$enquiry->status.'</span>';
@@ -66,9 +72,10 @@ class EnquiryController extends Controller
 
     public function show($id)
     {
-        $enquiry = BanquetEnquiry::with('convertedOrder')->findOrFail($id);
+        $enquiry = BanquetEnquiry::with(['convertedOrder', 'assignedTo'])->findOrFail($id);
+        $staff = User::query()->where('status', 'active')->orderBy('name')->get(['id', 'name']);
 
-        return view('banquet::enquiries.show', compact('enquiry'));
+        return view('banquet::enquiries.show', compact('enquiry', 'staff'));
     }
 
     public function downloadPdf($id, BanquetEnquiryPdfService $pdfService)
@@ -79,6 +86,31 @@ class EnquiryController extends Controller
         $enquiry->update(['pdf_path' => $path]);
 
         return Storage::disk('local')->download($path, $pdfService->downloadName($enquiry));
+    }
+
+    public function downloadDocx($id, BanquetEnquiryDocxService $docxService)
+    {
+        $enquiry = BanquetEnquiry::findOrFail($id);
+        $path = $docxService->generate($enquiry);
+
+        $enquiry->update(['docx_path' => $path]);
+
+        return Storage::disk('local')->download($path, $docxService->downloadName($enquiry));
+    }
+
+    public function regenerateDocuments($id, BanquetEnquiryPdfService $pdfService, BanquetEnquiryDocxService $docxService)
+    {
+        $enquiry = BanquetEnquiry::findOrFail($id);
+        $pdfPath = $pdfService->generate($enquiry);
+        $docxPath = $docxService->generate($enquiry);
+
+        $enquiry->update([
+            'pdf_path' => $pdfPath,
+            'docx_path' => $docxPath,
+            'documents_generated_at' => now(),
+        ]);
+
+        return back()->with('success', 'PDF and Word documents regenerated.');
     }
 
     public function resendEmail($id)
@@ -116,7 +148,7 @@ class EnquiryController extends Controller
         $enquiry = BanquetEnquiry::findOrFail($id);
 
         $validated = $request->validate([
-            'status' => 'required|in:Pending,Contacted,Converted,Closed',
+            'status' => 'required|in:new,contacted,quoted,confirmed,lost,Pending,Contacted,Converted,Closed',
         ]);
 
         $enquiry->update($validated);
@@ -127,6 +159,25 @@ class EnquiryController extends Controller
 
         return redirect()->route('banquet.enquiries.show', $id)
             ->with('success', 'Enquiry status updated to '.$validated['status'].'.');
+    }
+
+    public function updateFollowUp(Request $request, $id)
+    {
+        $enquiry = BanquetEnquiry::findOrFail($id);
+
+        $validated = $request->validate([
+            'assigned_to' => 'nullable|exists:users,id',
+            'first_contacted_at' => 'nullable|date',
+            'site_visit_at' => 'nullable|date',
+            'quotation_sent_at' => 'nullable|date',
+            'outcome' => 'nullable|in:pending,confirmed,lost,quoted',
+            'admin_notes' => 'nullable|string|max:5000',
+        ]);
+
+        $enquiry->update($validated);
+
+        return redirect()->route('banquet.enquiries.show', $id)
+            ->with('success', 'Sales follow-up updated successfully.');
     }
 
     public function updateNotes(Request $request, $id)

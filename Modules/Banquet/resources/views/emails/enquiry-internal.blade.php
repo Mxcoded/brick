@@ -20,7 +20,7 @@
         </p>
 
         <p style="margin:22px 0 0;color:#667085;font-size:12px;">
-            The completed enquiry is attached as a PDF. Reply to this email to contact the enquirer directly.
+            The completed enquiry is attached as both PDF and editable Word documents. Reply to this email to contact the enquirer directly.
         </p>
     </div>
 </body>

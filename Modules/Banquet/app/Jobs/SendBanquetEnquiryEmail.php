@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Mail;
 use Modules\Banquet\Mail\BanquetEnquiryConfirmation;
 use Modules\Banquet\Mail\BanquetEnquiryMail;
 use Modules\Banquet\Models\BanquetEnquiry;
+use Modules\Banquet\Services\BanquetEnquiryDocxService;
 use Modules\Banquet\Services\BanquetEnquiryPdfService;
 
 class SendBanquetEnquiryEmail implements ShouldQueue
@@ -24,7 +25,7 @@ class SendBanquetEnquiryEmail implements ShouldQueue
 
     public function __construct(public BanquetEnquiry $enquiry) {}
 
-    public function handle(BanquetEnquiryPdfService $pdfService): void
+    public function handle(BanquetEnquiryPdfService $pdfService, BanquetEnquiryDocxService $docxService): void
     {
         $enquiry = $this->enquiry->fresh();
 
@@ -37,9 +38,19 @@ class SendBanquetEnquiryEmail implements ShouldQueue
         }
 
         $pdfPath = $pdfService->generate($enquiry);
-        $enquiry->update(['pdf_path' => $pdfPath]);
+        $docxPath = $docxService->generate($enquiry);
+        $enquiry->update([
+            'pdf_path' => $pdfPath,
+            'docx_path' => $docxPath,
+            'documents_generated_at' => now(),
+        ]);
 
-        $recipient = trim((string) (setting('enquiry_recipient_email') ?: setting('email') ?: config('mail.from.address')));
+        $recipient = trim((string) (
+            setting('events_enquiry_recipient')
+            ?: setting('enquiry_recipient_email')
+            ?: setting('email')
+            ?: config('mail.from.address')
+        ));
 
         if ($recipient === '') {
             throw new \RuntimeException('No enquiry notification recipient is configured.');
@@ -47,15 +58,15 @@ class SendBanquetEnquiryEmail implements ShouldQueue
 
         $mail = Mail::to($recipient);
 
-        if ($cc = $this->addresses(setting('enquiry_cc_emails'))) {
+        if ($cc = $this->addresses(setting('events_enquiry_cc') ?: setting('enquiry_cc_emails'))) {
             $mail->cc($cc);
         }
 
-        if ($bcc = $this->addresses(setting('enquiry_bcc_emails'))) {
+        if ($bcc = $this->addresses(setting('events_enquiry_bcc') ?: setting('enquiry_bcc_emails'))) {
             $mail->bcc($bcc);
         }
 
-        $mail->send(new BanquetEnquiryMail($enquiry, $pdfPath));
+        $mail->send(new BanquetEnquiryMail($enquiry, $pdfPath, $docxPath));
 
         Mail::to($enquiry->email)->send(new BanquetEnquiryConfirmation($enquiry));
 

@@ -18,6 +18,7 @@ class BanquetEnquiryMail extends Mailable
     public function __construct(
         public BanquetEnquiry $enquiry,
         public string $pdfPath,
+        public string $docxPath,
     ) {}
 
     public function envelope(): Envelope
@@ -25,7 +26,7 @@ class BanquetEnquiryMail extends Mailable
         return new Envelope(
             from: new Address(config('mail.from.address', 'no-reply@example.com'), config('mail.from.name', setting('hotel_name', 'Hotel'))),
             replyTo: [new Address($this->enquiry->email, $this->enquiry->name)],
-            subject: 'New Event Enquiry '.$this->enquiry->reference.' — '.$this->enquiry->name,
+            subject: 'New Event Enquiry ['.$this->enquiry->reference.']: '.$this->enquiry->event_type.': '.($this->enquiry->company ?: $this->enquiry->name),
         );
     }
 
@@ -43,6 +44,9 @@ class BanquetEnquiryMail extends Mailable
             Attachment::fromStorageDisk('local', $this->pdfPath)
                 ->as('event-enquiry-'.$this->enquiry->reference.'.pdf')
                 ->withMime('application/pdf'),
+            Attachment::fromStorageDisk('local', $this->docxPath)
+                ->as('event-enquiry-'.$this->enquiry->reference.'.docx')
+                ->withMime('application/vnd.openxmlformats-officedocument.wordprocessingml.document'),
         ];
     }
 }

@@ -49,7 +49,7 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h6 class="text-uppercase mb-1 small opacity-75">Pending</h6>
+                            <h6 class="text-uppercase mb-1 small opacity-75">New / Pending</h6>
                             <h3 class="fw-bold mb-0">{{ number_format($stats['pending']) }}</h3>
                         </div>
                         <i class="fas fa-clock fa-2x opacity-50"></i>
@@ -97,10 +97,15 @@
                 <div class="col-md-3 mb-2 mb-md-0">
                     <select id="statusFilter" class="form-select form-select-sm">
                         <option value="">All Statuses</option>
-                        <option value="Pending">Pending</option>
-                        <option value="Contacted">Contacted</option>
-                        <option value="Converted">Converted</option>
-                        <option value="Closed">Closed</option>
+                        <option value="new">New</option>
+                        <option value="contacted">Contacted</option>
+                        <option value="quoted">Quoted</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="lost">Lost</option>
+                        <option value="Pending">Pending (legacy)</option>
+                        <option value="Contacted">Contacted (legacy)</option>
+                        <option value="Converted">Converted (legacy)</option>
+                        <option value="Closed">Closed (legacy)</option>
                     </select>
                 </div>
                 <div class="col-md-5 text-md-end">

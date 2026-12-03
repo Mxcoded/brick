@@ -57,8 +57,11 @@ Route::prefix('banquet')
             Route::get('/datatable', [EnquiryController::class, 'datatable'])->name('datatable');
             Route::get('/{id}', [EnquiryController::class, 'show'])->name('show');
             Route::get('/{id}/pdf', [EnquiryController::class, 'downloadPdf'])->name('pdf');
+            Route::get('/{id}/docx', [EnquiryController::class, 'downloadDocx'])->name('docx');
+            Route::post('/{id}/regenerate', [EnquiryController::class, 'regenerateDocuments'])->name('regenerate')->middleware('can:banquet.update');
             Route::post('/{id}/resend-email', [EnquiryController::class, 'resendEmail'])->name('resend-email')->middleware('can:banquet.update');
             Route::patch('/{id}/status', [EnquiryController::class, 'updateStatus'])->name('update-status')->middleware('can:banquet.update');
+            Route::put('/{id}/follow-up', [EnquiryController::class, 'updateFollowUp'])->name('update-follow-up')->middleware('can:banquet.update');
             Route::put('/{id}/notes', [EnquiryController::class, 'updateNotes'])->name('update-notes')->middleware('can:banquet.update');
             Route::post('/{id}/convert', [EnquiryController::class, 'convertToOrder'])->name('convert')->middleware('can:banquet.create');
             Route::delete('/{id}', [EnquiryController::class, 'destroy'])->name('destroy')->middleware('can:banquet.delete');
