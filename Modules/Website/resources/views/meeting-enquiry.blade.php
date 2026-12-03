@@ -479,6 +479,18 @@
                                 @error('company')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                         </div>
+                        <div class="col-md-6">
+                            <div class="form-floating-custom">
+                                <select class="form-select @error('preferred_contact_method') is-invalid @enderror" id="preferred_contact_method" name="preferred_contact_method" required>
+                                    <option value="" disabled {{ old('preferred_contact_method') ? '' : 'selected' }}></option>
+                                    <option value="Email" @selected(old('preferred_contact_method') === 'Email')>Email</option>
+                                    <option value="Phone" @selected(old('preferred_contact_method') === 'Phone')>Phone</option>
+                                    <option value="WhatsApp" @selected(old('preferred_contact_method') === 'WhatsApp')>WhatsApp</option>
+                                </select>
+                                <label for="preferred_contact_method">Preferred contact method <span class="text-danger">*</span></label>
+                                @error('preferred_contact_method')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+                        </div>
                     </div>
 
                     {{-- Event Details --}}
@@ -568,6 +580,21 @@
                                 @error('venue_interest')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                         </div>
+                        <div class="col-md-6">
+                            <div class="form-floating-custom">
+                                <select class="form-select @error('preferred_branch') is-invalid @enderror" id="preferred_branch" name="preferred_branch">
+                                    <option value="" @selected(old('preferred_branch') === null || old('preferred_branch') === '')>No preference</option>
+                                    @if (setting('branch_primary_name'))
+                                        <option value="primary" @selected(old('preferred_branch') === 'primary')>{{ setting('branch_primary_name') }}</option>
+                                    @endif
+                                    @if (setting('branch_secondary_name'))
+                                        <option value="secondary" @selected(old('preferred_branch') === 'secondary')>{{ setting('branch_secondary_name') }}</option>
+                                    @endif
+                                </select>
+                                <label for="preferred_branch">Preferred branch</label>
+                                @error('preferred_branch')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+                        </div>
                         {{-- Catering / Corkage --}}
                         <div class="col-12">
                             <label class="form-label-custom d-block mb-2">Catering Preference <span class="text-danger">*</span></label>
@@ -587,6 +614,20 @@
                             </div>
                         </div>
                         @error('catering_option')<div class="col-12"><div class="invalid-feedback d-block">{{ $message }}</div></div>@enderror
+                        <div class="col-12">
+                            <div class="form-floating-custom">
+                                <textarea class="form-control @error('catering_details') is-invalid @enderror" id="catering_details" name="catering_details" placeholder=" ">{{ old('catering_details') }}</textarea>
+                                <label for="catering_details">Catering details <small class="text-muted">(meal times, tea breaks, dietary needs)</small></label>
+                                @error('catering_details')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-floating-custom">
+                                <textarea class="form-control @error('audio_visual_requirements') is-invalid @enderror" id="audio_visual_requirements" name="audio_visual_requirements" placeholder=" ">{{ old('audio_visual_requirements') }}</textarea>
+                                <label for="audio_visual_requirements">Audio-visual requirements <small class="text-muted">(projector, screen, microphones, etc.)</small></label>
+                                @error('audio_visual_requirements')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+                        </div>
 
                         {{-- Accommodation / Overnight Stay --}}
                         <div class="col-12">
@@ -627,11 +668,21 @@
                                 <input type="checkbox" id="parking_required" name="parking_required" value="1" {{ old('parking_required') ? 'checked' : '' }}>
                                 <label for="parking_required">Parking required for guests</label>
                             </div>
+                            <div class="form-floating-custom mt-2" id="parkingVehiclesWrap" style="display: none;">
+                                <input type="number" class="form-control @error('parking_vehicles') is-invalid @enderror" id="parking_vehicles" name="parking_vehicles" value="{{ old('parking_vehicles') }}" min="1" max="500" placeholder=" ">
+                                <label for="parking_vehicles">Approximate number of vehicles</label>
+                                @error('parking_vehicles')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
                         </div>
                         <div class="col-sm-6">
                             <div class="form-check-custom">
                                 <input type="checkbox" id="site_inspection_required" name="site_inspection_required" value="1" {{ old('site_inspection_required') ? 'checked' : '' }}>
                                 <label for="site_inspection_required">I would like a site inspection</label>
+                            </div>
+                            <div class="form-floating-custom mt-2" id="siteInspectionWrap" style="display: none;">
+                                <input type="text" class="form-control @error('site_inspection_notes') is-invalid @enderror" id="site_inspection_notes" name="site_inspection_notes" value="{{ old('site_inspection_notes') }}" placeholder=" ">
+                                <label for="site_inspection_notes">Preferred inspection timing</label>
+                                @error('site_inspection_notes')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                         </div>
 
@@ -693,7 +744,8 @@
                             <span>Submit Enquiry</span>
                         </button>
                         <p class="text-muted small mt-3 mb-0" style="font-size:0.78rem;">
-                            <i class="fas fa-lock me-1"></i>Your information is kept confidential and will not be shared.
+                            <i class="fas fa-lock me-1"></i>We use your details to respond to this enquiry. See our
+                            <a href="{{ route('policies.privacy') }}" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
                         </p>
                     </div>
                 </form>
@@ -706,9 +758,11 @@
                     <div class="card-icon"><i class="fas fa-phone-alt"></i></div>
                     <h5>Speak With Our Team</h5>
                     <p>Prefer to discuss your event over the phone? Our events team is ready to assist.</p>
-                    <a href="tel:{{ $settings['phone'] ?? '+234 809 999 9627' }}" class="phone-link">
-                        {{ $settings['phone'] ?? '+234 809 999 9627' }}
-                    </a>
+                    @if (setting('phone'))
+                        <a href="tel:{{ preg_replace('/[^+0-9]/', '', setting('phone')) }}" class="phone-link">
+                            {{ setting('phone') }}
+                        </a>
+                    @endif
                 </div>
 
                 <div class="info-card">
@@ -732,14 +786,14 @@
                     </div>
                     <div class="feature-item">
                         <div class="feature-icon"><i class="fas fa-check"></i></div>
-                        <span>Prime locations in Asokoro &amp; Wuse II, Abuja</span>
+                        <span>Convenient locations across our branches</span>
                     </div>
                 </div>
 
                 <div class="info-card">
                     <div class="card-icon"><i class="fas fa-clock"></i></div>
                     <h5>Response Time</h5>
-                    <p>Our team typically responds within <strong style="color:#2c2c2c;">24 hours</strong> on business days. For urgent enquiries, please call us directly.</p>
+                    <p>Our team typically responds within <strong style="color:#2c2c2c;">{{ setting('events_enquiry_response_time', '24 hours on business days') }}</strong>. For urgent enquiries, please call us directly.</p>
                 </div>
             </div>
         </div>
@@ -764,6 +818,22 @@
         if (toggle && details) {
             toggle.addEventListener('change', sync);
             sync();
+        }
+
+        var parkingToggle = document.getElementById('parking_required');
+        var parkingWrap = document.getElementById('parkingVehiclesWrap');
+        function syncParking() { if (parkingWrap) parkingWrap.style.display = parkingToggle.checked ? 'block' : 'none'; }
+        if (parkingToggle && parkingWrap) {
+            parkingToggle.addEventListener('change', syncParking);
+            syncParking();
+        }
+
+        var inspectionToggle = document.getElementById('site_inspection_required');
+        var inspectionWrap = document.getElementById('siteInspectionWrap');
+        function syncInspection() { if (inspectionWrap) inspectionWrap.style.display = inspectionToggle.checked ? 'block' : 'none'; }
+        if (inspectionToggle && inspectionWrap) {
+            inspectionToggle.addEventListener('change', syncInspection);
+            syncInspection();
         }
 
         // reCAPTCHA v3 token generation

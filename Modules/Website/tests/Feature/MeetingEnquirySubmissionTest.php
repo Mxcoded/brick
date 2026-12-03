@@ -38,6 +38,7 @@ class MeetingEnquirySubmissionTest extends TestCase
             'name' => 'Enquiry Test Guest',
             'email' => 'enquiry-test@example.com',
             'phone' => '08012345678',
+            'preferred_contact_method' => 'Email',
             'company' => 'Test Company',
             'event_type' => 'Conference',
             'event_date' => now()->addDays(10)->format('Y-m-d'),
@@ -55,6 +56,11 @@ class MeetingEnquirySubmissionTest extends TestCase
             'hear_about_us' => 'Website',
             'special_requirements' => 'Projector and microphones.',
             'venue_interest' => 'Main Hall',
+            'preferred_branch' => 'primary',
+            'catering_details' => 'Morning tea and lunch.',
+            'audio_visual_requirements' => 'Projector and microphones.',
+            'parking_vehicles' => 20,
+            'site_inspection_notes' => 'Week of 7 December.',
             'privacy_consent' => '1',
         ];
     }
@@ -84,6 +90,16 @@ class MeetingEnquirySubmissionTest extends TestCase
     }
 
     #[Test]
+    public function preferred_contact_method_is_required(): void
+    {
+        $payload = $this->validPayload();
+        unset($payload['preferred_contact_method']);
+
+        $this->post(route('website.meeting-enquiry.store'), $payload)
+            ->assertSessionHasErrors('preferred_contact_method');
+    }
+
+    #[Test]
     public function valid_public_submission_is_saved_and_visible_to_banquet_admin(): void
     {
         $response = $this->post(route('website.meeting-enquiry.store'), $this->validPayload());
@@ -97,6 +113,9 @@ class MeetingEnquirySubmissionTest extends TestCase
         $this->assertNotNull($enquiry->reference);
         $this->assertNotNull($enquiry->submitted_at);
         $this->assertNotNull($enquiry->consent_at);
+        $this->assertNotNull($enquiry->contact_consent_at);
+        $this->assertSame('new', $enquiry->status);
+        $this->assertSame('Email', $enquiry->preferred_contact_method);
         $this->assertSame('queued', $enquiry->email_status);
 
         Queue::assertPushed(SendBanquetEnquiryEmail::class, fn ($job) => $job->enquiry->is($enquiry));

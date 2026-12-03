@@ -2252,19 +2252,25 @@ class WebsiteController extends Controller
             'email' => 'required|email|max:255',
             'phone' => ['required', 'string', 'max:20', new ValidPhoneNumber],
             'company' => 'nullable|string|max:255',
+            'preferred_contact_method' => 'required|string|in:Email,Phone,WhatsApp',
             'event_type' => 'required|string|in:Meeting,Conference,Wedding,Banquet,Party,Other',
             'event_date' => 'required|date|after_or_equal:today',
             'guest_count' => 'required|integer|min:1|max:9999',
             'start_time' => 'nullable|date_format:H:i',
             'end_time' => 'nullable|date_format:H:i|after:start_time',
             'setup_style' => 'nullable|string|max:255',
+            'preferred_branch' => 'nullable|string|in:primary,secondary',
             'catering_option' => 'required|string|in:Full Catering,Corkage',
+            'catering_details' => 'nullable|string|max:1000',
+            'audio_visual_requirements' => 'nullable|string|max:1000',
             'accommodation_required' => 'nullable|boolean',
             'rooms_required' => 'nullable|integer|min:1|max:100',
             'arrival_date' => 'nullable|date|after_or_equal:today',
             'departure_date' => 'nullable|date|after:arrival_date',
             'parking_required' => 'nullable|boolean',
+            'parking_vehicles' => 'nullable|integer|min:1|max:500',
             'site_inspection_required' => 'nullable|boolean',
+            'site_inspection_notes' => 'nullable|string|max:255',
             'hear_about_us' => 'nullable|string|max:255',
             'special_requirements' => 'nullable|string|max:2000',
             'venue_interest' => 'nullable|string|max:255',
@@ -2284,9 +2290,10 @@ class WebsiteController extends Controller
         try {
             $enquiry = DB::transaction(function () use ($validated) {
                 $enquiry = BanquetEnquiry::create($validated + [
-                    'status' => 'Pending',
+                    'status' => 'new',
                     'submitted_at' => now('Africa/Lagos'),
                     'consent_at' => now('Africa/Lagos'),
+                    'contact_consent_at' => now('Africa/Lagos'),
                     'email_status' => 'queued',
                 ]);
 
