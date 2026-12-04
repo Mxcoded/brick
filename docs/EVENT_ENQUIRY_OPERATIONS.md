@@ -3,10 +3,11 @@
 ## What the flow does
 
 1. Saves the public enquiry with a reference (`EVT-YYYYMMDD-####`), status `new`, submitted and consent timestamps.
-2. Generates a PDF and an editable DOCX from the same shared document data.
-3. Stores both files privately on the `local` disk under `storage/app/private/banquet-enquiries/`.
-4. Queues the sales email with both attachments and a confirmation email to the enquirer.
-5. Marks the enquiry `email_failed` after the final queue attempt fails.
+2. Captures an event start date and event end date. A single-day event uses the same date for both.
+3. Generates a PDF and an editable DOCX from the same shared document data.
+4. Stores both files privately on the `local` disk under `storage/app/private/banquet-enquiries/`.
+5. Queues the sales email with both attachments and a confirmation email to the enquirer.
+6. Marks the enquiry `email_failed` after the final queue attempt fails.
 
 Saving never depends on document generation or email delivery.
 
@@ -19,6 +20,7 @@ Open **Website → Branding & Legal** and fill in:
 - `Event enquiry CC emails` / `Event enquiry BCC emails` — comma-separated.
 - `Event enquiry response time` — shown on the page and confirmation email.
 - `Event enquiry WhatsApp number` — used in the confirmation email.
+- `Maximum event duration (days)` — longest multi-day event allowed, counting both the start and end date. Default `14`.
 - Primary/secondary branch names and addresses.
 - Privacy Policy content, if not already reviewed.
 
@@ -150,8 +152,21 @@ php artisan up
 
 Then:
 
-1. Fill the enquiry settings listed above.
+1. Fill the enquiry settings listed above, including the maximum event duration.
 2. Verify the queue worker is running.
-3. Submit a development test enquiry.
-4. Confirm the admin record, PDF download, Word download, sales email and enquirer confirmation.
-5. Check `storage/logs/laravel.log` and the failed-jobs table if delivery fails.
+3. Submit a development single-day enquiry and confirm both dates match and the document says `(single-day event)`.
+4. Submit a multi-day enquiry and confirm the admin list, admin detail, PDF, Word document, sales email and confirmation email show both dates.
+5. Try an end date before the start date and an event longer than the configured maximum; both must be rejected.
+6. Check `storage/logs/laravel.log` and the failed-jobs table if delivery fails.
+
+## Multi-day migration notes
+
+The `2026_12_04_000001_add_event_end_date_to_banquet_enquiries_table` migration:
+
+- adds a nullable `event_end_date` after `event_date`;
+- backfills every existing row with `event_end_date = event_date`, so historical enquiries remain single-day events;
+- is reversible with `php artisan module:rollback Banquet --step=1` in development only.
+
+Documents, emails and admin screens fall back to `event_date` when `event_end_date` is null, so old records keep working even before the backfill runs.
+
+Reference layouts live in `docs/samples/Event-Enquiry-Sample-v2.pdf` and `.docx`.

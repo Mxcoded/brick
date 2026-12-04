@@ -26,6 +26,7 @@ class RebuildEnquiriesFromAuditsTest extends TestCase
                 'phone' => '08012345678',
                 'event_type' => 'Meeting',
                 'event_date' => now()->addDays(7)->format('Y-m-d'),
+                'event_end_date' => now()->addDays(8)->format('Y-m-d'),
                 'guest_count' => 12,
                 'catering_option' => 'Full Catering',
                 'status' => 'Pending',

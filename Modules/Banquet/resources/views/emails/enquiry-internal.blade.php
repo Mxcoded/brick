@@ -10,7 +10,15 @@
             <tr><td style="padding:7px 0;color:#667085;width:35%;">Name</td><td style="padding:7px 0;">{{ $enquiry->name }}</td></tr>
             <tr><td style="padding:7px 0;color:#667085;">Email</td><td style="padding:7px 0;"><a href="mailto:{{ $enquiry->email }}">{{ $enquiry->email }}</a></td></tr>
             <tr><td style="padding:7px 0;color:#667085;">Phone</td><td style="padding:7px 0;">{{ $enquiry->phone }}</td></tr>
-            <tr><td style="padding:7px 0;color:#667085;">Event</td><td style="padding:7px 0;">{{ $enquiry->event_type }} on {{ $enquiry->event_date?->format('F d, Y') }}</td></tr>
+            <tr>
+                <td style="padding:7px 0;color:#667085;">Event</td>
+                <td style="padding:7px 0;">
+                    {{ $enquiry->event_type }} on {{ $enquiry->event_date?->format('F d, Y') }}
+                    @if ($enquiry->event_end_date && $enquiry->event_date && ! $enquiry->event_end_date->isSameDay($enquiry->event_date))
+                        to {{ $enquiry->event_end_date->format('F d, Y') }}
+                    @endif
+                </td>
+            </tr>
             <tr><td style="padding:7px 0;color:#667085;">Guests</td><td style="padding:7px 0;">{{ $enquiry->guest_count }}</td></tr>
             <tr><td style="padding:7px 0;color:#667085;">Catering</td><td style="padding:7px 0;">{{ $enquiry->catering_option }}</td></tr>
         </table>

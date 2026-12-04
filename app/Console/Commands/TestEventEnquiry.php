@@ -26,6 +26,7 @@ class TestEventEnquiry extends Command
             'company' => 'Development Test',
             'event_type' => 'Meeting',
             'event_date' => now('Africa/Lagos')->addDays(14)->toDateString(),
+            'event_end_date' => now('Africa/Lagos')->addDays(16)->toDateString(),
             'guest_count' => 10,
             'start_time' => '09:00',
             'end_time' => '11:00',

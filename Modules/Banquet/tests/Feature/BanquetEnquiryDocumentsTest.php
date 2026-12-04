@@ -50,6 +50,7 @@ class BanquetEnquiryDocumentsTest extends TestCase
             'company' => 'Sample Corporate Ltd',
             'event_type' => 'Conference',
             'event_date' => '2027-01-16',
+            'event_end_date' => '2027-01-18',
             'guest_count' => 80,
             'start_time' => '09:00',
             'end_time' => '17:00',
@@ -80,10 +81,40 @@ class BanquetEnquiryDocumentsTest extends TestCase
         $this->assertSame('Event Enquiry', $document['title']);
         $this->assertCount(6, $document['sections']);
         $this->assertSame('1. Contact details', $document['sections'][0]['title']);
+        $this->assertSame('Event start date', $document['sections'][1]['rows'][1]['label']);
+        $this->assertSame('Event end date', $document['sections'][1]['rows'][2]['label']);
+        $this->assertSame('Daily start and end time', $document['sections'][1]['rows'][3]['label']);
         $this->assertSame('6. Internal follow-up (sales team)', $document['sections'][5]['title']);
         $this->assertSame('New', $document['sections'][5]['rows'][0]['value']);
         $this->assertStringNotContainsString('SAMPLE', $document['meta_line']);
         $this->assertStringNotContainsString('SAMPLE', $document['footer']);
+    }
+
+    #[Test]
+    public function single_day_events_show_the_end_date_as_single_day(): void
+    {
+        $enquiry = $this->enquiry();
+        $enquiry->update(['event_end_date' => $enquiry->event_date]);
+
+        $document = app(BanquetEnquiryDocumentData::class)->build($enquiry->fresh());
+
+        $this->assertStringContainsString('single-day event', $document['sections'][1]['rows'][2]['value']);
+    }
+
+    #[Test]
+    public function legacy_rows_without_an_end_date_still_generate_documents(): void
+    {
+        $enquiry = $this->enquiry();
+        $enquiry->update(['event_end_date' => null]);
+
+        $document = app(BanquetEnquiryDocumentData::class)->build($enquiry->fresh());
+        $this->assertStringContainsString('single-day event', $document['sections'][1]['rows'][2]['value']);
+
+        $pdfPath = app(BanquetEnquiryPdfService::class)->generate($enquiry->fresh());
+        $docxPath = app(BanquetEnquiryDocxService::class)->generate($enquiry->fresh());
+
+        Storage::disk('local')->assertExists($pdfPath);
+        Storage::disk('local')->assertExists($docxPath);
     }
 
     #[Test]
@@ -107,8 +138,22 @@ class BanquetEnquiryDocumentsTest extends TestCase
         $this->assertStringContainsString('1. Contact details', $xml);
         $this->assertStringContainsString('6. Internal follow-up (sales team)', $xml);
         $this->assertStringContainsString('Sample Client', $xml);
+        $this->assertStringContainsString('Event start date', $xml);
+        $this->assertStringContainsString('Event end date', $xml);
+        $this->assertStringContainsString('Saturday, 16 January 2027', $xml);
+        $this->assertStringContainsString('Monday, 18 January 2027', $xml);
         $this->assertStringContainsString('☐ Yes', $xml);
         $this->assertStringNotContainsString('SAMPLE', $xml);
         $this->assertStringContainsString('<w:tbl>', $xml);
+
+        $pdfHtml = view('banquet::pdf.enquiry', [
+            'document' => app(BanquetEnquiryDocumentData::class)->build($enquiry),
+        ])->render();
+
+        $this->assertStringContainsString('Event start date', $pdfHtml);
+        $this->assertStringContainsString('Event end date', $pdfHtml);
+        $this->assertStringContainsString('Saturday, 16 January 2027', $pdfHtml);
+        $this->assertStringContainsString('Monday, 18 January 2027', $pdfHtml);
+        $this->assertStringContainsString('09:00 to 17:00 each day', $pdfHtml);
     }
 }

@@ -63,6 +63,7 @@ class BanquetEnquiryEmailTest extends TestCase
             'company' => 'Test Company',
             'event_type' => 'Conference',
             'event_date' => now()->addDays(10)->toDateString(),
+            'event_end_date' => now()->addDays(12)->toDateString(),
             'guest_count' => 30,
             'start_time' => '09:00',
             'end_time' => '17:00',
@@ -109,15 +110,27 @@ class BanquetEnquiryEmailTest extends TestCase
         Storage::disk('local')->assertExists('banquet-enquiries/EVT-20261202-0001.pdf');
         Storage::disk('local')->assertExists('banquet-enquiries/EVT-20261202-0001.docx');
 
-        Mail::assertSent(BanquetEnquiryMail::class, function (BanquetEnquiryMail $mail) {
+        Mail::assertSent(BanquetEnquiryMail::class, function (BanquetEnquiryMail $mail) use ($enquiry) {
+            $html = $mail->render();
+
             return $mail->hasTo('events@example.com')
                 && $mail->hasCc('cc@example.com')
                 && $mail->hasBcc('bcc@example.com')
                 && $mail->hasReplyTo('guest@example.com')
-                && count($mail->attachments()) === 2;
+                && count($mail->attachments()) === 2
+                && str_contains($html, $enquiry->event_date->format('F d, Y'))
+                && str_contains($html, $enquiry->event_end_date->format('F d, Y'));
         });
 
-        Mail::assertSent(BanquetEnquiryConfirmation::class, fn ($mail) => $mail->hasTo('guest@example.com'));
+        Mail::assertSent(BanquetEnquiryConfirmation::class, function (BanquetEnquiryConfirmation $mail) use ($enquiry) {
+            $html = $mail->render();
+
+            return $mail->hasTo('guest@example.com')
+                && str_contains($html, 'Event start date')
+                && str_contains($html, 'Event end date')
+                && str_contains($html, $enquiry->event_date->format('l, F d, Y'))
+                && str_contains($html, $enquiry->event_end_date->format('l, F d, Y'));
+        });
 
         $enquiry->refresh();
         $this->assertSame('sent', $enquiry->email_status);

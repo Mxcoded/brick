@@ -137,8 +137,17 @@
                             </p>
                         </div>
                         <div class="col-md-4">
-                            <label class="text-muted small text-uppercase">Event Date</label>
-                            <p class="fw-bold mb-0">{{ $enquiry->event_date->format('l, F d, Y') }}</p>
+                            <label class="text-muted small text-uppercase">Event start date</label>
+                            <p class="fw-bold mb-0">{{ $enquiry->event_date?->format('l, d F Y') ?? 'N/A' }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="text-muted small text-uppercase">Event end date</label>
+                            <p class="fw-bold mb-0">
+                                {{ ($enquiry->event_end_date ?? $enquiry->event_date)?->format('l, d F Y') ?? 'N/A' }}
+                                @if ($enquiry->event_date && ($enquiry->event_end_date ?? $enquiry->event_date)->isSameDay($enquiry->event_date))
+                                    <span class="badge bg-light text-dark ms-1">Single day</span>
+                                @endif
+                            </p>
                         </div>
                         <div class="col-md-4">
                             <label class="text-muted small text-uppercase">Guest Count</label>

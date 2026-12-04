@@ -21,6 +21,7 @@ class BanquetEnquiry extends Model implements AuditableContract
         'preferred_contact_method',
         'event_type',
         'event_date',
+        'event_end_date',
         'guest_count',
         'start_time',
         'end_time',
@@ -62,6 +63,7 @@ class BanquetEnquiry extends Model implements AuditableContract
 
     protected $casts = [
         'event_date' => 'date',
+        'event_end_date' => 'date',
         'accommodation_required' => 'boolean',
         'parking_required' => 'boolean',
         'site_inspection_required' => 'boolean',

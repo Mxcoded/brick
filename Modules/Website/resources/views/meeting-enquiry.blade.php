@@ -514,11 +514,18 @@
                                 @error('event_type')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-12 col-sm-6 col-md-3">
                             <div class="form-floating-custom">
-                                <input type="date" class="form-control @error('event_date') is-invalid @enderror" id="event_date" name="event_date" value="{{ old('event_date') }}" placeholder=" " required>
-                                <label for="event_date">Event Date <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control @error('event_date') is-invalid @enderror" id="event_date" name="event_date" value="{{ old('event_date') }}" min="{{ date('Y-m-d') }}" placeholder=" " required>
+                                <label for="event_date">Event start date <span class="text-danger">*</span></label>
                                 @error('event_date')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-3">
+                            <div class="form-floating-custom">
+                                <input type="date" class="form-control @error('event_end_date') is-invalid @enderror" id="event_end_date" name="event_end_date" value="{{ old('event_end_date') }}" min="{{ date('Y-m-d') }}" placeholder=" " required>
+                                <label for="event_end_date">Event end date <span class="text-danger">*</span></label>
+                                @error('event_end_date')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                         </div>
                         <div class="col-md-4">
@@ -834,6 +841,23 @@
         if (inspectionToggle && inspectionWrap) {
             inspectionToggle.addEventListener('change', syncInspection);
             syncInspection();
+        }
+
+        var startDate = document.getElementById('event_date');
+        var endDate = document.getElementById('event_end_date');
+        function syncEndDate() {
+            if (!startDate || !endDate) return;
+            endDate.min = startDate.value || '{{ date('Y-m-d') }}';
+            if (!endDate.value) {
+                endDate.value = startDate.value;
+            }
+        }
+        if (startDate && endDate) {
+            startDate.addEventListener('change', function () {
+                endDate.min = startDate.value || '{{ date('Y-m-d') }}';
+                endDate.value = startDate.value;
+            });
+            syncEndDate();
         }
 
         // reCAPTCHA v3 token generation

@@ -15,7 +15,16 @@
 
         <table style="width:100%;border-collapse:collapse;font-size:14px;">
             <tr><td style="padding:7px 0;color:#667085;width:35%;">Event type</td><td style="padding:7px 0;">{{ $enquiry->event_type }}</td></tr>
-            <tr><td style="padding:7px 0;color:#667085;">Event date</td><td style="padding:7px 0;">{{ $enquiry->event_date?->format('l, F d, Y') }}</td></tr>
+            <tr><td style="padding:7px 0;color:#667085;">Event start date</td><td style="padding:7px 0;">{{ $enquiry->event_date?->format('l, F d, Y') }}</td></tr>
+            <tr>
+                <td style="padding:7px 0;color:#667085;">Event end date</td>
+                <td style="padding:7px 0;">
+                    {{ ($enquiry->event_end_date ?? $enquiry->event_date)?->format('l, F d, Y') }}
+                    @if ($enquiry->event_date && ($enquiry->event_end_date ?? $enquiry->event_date)->isSameDay($enquiry->event_date))
+                        <span style="color:#667085;">(single-day event)</span>
+                    @endif
+                </td>
+            </tr>
             <tr><td style="padding:7px 0;color:#667085;">Guests</td><td style="padding:7px 0;">{{ $enquiry->guest_count }}</td></tr>
             <tr><td style="padding:7px 0;color:#667085;">Venue / branch</td><td style="padding:7px 0;">{{ $enquiry->venue_interest ?: 'To be confirmed' }}</td></tr>
         </table>

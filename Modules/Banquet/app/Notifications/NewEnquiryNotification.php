@@ -30,7 +30,8 @@ class NewEnquiryNotification extends Notification implements ShouldQueue
             ->line('**Phone:** '.$this->enquiry->phone)
             ->line('**Company:** '.($this->enquiry->company ?? 'N/A'))
             ->line('**Event Type:** '.$this->enquiry->event_type)
-            ->line('**Event Date:** '.$this->enquiry->event_date->format('l, F d, Y'))
+            ->line('**Event Start Date:** '.($this->enquiry->event_date?->format('l, F d, Y') ?? 'Not specified'))
+            ->line('**Event End Date:** '.(($this->enquiry->event_end_date ?? $this->enquiry->event_date)?->format('l, F d, Y') ?? 'Not specified'))
             ->line('**Guests:** '.$this->enquiry->guest_count)
             ->action('View Enquiry', route('banquet.enquiries.show', $this->enquiry->id));
     }

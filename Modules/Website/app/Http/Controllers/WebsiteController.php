@@ -2255,6 +2255,23 @@ class WebsiteController extends Controller
             'preferred_contact_method' => 'required|string|in:Email,Phone,WhatsApp',
             'event_type' => 'required|string|in:Meeting,Conference,Wedding,Banquet,Party,Other',
             'event_date' => 'required|date|after_or_equal:today',
+            'event_end_date' => [
+                'required', 'date', 'after_or_equal:event_date',
+                function ($attribute, $value, $fail) {
+                    $start = request('event_date');
+                    if (! $start) {
+                        return;
+                    }
+
+                    $configured = setting('events_enquiry_max_duration_days', 14);
+                    $maxDays = is_numeric($configured) && (int) $configured > 0 ? (int) $configured : 14;
+                    $duration = Carbon::parse($start)->diffInDays(Carbon::parse($value)) + 1;
+
+                    if ($duration > $maxDays) {
+                        $fail('The event duration cannot exceed '.$maxDays.' days.');
+                    }
+                },
+            ],
             'guest_count' => 'required|integer|min:1|max:9999',
             'start_time' => 'nullable|date_format:H:i',
             'end_time' => 'nullable|date_format:H:i|after:start_time',
@@ -2276,6 +2293,9 @@ class WebsiteController extends Controller
             'venue_interest' => 'nullable|string|max:255',
             'privacy_consent' => 'required|accepted',
         ], [
+            'event_date.after_or_equal' => 'The event start date cannot be in the past.',
+            'event_end_date.required' => 'Please select an event end date.',
+            'event_end_date.after_or_equal' => 'The event end date must be on or after the event start date.',
             'privacy_consent.accepted' => 'Please agree to the Privacy Policy before submitting your enquiry.',
         ]);
 

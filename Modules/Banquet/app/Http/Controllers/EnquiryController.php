@@ -47,9 +47,21 @@ class EnquiryController extends Controller
                     });
                 }
             })
-            ->addColumn('event_date_formatted', function ($enquiry) {
-                return $enquiry->event_date->format('M d, Y');
+            ->addColumn('event_dates_formatted', function ($enquiry) {
+                $start = $enquiry->event_date;
+                $end = $enquiry->event_end_date ?? $enquiry->event_date;
+
+                if (! $start) {
+                    return '—';
+                }
+
+                if (! $end || $start->isSameDay($end)) {
+                    return $start->format('M d, Y').' <span class="badge bg-light text-dark">Single day</span>';
+                }
+
+                return $start->format('M d, Y').' – '.$end->format('M d, Y');
             })
+            ->orderColumn('event_dates_formatted', 'event_date $1')
             ->addColumn('status_badge', function ($enquiry) {
                 $colors = [
                     'new' => 'warning', 'contacted' => 'info', 'quoted' => 'primary',
@@ -66,7 +78,7 @@ class EnquiryController extends Controller
             ->addColumn('actions', function ($enquiry) {
                 return view('banquet::enquiries.partials.actions', compact('enquiry'))->render();
             })
-            ->rawColumns(['status_badge', 'actions'])
+            ->rawColumns(['status_badge', 'event_dates_formatted', 'actions'])
             ->make(true);
     }
 

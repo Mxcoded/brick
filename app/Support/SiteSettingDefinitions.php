@@ -97,6 +97,7 @@ class SiteSettingDefinitions
             'events_enquiry_bcc' => ['label' => 'Event enquiry BCC emails', 'type' => 'text', 'help' => 'Separate multiple addresses with commas.'],
             'events_enquiry_response_time' => ['label' => 'Event enquiry response time', 'type' => 'text', 'help' => 'Shown on the enquiry page and confirmation email.'],
             'events_enquiry_whatsapp' => ['label' => 'Event enquiry WhatsApp number', 'type' => 'text', 'help' => 'Used for the WhatsApp link in the acknowledgement email.'],
+            'events_enquiry_max_duration_days' => ['label' => 'Maximum event duration (days)', 'type' => 'text', 'help' => 'Maximum length of a multi-day event, counting the start and end date. Default: 14.'],
             'enquiry_recipient_email' => ['label' => 'Legacy enquiry recipient', 'type' => 'email', 'help' => 'Fallback when Event enquiry recipient is blank.'],
             'enquiry_cc_emails' => ['label' => 'Legacy enquiry CC emails', 'type' => 'text', 'help' => 'Fallback when Event enquiry CC is blank.'],
             'enquiry_bcc_emails' => ['label' => 'Legacy enquiry BCC emails', 'type' => 'text', 'help' => 'Fallback when Event enquiry BCC is blank.'],

@@ -94,6 +94,7 @@ class RebuildBanquetEnquiriesFromAudits extends Command
                         'company' => $values['company'] ?? null,
                         'event_type' => $values['event_type'],
                         'event_date' => $values['event_date'],
+                        'event_end_date' => $values['event_end_date'] ?? $values['event_date'],
                         'guest_count' => $values['guest_count'],
                         'start_time' => $values['start_time'] ?? null,
                         'end_time' => $values['end_time'] ?? null,

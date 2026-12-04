@@ -121,7 +121,7 @@
                             <th style="width:50px">#</th>
                             <th>Contact</th>
                             <th>Event Type</th>
-                            <th>Event Date</th>
+                            <th>Event Dates</th>
                             <th>Guests</th>
                             <th>Status</th>
                             <th>Received</th>
@@ -163,7 +163,7 @@ $(document).ready(function () {
             { data: 'name', name: 'name',
               render: (data, type, row) => `<div class="fw-bold">${data}</div><small class="text-muted">${row.email}</small>` },
             { data: 'event_type', name: 'event_type' },
-            { data: 'event_date_formatted', name: 'event_date' },
+            { data: 'event_dates_formatted', name: 'event_date', orderable: true },
             { data: 'guest_count', name: 'guest_count',
               render: data => `<span class="badge bg-light text-dark rounded-pill">${data} pax</span>` },
             { data: 'status_badge', name: 'status' },

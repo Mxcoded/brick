@@ -50,8 +50,9 @@ class BanquetEnquiryDocumentData
                     'title' => '2. Event details',
                     'rows' => [
                         ['label' => 'Event type', 'value' => $enquiry->event_type],
-                        ['label' => 'Event date', 'value' => $enquiry->event_date?->format('l, F d, Y') ?? 'Not specified'],
-                        ['label' => 'Start and end time', 'value' => $this->timeRange($enquiry)],
+                        ['label' => 'Event start date', 'value' => $enquiry->event_date?->format('l, d F Y') ?? 'Not specified'],
+                        ['label' => 'Event end date', 'value' => $this->eventEndDateLabel($enquiry)],
+                        ['label' => 'Daily start and end time', 'value' => $this->timeRange($enquiry)],
                         ['label' => 'Expected guests', 'value' => (string) $enquiry->guest_count],
                         ['label' => 'Preferred venue / branch', 'value' => $venueAndBranch ?: 'Not specified'],
                         ['label' => 'Room setup style', 'value' => $enquiry->setup_style ?: 'Not specified'],
@@ -98,13 +99,34 @@ class BanquetEnquiryDocumentData
         ];
     }
 
+    private function eventEndDateLabel(BanquetEnquiry $enquiry): string
+    {
+        $end = $enquiry->event_end_date ?? $enquiry->event_date;
+
+        if (! $end) {
+            return 'Not specified';
+        }
+
+        $label = $end->format('l, d F Y');
+
+        if ($enquiry->event_date && $enquiry->event_date->isSameDay($end)) {
+            $label .= ' (single-day event)';
+        }
+
+        return $label;
+    }
+
     private function timeRange(BanquetEnquiry $enquiry): string
     {
         if (! $enquiry->start_time) {
             return 'Not specified';
         }
 
-        return $enquiry->end_time ? $enquiry->start_time.' to '.$enquiry->end_time : $enquiry->start_time;
+        $range = $enquiry->end_time ? $enquiry->start_time.' to '.$enquiry->end_time : $enquiry->start_time;
+        $multiDay = $enquiry->event_date && $enquiry->event_end_date
+            && ! $enquiry->event_end_date->isSameDay($enquiry->event_date);
+
+        return $multiDay ? $range.' each day' : $range;
     }
 
     private function branchLabel(BanquetEnquiry $enquiry): ?string
