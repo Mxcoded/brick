@@ -10,6 +10,7 @@ use Modules\Frontdeskcrm\Models\Guest;
 use Modules\Frontdeskcrm\Models\Registration;
 use Modules\Frontdeskcrm\Models\RegistrationCharge;
 use Modules\Frontdeskcrm\Services\ReservationCancellationService;
+use Modules\Website\Models\Booking;
 use Modules\Website\Models\RoomType;
 use Modules\Website\Models\RoomUnit;
 use Modules\Website\Models\Settings;
@@ -171,6 +172,49 @@ class NoShowAndEarlyDepartureTest extends TestCase
             'exception_type' => 'early_departure_charge_waived',
             'approved_by' => $manager->id,
         ]);
+    }
+
+    #[Test]
+    public function booking_no_show_creates_a_stay_record_and_posts_the_first_night(): void
+    {
+        $roomType = RoomType::create([
+            'name' => 'No-show Booking Room '.uniqid(),
+            'slug' => 'no-show-booking-'.uniqid(),
+            'price' => 40000,
+            'capacity' => 2,
+            'is_active' => true,
+        ]);
+
+        $booking = Booking::create([
+            'booking_reference' => 'BK-NOSHOW-'.uniqid(),
+            'room_type_id' => $roomType->id,
+            'guest_name' => 'No-show Booking Guest',
+            'guest_email' => 'noshow'.uniqid().'@example.com',
+            'guest_phone' => '08012345678',
+            'check_in_date' => now('Africa/Lagos')->subDay(),
+            'check_out_date' => now('Africa/Lagos')->addDay(),
+            'adults' => 1,
+            'total_amount' => 80000,
+            'amount_paid' => 0,
+            'payment_status' => 'pending',
+            'status' => 'confirmed',
+            'payment_method' => 'paystack',
+            'payment_plan' => 'deposit',
+            'deposit_amount' => 40000,
+        ]);
+
+        $this->actingAs($this->manager())
+            ->post(route('frontdesk.bookings.no-show', $booking), [
+                'contact_note' => 'Called and emailed; no response before midnight.',
+            ])
+            ->assertRedirect();
+
+        $booking->refresh();
+        $this->assertSame('no_show', $booking->status);
+
+        $registration = Registration::where('booking_id', $booking->id)->firstOrFail();
+        $this->assertSame('no_show', $registration->stay_status);
+        $this->assertEquals(40000.0, (float) RegistrationCharge::where('registration_id', $registration->id)->where('charge_type', 'no_show')->sum('amount'));
     }
 
     #[Test]

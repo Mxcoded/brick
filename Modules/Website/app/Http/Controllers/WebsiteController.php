@@ -1741,7 +1741,7 @@ class WebsiteController extends Controller
                         return redirect()->route('website.booking')->with('error', 'Booking not found.');
                     }
 
-                    $plan = $result['data']['metadata']['payment_plan'] ?? 'full';
+                    $plan = $result['data']['metadata']['payment_plan'] ?? $bookings->first()->payment_plan ?? 'full';
                     $paidAmount = (float) (($result['data']['amount'] ?? 0) / 100);
 
                     foreach ($bookings as $booking) {

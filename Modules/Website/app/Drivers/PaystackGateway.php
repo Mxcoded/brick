@@ -134,7 +134,7 @@ class PaystackGateway implements PaymentGatewayInterface
                 ->where('payment_status', '!=', 'paid')
                 ->get();
 
-            $plan = $data['metadata']['payment_plan'] ?? 'full';
+            $plan = $data['metadata']['payment_plan'] ?? $bookings->first()->payment_plan ?? 'full';
             $paidAmount = (float) (($data['amount'] ?? 0) / 100);
 
             foreach ($bookings as $booking) {

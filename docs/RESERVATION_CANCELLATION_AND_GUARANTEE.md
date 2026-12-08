@@ -110,7 +110,7 @@ php artisan migrate --force
 php artisan module:migrate Website --force
 php artisan module:migrate Frontdeskcrm --force
 
-php artisan db:seed --class=Database\\Seeders\\RoleSeeder --force
+php artisan db:seed --class=RoleSeeder --force
 
 php artisan config:cache
 php artisan route:cache

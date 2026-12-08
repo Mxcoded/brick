@@ -57,7 +57,7 @@ class SiteSettingDefinitions
             'branch_secondary_map_embed' => ['label' => 'Secondary branch map embed URL', 'type' => 'text'],
             'theme_color' => ['label' => 'Theme colour', 'type' => 'text'],
             'id_collection_notice' => ['label' => 'Identity document notice', 'type' => 'textarea', 'help' => 'Explain why ID documents are collected. Marked DRAFT for legal review.'],
-            'id_retention_period' => ['label' => 'Identity document retention period', 'type' => 'text'],
+            'id_retention_period' => ['label' => 'Identity document retention wording', 'type' => 'text', 'help' => 'Shown to guests. The retention job uses "Identity document retention (days)".'],
             'id_access_note' => ['label' => 'Identity document access note', 'type' => 'text'],
             'hero_headline' => ['label' => 'Home hero headline', 'type' => 'text'],
             'hero_subheading' => ['label' => 'Home hero subheading', 'type' => 'textarea'],
