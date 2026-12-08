@@ -664,7 +664,7 @@
                     ? \Carbon\Carbon::parse($checkInForCutoff)->setTimeFromTimeString(setting('check_in_time', '15:00'))
                     : now()->setTimeFromTimeString(setting('check_in_time', '15:00'));
                 $cutoffMode = setting('cancellation_cutoff_mode', 'hours_before_check_in');
-                $cutoffAt = $cutoffMode === 'midnight_before_check_in'
+                $cutoffAt = in_array($cutoffMode, ['midnight', 'midnight_before_check_in'], true)
                     ? $checkInAt->copy()->startOfDay()
                     : $checkInAt->copy()->subHours((int) setting('cancellation_cutoff_hours', 48));
                 $rateTerms = $selectedRoomType?->rateCode?->cancellation_terms;

@@ -32,7 +32,7 @@ class SiteSettingDefinitions
             'email_2' => ['label' => 'Additional email', 'type' => 'email'],
             'check_in_time' => ['label' => 'Check-in time', 'type' => 'text', 'help' => 'For example, 15:00. Used for cancellation cut-offs and no-show checks.'],
             'check_out_time' => ['label' => 'Check-out time', 'type' => 'text', 'help' => 'For example, 12:00.'],
-            'cancellation_cutoff_mode' => ['label' => 'Cancellation cut-off mode', 'type' => 'text', 'help' => 'Use "hours_before_check_in" (default) or "midnight_before_check_in".'],
+            'cancellation_cutoff_mode' => ['label' => 'Cancellation cut-off mode', 'type' => 'text', 'help' => 'Use "hours_before_check_in" (default) or "midnight_before_check_in" / "midnight".'],
             'cancellation_cutoff_hours' => ['label' => 'Free cancellation cut-off (hours before check-in)', 'type' => 'text', 'help' => 'Default: 48. Ignored when the cut-off mode is midnight_before_check_in.'],
             'cancellation_standard_terms' => ['label' => 'Standard cancellation terms', 'type' => 'textarea', 'help' => 'Shown at booking and in confirmations when no rate-plan terms override it.'],
             'deposit_rule_type' => ['label' => 'Guarantee deposit rule', 'type' => 'text', 'help' => 'Use "one_night" (default), "percentage" or "fixed".'],

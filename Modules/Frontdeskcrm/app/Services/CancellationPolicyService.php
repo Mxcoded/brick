@@ -62,7 +62,7 @@ class CancellationPolicyService
         $checkInAt = $this->checkInAt($reservation);
         $checkOutAt = $this->checkOutAt($reservation);
 
-        $cutoffAt = $cutoffMode === 'midnight_before_check_in'
+        $cutoffAt = in_array($cutoffMode, ['midnight', 'midnight_before_check_in'], true)
             ? $checkInAt->copy()->startOfDay()
             : $checkInAt->copy()->subHours(max(0, $cutoffHours));
 
