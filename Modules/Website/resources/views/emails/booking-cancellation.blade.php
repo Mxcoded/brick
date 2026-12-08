@@ -141,6 +141,19 @@
                                 <tr><td style="padding:0 0 20px 0;"></td></tr>
                             </table>
 
+                            @php($cancelPolicy = app(\Modules\Frontdeskcrm\Services\CancellationPolicyService::class)->evaluate($booking))
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F8FAFC; border:1px solid #E2E8F0; margin-bottom:28px;">
+                                <tr>
+                                    <td style="padding:16px 20px; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">
+                                        <p style="color:#1E293B; font-size:13px; font-weight:700; margin:0 0 6px 0;">Cancellation charge</p>
+                                        <p style="color:#475569; font-size:13px; line-height:1.6; margin:0 0 6px 0;">
+                                            Charge applied: <strong>₦{{ number_format($booking->cancellation_charge_amount ?? $cancelPolicy['charge_amount'], 2) }}</strong>
+                                        </p>
+                                        <p style="color:#475569; font-size:12px; line-height:1.6; margin:0;">{{ $cancelPolicy['terms'] }}</p>
+                                    </td>
+                                </tr>
+                            </table>
+
                             <!-- Help Note -->
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FEF3C7; margin-bottom:28px;">
                                 <tr>

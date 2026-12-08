@@ -134,8 +134,11 @@ class PaystackGateway implements PaymentGatewayInterface
                 ->where('payment_status', '!=', 'paid')
                 ->get();
 
+            $plan = $data['metadata']['payment_plan'] ?? 'full';
+            $paidAmount = (float) (($data['amount'] ?? 0) / 100);
+
             foreach ($bookings as $booking) {
-                $this->markBookingPaid($booking, $channel);
+                $this->markBookingPaid($booking, $channel, $plan, true, $paidAmount);
             }
         } else {
             $booking = Booking::where('booking_reference', $reference)
@@ -143,25 +146,45 @@ class PaystackGateway implements PaymentGatewayInterface
                 ->first();
 
             if ($booking) {
-                $this->markBookingPaid($booking, $channel);
+                $plan = $data['metadata']['payment_plan'] ?? $booking->payment_plan ?? 'full';
+                $paidAmount = (float) (($data['amount'] ?? 0) / 100);
+                $this->markBookingPaid($booking, $channel, $plan, false, $paidAmount);
             }
         }
     }
 
-    private function markBookingPaid(Booking $booking, string $channel): void
-    {
+    private function markBookingPaid(
+        Booking $booking,
+        string $channel,
+        string $plan = 'full',
+        bool $group = false,
+        float $paidAmount = 0,
+    ): void {
         $gateway = $this->code();
+        $total = (float) $booking->total_amount;
+        $current = (float) ($booking->amount_paid ?? 0);
+
+        if ($plan === 'deposit') {
+            $deposit = $group ? (float) $booking->deposit_amount : max((float) $booking->deposit_amount, $paidAmount);
+            $newPaid = min($total, max($current, $deposit));
+        } else {
+            $newPaid = $total;
+        }
 
         $booking->update([
-            'payment_status' => 'paid',
-            'amount_paid' => $booking->total_amount,
+            'payment_status' => $newPaid >= $total ? 'paid' : 'partial',
+            'amount_paid' => round($newPaid, 2),
             'payment_method' => $gateway,
             'status' => 'confirmed',
+            'payment_plan' => $plan === 'balance' ? 'full' : $plan,
+            'guarantee_type' => 'deposit_paid',
+            'guarantee_status' => 'confirmed',
+            'deposit_paid_at' => $booking->deposit_paid_at ?? now('Africa/Lagos'),
         ]);
 
         try {
             app(PostingService::class)
-                ->recordSale('website', (float) $booking->total_amount, $gateway, 'booking', $booking->id);
+                ->recordSale('website', (float) $booking->amount_paid, $gateway, 'booking', $booking->id);
         } catch (\Throwable $e) {
             report($e);
         }

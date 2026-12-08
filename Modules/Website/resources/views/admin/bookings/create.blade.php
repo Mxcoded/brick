@@ -82,6 +82,27 @@
                         </div>
                     </div>
 
+                    <h6 class="text-muted text-uppercase small fw-bold mb-3">Guarantee</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label>Guarantee Type <span class="text-danger">*</span></label>
+                            <select name="guarantee_type" class="form-select" required>
+                                <option value="deposit_paid" @selected(old('guarantee_type') === 'deposit_paid')>Deposit paid</option>
+                                <option value="payment_link_sent" @selected(old('guarantee_type') === 'payment_link_sent')>Payment link sent</option>
+                                <option value="corporate_credit" @selected(old('guarantee_type') === 'corporate_credit')>Corporate credit</option>
+                                <option value="other" @selected(old('guarantee_type') === 'other')>Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label>Deposit Amount</label>
+                            <input type="number" step="0.01" min="0" name="deposit_amount" class="form-control" value="{{ old('deposit_amount') }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label>Guarantee Note</label>
+                            <input type="text" name="guarantee_note" class="form-control" value="{{ old('guarantee_note') }}" placeholder="Required for Other">
+                        </div>
+                    </div>
+
                     <div class="mb-4">
                         <label>Special Requests</label>
                         <textarea name="special_requests" class="form-control" rows="3">{{ old('special_requests') }}</textarea>

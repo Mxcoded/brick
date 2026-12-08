@@ -492,7 +492,8 @@
         $reviewGuestName = old('guest_name', $draft['guest_name'] ?? ($guest->full_name ?? (Auth::user()->name ?? '')));
         $reviewIdType = old('guest_id_type', $draft['guest_id_type'] ?? ($guest->identification_type ?? ''));
         $reviewIdNumber = old('guest_id_number', $draft['guest_id_number'] ?? ($guest->identification_number ?? ''));
-        $reviewPayment = old('payment_method', $draft['payment_method'] ?? 'paystack') === 'pay_on_arrival' ? 'Pay at Hotel' : 'Pay Now';
+        $reviewPayment = old('payment_plan', $draft['payment_plan'] ?? 'deposit') === 'full' ? 'Pay full amount now' : 'Pay guarantee deposit now';
+        $reviewPaymentPlan = old('payment_plan', $draft['payment_plan'] ?? 'deposit');
         $reviewAdults = (int) old('adults', $draft['adults'] ?? 1);
         $reviewChildren = (int) old('children', $draft['children'] ?? 0);
         $reviewRequests = trim((string) old('special_requests', $draft['special_requests'] ?? ''));
@@ -512,6 +513,11 @@
             }
         }
         $reviewTotal = $useCartFlow ? (float) ($cart['total'] ?? 0) : $initialTotal + $reviewAddonTotal;
+        $depositCalculator = app(\Modules\Website\Services\DepositCalculator::class);
+        $reviewAccommodation = $reviewBaseTotal + $reviewGuestFee;
+        $reviewNights = $useCartFlow ? (int) ($cart['nights'] ?? 1) : (int) $initialNights;
+        $depositAmount = $depositCalculator->calculate($reviewAccommodation, $reviewNights);
+        $depositLabel = $depositCalculator->label();
         $reviewJump = [
             'room' => $useCartFlow ? 0 : 1,
             'guest' => $useCartFlow ? 1 : 2,
@@ -652,16 +658,31 @@
             <span class="step-badge">Step {{ $sectionStep }}</span>
         </div>
         <div class="form-section-body">
+            @php
+                $checkInForCutoff = $useCartFlow ? ($cart['check_in'] ?? null) : $reqCheckIn;
+                $checkInAt = $checkInForCutoff
+                    ? \Carbon\Carbon::parse($checkInForCutoff)->setTimeFromTimeString(setting('check_in_time', '15:00'))
+                    : now()->setTimeFromTimeString(setting('check_in_time', '15:00'));
+                $cutoffMode = setting('cancellation_cutoff_mode', 'hours_before_check_in');
+                $cutoffAt = $cutoffMode === 'midnight_before_check_in'
+                    ? $checkInAt->copy()->startOfDay()
+                    : $checkInAt->copy()->subHours((int) setting('cancellation_cutoff_hours', 48));
+                $rateTerms = $selectedRoomType?->rateCode?->cancellation_terms;
+                $termsText = $rateTerms ?: setting('cancellation_standard_terms', 'Free cancellation until the cut-off. Late cancellation and no-show are charged the first night\'s room rate.');
+            @endphp
             <div class="row g-3">
+                <input type="hidden" name="payment_method" value="paystack">
                 <div class="col-md-6">
                     <label class="payment-option">
-                        <input type="radio" name="payment_method" value="paystack"
-                            {{ old('payment_method', $draft['payment_method'] ?? 'paystack') === 'paystack' ? 'checked' : '' }}>
+                        <input type="radio" name="payment_plan" value="deposit"
+                            {{ $reviewPaymentPlan === 'deposit' ? 'checked' : '' }}>
                         <div class="payment-content d-flex align-items-start gap-3">
-                            <div class="payment-icon pay-now"><i class="fas fa-credit-card"></i></div>
+                            <div class="payment-icon pay-now"><i class="fas fa-shield-alt"></i></div>
                             <div class="flex-grow-1">
-                                <div class="fw-bold mb-1">Pay Now</div>
-                                <div class="small text-muted">Instant confirmation via card or transfer
+                                <div class="fw-bold mb-1">{{ $depositLabel }}</div>
+                                <div class="small text-muted">
+                                    Pay ₦{{ number_format($depositAmount, 2) }} now through Paystack.
+                                    The balance is due at the hotel.
                                 </div>
                             </div>
                             <div class="check-indicator"><i class="fas fa-check"></i></div>
@@ -670,19 +691,28 @@
                 </div>
                 <div class="col-md-6">
                     <label class="payment-option">
-                        <input type="radio" name="payment_method" value="pay_on_arrival"
-                            {{ old('payment_method', $draft['payment_method'] ?? '') === 'pay_on_arrival' ? 'checked' : '' }}>
+                        <input type="radio" name="payment_plan" value="full"
+                            {{ $reviewPaymentPlan === 'full' ? 'checked' : '' }}>
                         <div class="payment-content d-flex align-items-start gap-3">
-                            <div class="payment-icon pay-later"><i class="fas fa-hotel"></i></div>
+                            <div class="payment-icon pay-later"><i class="fas fa-credit-card"></i></div>
                             <div class="flex-grow-1">
-                                <div class="fw-bold mb-1">Pay at Hotel</div>
-                                <div class="small text-muted">Settle payment at the front desk upon arrival
+                                <div class="fw-bold mb-1">Pay full amount now</div>
+                                <div class="small text-muted">
+                                    Pay ₦{{ number_format($reviewTotal, 2) }} now and settle the reservation in full.
                                 </div>
                             </div>
                             <div class="check-indicator"><i class="fas fa-check"></i></div>
                         </div>
                     </label>
                 </div>
+            </div>
+            <div class="alert alert-light border mt-3 mb-0">
+                <div class="fw-bold mb-1"><i class="fas fa-file-contract me-1"></i> Cancellation terms</div>
+                <p class="small mb-1">{{ $termsText }}</p>
+                <p class="small mb-0">
+                    Free cancellation cut-off: <strong>{{ $cutoffAt->format('D, d M Y \a\t H:i') }} (WAT)</strong>.
+                    Late cancellation and no-show: <strong>first night's room rate</strong>.
+                </p>
             </div>
             <p class="payment-hint text-center mt-2 mb-0">
                 <i class="fas fa-lock me-1"></i> We never store your card details — payments are securely

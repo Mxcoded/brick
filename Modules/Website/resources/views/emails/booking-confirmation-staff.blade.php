@@ -319,10 +319,41 @@
                                                     </table>
                                                 </td>
                                             </tr>
+                                            <tr>
+                                                <td style="padding:11px 0; border-top:1px solid #EDE8E1;">
+                                                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                                        <tr>
+                                                            <td style="width:40%; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif; font-size:13px; color:#888888;">Guarantee</td>
+                                                            <td style="width:60%; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif; font-size:13px; color:#2D2D2D; font-weight:600; text-align:right;">{{ str_replace('_', ' ', ucfirst($booking->guarantee_type ?? 'Not set')) }}</td>
+                                                        </tr>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding:11px 0;">
+                                                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                                        <tr>
+                                                            <td style="width:40%; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif; font-size:13px; color:#888888;">Deposit due</td>
+                                                            <td style="width:60%; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif; font-size:13px; color:#2D2D2D; font-weight:600; text-align:right;">&#x20A6;{{ number_format($booking->deposit_amount ?? 0, 2) }}</td>
+                                                        </tr>
+                                                    </table>
+                                                </td>
+                                            </tr>
                                         </table>
                                     </td>
                                 </tr>
                                 <tr><td style="padding:0 0 20px 0;"></td></tr>
+                            </table>
+
+                            @php($staffPolicy = app(\Modules\Frontdeskcrm\Services\CancellationPolicyService::class)->evaluate($booking))
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F8FAFC; border:1px solid #E2E8F0; margin-bottom:20px;">
+                                <tr>
+                                    <td style="padding:16px 20px; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">
+                                        <p style="color:#1E293B; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; margin:0 0 6px 0;">Cancellation terms</p>
+                                        <p style="color:#475569; font-size:12px; line-height:1.6; margin:0 0 6px 0;">{{ $staffPolicy['terms'] }}</p>
+                                        <p style="color:#475569; font-size:12px; line-height:1.6; margin:0;">Free cancellation until <strong>{{ $staffPolicy['cutoff_at']->format('D, d M Y \a\t H:i') }} (WAT)</strong>. Late cancellation and no-show: first night's room rate.</p>
+                                    </td>
+                                </tr>
                             </table>
 
                             @if($booking->special_requests)

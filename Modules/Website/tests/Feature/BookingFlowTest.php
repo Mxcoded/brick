@@ -4,6 +4,7 @@ namespace Modules\Website\Tests\Feature;
 
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Http;
 use Modules\Website\Models\Booking;
 use Modules\Website\Models\RoomType;
 use Modules\Website\Models\RoomUnit;
@@ -56,6 +57,13 @@ class BookingFlowTest extends TestCase
 
     public function test_booking_form_submission_pay_on_arrival()
     {
+        Http::fake([
+            'api.paystack.co/transaction/initialize' => Http::response([
+                'status' => true,
+                'data' => ['authorization_url' => 'https://checkout.paystack.com/test'],
+            ]),
+        ]);
+
         $response = $this->post(route('website.booking.store'), [
             'room_type_id' => $this->roomType->id,
             'check_in_date' => now()->addDays(1)->format('Y-m-d'),
@@ -73,16 +81,18 @@ class BookingFlowTest extends TestCase
             'guest_dob' => '1990-05-15',
             'adults' => 2,
             'children' => 0,
-            'payment_method' => 'pay_on_arrival',
+            'payment_method' => 'paystack',
+            'payment_plan' => 'full',
         ]);
 
-        $response->assertSessionHas('success', 'Booking Reserved! Please pay upon arrival.');
+        $response->assertRedirect('https://checkout.paystack.com/test');
 
         $this->assertDatabaseHas('bookings', [
             'guest_name' => 'John Doe',
             'guest_email' => 'john@example.com',
             'room_type_id' => $this->roomType->id,
-            'payment_method' => 'pay_on_arrival',
+            'payment_method' => 'paystack',
+            'payment_plan' => 'full',
         ]);
     }
 
@@ -129,7 +139,7 @@ class BookingFlowTest extends TestCase
             'guest_id_type' => 'NIN',
             'guest_id_number' => '12345678901',
             'adults' => 1,
-            'payment_method' => 'pay_on_arrival',
+            'payment_method' => 'paystack',
         ]);
 
         $response->assertSessionHasErrors(['guest_phone']);
@@ -152,7 +162,7 @@ class BookingFlowTest extends TestCase
             'guest_id_type' => 'NIN',
             'guest_id_number' => '12345',
             'adults' => 1,
-            'payment_method' => 'pay_on_arrival',
+            'payment_method' => 'paystack',
         ]);
 
         $response->assertSessionHasErrors(['guest_id_number']);
@@ -180,7 +190,7 @@ class BookingFlowTest extends TestCase
             'total_amount' => 50000,
             'payment_status' => 'pending',
             'status' => 'pending',
-            'payment_method' => 'pay_on_arrival',
+            'payment_method' => 'paystack',
         ]);
 
         session()->put('just_booked_ref', $booking->booking_reference);
@@ -209,7 +219,7 @@ class BookingFlowTest extends TestCase
             'total_amount' => 50000,
             'payment_status' => 'pending',
             'status' => 'pending',
-            'payment_method' => 'pay_on_arrival',
+            'payment_method' => 'paystack',
         ]);
 
         $response = $this->get(route('website.booking.confirmation', $booking->booking_reference));
@@ -239,6 +249,13 @@ class BookingFlowTest extends TestCase
 
     public function test_store_booking_creates_guest_profile()
     {
+        Http::fake([
+            'api.paystack.co/transaction/initialize' => Http::response([
+                'status' => true,
+                'data' => ['authorization_url' => 'https://checkout.paystack.com/test'],
+            ]),
+        ]);
+
         $this->post(route('website.booking.store'), [
             'room_type_id' => $this->roomType->id,
             'check_in_date' => now()->addDays(1)->format('Y-m-d'),
@@ -255,7 +272,8 @@ class BookingFlowTest extends TestCase
             'guest_id_number' => '98765432101',
             'guest_dob' => '1992-08-20',
             'adults' => 1,
-            'payment_method' => 'pay_on_arrival',
+            'payment_method' => 'paystack',
+            'payment_plan' => 'full',
         ]);
 
         $this->assertDatabaseHas('guests', [
@@ -282,7 +300,7 @@ class BookingFlowTest extends TestCase
             'guest_id_type' => 'NIN',
             'guest_id_number' => '12345678901',
             'adults' => 1,
-            'payment_method' => 'pay_on_arrival',
+            'payment_method' => 'paystack',
         ]);
 
         $response->assertSessionHasErrors(['check_in_date']);
@@ -305,7 +323,7 @@ class BookingFlowTest extends TestCase
             'guest_id_type' => 'NIN',
             'guest_id_number' => '12345678901',
             'adults' => 1,
-            'payment_method' => 'pay_on_arrival',
+            'payment_method' => 'paystack',
         ]);
 
         $response->assertSessionHasErrors(['check_out_date']);

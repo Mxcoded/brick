@@ -5,6 +5,7 @@ namespace Modules\Website\Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Modules\Website\Models\Booking;
 use Modules\Website\Models\RoomType;
@@ -26,6 +27,12 @@ class BookingAuditAttributionTest extends TestCase
     {
         parent::setUp();
         $this->withoutMiddleware([ValidateCsrfToken::class]);
+        Http::fake([
+            'api.paystack.co/transaction/initialize' => Http::response([
+                'status' => true,
+                'data' => ['authorization_url' => 'https://checkout.paystack.com/test'],
+            ], 200),
+        ]);
     }
 
     private function makeAvailableRoomType(float $price = 20000): RoomType
@@ -62,7 +69,8 @@ class BookingAuditAttributionTest extends TestCase
             'guest_dob' => '1990-01-01',
             'adults' => 2,
             'children' => 0,
-            'payment_method' => 'pay_on_arrival',
+            'payment_method' => 'paystack',
+            'payment_plan' => 'full',
             'room_type_id' => $roomTypeId,
             'check_in_date' => now()->addDays(1)->format('Y-m-d'),
             'check_out_date' => now()->addDays(2)->format('Y-m-d'),

@@ -42,8 +42,8 @@
                                     @endif
                                 </h5>
                                 <div class="mt-1">
-                                    Payment Status: <span class="badge {{ $booking->status === 'confirmed' ? 'bg-success' : 'bg-warning' }}">
-                                        @if($booking->payment_status === 'paid') Paid @else Pay on Arrival @endif
+                                    Payment Status: <span class="badge {{ $booking->payment_status === 'paid' ? 'bg-success' : ($booking->payment_status === 'partial' ? 'bg-info text-dark' : 'bg-warning text-dark') }}">
+                                        @if($booking->payment_status === 'paid') Paid @elseif($booking->payment_status === 'partial') Deposit Paid @else Payment Pending @endif
                                     </span>
                                     @if(isset($isGroupBooking) && $isGroupBooking)
                                         <span class="badge bg-info ms-1">{{ $groupedBookings->count() }} Rooms</span>
@@ -194,6 +194,18 @@
                                 </div>
                             @endif
 
+                            @php
+                                $confPolicy = $confPolicy ?? app(\Modules\Frontdeskcrm\Services\CancellationPolicyService::class)->evaluate($booking);
+                            @endphp
+                            <div class="mb-4 p-3 bg-light rounded-3 border">
+                                <h6 class="fw-bold text-dark mb-2"><i class="fas fa-file-contract me-2"></i>Cancellation terms</h6>
+                                <p class="small text-muted mb-1">{{ $confPolicy['terms'] }}</p>
+                                <p class="small text-muted mb-0">
+                                    Free cancellation until <strong>{{ $confPolicy['cutoff_at']->format('D, d M Y \a\t H:i') }} (WAT)</strong>.
+                                    Late cancellation and no-show: <strong>first night's room rate</strong>.
+                                </p>
+                            </div>
+
                             {{-- Email Controls (Hidden when Printing) --}}
                             <div class="d-print-none mt-5 pt-4 border-top">
                                 <p class="text-muted small mb-2"><i class="fas fa-info-circle me-1"></i> Need a copy?</p>
@@ -236,16 +248,20 @@
                     <div class="d-print-none mt-4 text-center">
                         <div class="d-flex justify-content-center gap-3 flex-wrap">
                             @php
-                                $confPendingPayment = $booking->payment_method !== 'pay_on_arrival' && $booking->payment_status !== 'paid';
+                                $confPendingPayment = $booking->payment_status !== 'paid';
+                                $confPolicy = app(\Modules\Frontdeskcrm\Services\CancellationPolicyService::class)->evaluate($booking);
                             @endphp
                             @if($confPendingPayment)
                                 <form action="{{ route('website.booking.pay', $booking->booking_reference) }}" method="POST" class="d-inline">
                                     @csrf
                                     <button type="submit" class="btn btn-success px-4 shadow-sm">
-                                        <i class="fas fa-credit-card me-2"></i>Complete Payment
+                                        <i class="fas fa-credit-card me-2"></i>{{ $booking->payment_status === 'partial' ? 'Pay Balance' : 'Complete Payment' }}
                                     </button>
                                 </form>
                             @endif
+                            <a href="{{ route('website.booking.pdf', $booking->booking_reference) }}" class="btn btn-outline-dark px-4">
+                                <i class="fas fa-file-pdf me-2"></i>Download PDF
+                            </a>
                             @auth
                                 <a href="{{ route('guest.bookings') }}" class="btn btn-primary px-4 shadow-sm">
                                     <i class="fas fa-list me-2"></i>View My Bookings

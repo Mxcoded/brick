@@ -35,7 +35,7 @@ class ReservationFieldsTest extends TestCase
             'total_amount' => 20000,
             'payment_status' => 'pending',
             'status' => 'pending',
-            'payment_method' => 'pay_on_arrival',
+            'payment_method' => 'paystack',
         ]);
 
         $booking->refresh();

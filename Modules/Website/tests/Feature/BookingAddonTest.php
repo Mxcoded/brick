@@ -5,6 +5,7 @@ namespace Modules\Website\Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 use Modules\Website\Livewire\BookingSummary;
@@ -30,6 +31,13 @@ class BookingAddonTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware([ValidateCsrfToken::class]);
+
+        Http::fake([
+            'api.paystack.co/transaction/initialize' => Http::response([
+                'status' => true,
+                'data' => ['authorization_url' => 'https://checkout.paystack.com/test'],
+            ], 200),
+        ]);
 
         $this->roomType = RoomType::create([
             'name' => 'Deluxe Suite',
@@ -349,7 +357,8 @@ class BookingAddonTest extends TestCase
             'guest_dob' => '1990-01-01',
             'adults' => 1,
             'children' => 0,
-            'payment_method' => 'pay_on_arrival',
+            'payment_method' => 'paystack',
+            'payment_plan' => 'full',
             'room_type_id' => $this->roomType->id,
             'check_in_date' => $checkIn,
             'check_out_date' => $checkOut,
@@ -396,7 +405,8 @@ class BookingAddonTest extends TestCase
             'guest_dob' => '1990-01-01',
             'adults' => 1,
             'children' => 0,
-            'payment_method' => 'pay_on_arrival',
+            'payment_method' => 'paystack',
+            'payment_plan' => 'full',
         ]);
 
         $booking = Booking::where('guest_email', 'guest2@example.com')->first();
@@ -432,7 +442,8 @@ class BookingAddonTest extends TestCase
             'guest_dob' => '1990-01-01',
             'adults' => 1,
             'children' => 0,
-            'payment_method' => 'pay_on_arrival',
+            'payment_method' => 'paystack',
+            'payment_plan' => 'full',
             'room_type_id' => $this->roomType->id,
             'check_in_date' => now()->addDays(5)->format('Y-m-d'),
             'check_out_date' => now()->addDays(7)->format('Y-m-d'),
@@ -470,7 +481,8 @@ class BookingAddonTest extends TestCase
             'guest_dob' => '1990-01-01',
             'adults' => 1,
             'children' => 0,
-            'payment_method' => 'pay_on_arrival',
+            'payment_method' => 'paystack',
+            'payment_plan' => 'full',
             'room_type_id' => $this->roomType->id,
             'check_in_date' => now()->addDays(5)->format('Y-m-d'),
             'check_out_date' => now()->addDays(7)->format('Y-m-d'),
@@ -508,7 +520,8 @@ class BookingAddonTest extends TestCase
             'guest_dob' => '1990-01-01',
             'adults' => 1,
             'children' => 0,
-            'payment_method' => 'pay_on_arrival',
+            'payment_method' => 'paystack',
+            'payment_plan' => 'full',
             'room_type_id' => $this->roomType->id,
             'check_in_date' => now()->addDays(5)->format('Y-m-d'),
             'check_out_date' => now()->addDays(7)->format('Y-m-d'),
@@ -526,8 +539,8 @@ class BookingAddonTest extends TestCase
         $response->assertSee('₦12,000.00');
         // Total Due includes both.
         $response->assertSee('₦52,000.00');
-        // Pay-on-arrival bookings get no pay button.
-        $response->assertDontSee('Complete Payment');
+        // Pending online bookings expose the payment button.
+        $response->assertSee('Complete Payment');
     }
 
     public function test_confirmation_page_breakdown_separates_room_subtotal_for_grouped_booking(): void
@@ -585,7 +598,8 @@ class BookingAddonTest extends TestCase
             'guest_dob' => '1990-01-01',
             'adults' => 1,
             'children' => 0,
-            'payment_method' => 'pay_on_arrival',
+            'payment_method' => 'paystack',
+            'payment_plan' => 'full',
         ]);
 
         $primary = Booking::where('guest_email', 'guest@example.com')->orderBy('id')->first();

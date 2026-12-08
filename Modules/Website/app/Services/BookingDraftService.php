@@ -33,6 +33,7 @@ class BookingDraftService
         'children',
         'special_requests',
         'payment_method',
+        'payment_plan',
         'room_type_id',
         'room_unit_id',
         'check_in_date',

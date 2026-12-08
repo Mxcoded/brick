@@ -622,11 +622,85 @@
                         </div>
                         <div class="col-4">
                             <span class="info-label d-block">Payment Method</span>
-                            <span class="info-value">{{ ucfirst($booking->payment_method ?? 'N/A') }}</span>
+                            <span class="info-value">{{ ucfirst(str_replace('_', ' ', $booking->payment_method ?? 'N/A')) }}</span>
+                        </div>
+                    </div>
+
+                    <div class="row text-center mt-3 pt-3 border-top">
+                        <div class="col-4">
+                            <span class="info-label d-block">Guarantee</span>
+                            <span class="info-value">{{ ucfirst(str_replace('_', ' ', $booking->guarantee_type ?? 'Not set')) }}</span>
+                        </div>
+                        <div class="col-4">
+                            <span class="info-label d-block">Deposit</span>
+                            <span class="info-value">₦{{ number_format($booking->deposit_amount ?? 0, 2) }}</span>
+                        </div>
+                        <div class="col-4">
+                            <span class="info-label d-block">Guarantee Status</span>
+                            <span class="info-value">{{ ucfirst($booking->guarantee_status ?? '—') }}</span>
+                        </div>
+                    </div>
+
+                    @if ($booking->status !== 'cancelled' && (float) $booking->amount_paid < (float) $booking->total_amount)
+                        <div class="d-flex gap-2 mt-3 pt-3 border-top">
+                            <form action="{{ route('website.admin.bookings.mark-paid', $booking->id) }}" method="POST" class="flex-fill"
+                                onsubmit="return confirm('Mark this booking as fully paid?')">
+                                @csrf
+                                <button type="submit" class="btn btn-success w-100 btn-sm">
+                                    <i class="fas fa-check-circle me-1"></i> Mark as Paid
+                                </button>
+                            </form>
+                            <form action="{{ route('website.admin.bookings.payment-link', $booking->id) }}" method="POST" class="flex-fill"
+                                onsubmit="return confirm('Generate a new Paystack payment link for this booking?')">
+                                @csrf
+                                <button type="submit" class="btn btn-outline-primary w-100 btn-sm">
+                                    <i class="fas fa-link me-1"></i> Generate Paystack Link
+                                </button>
+                            </form>
+                        </div>
+                    @endif
+                </div>
+            </div>
+
+            @if ($booking->status === 'cancelled')
+                <div class="card bp-card border-start border-4 border-danger mb-4">
+                    <div class="card-body">
+                        <p class="info-label mb-2"><i class="fas fa-ban text-danger me-1"></i> Cancellation record</p>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <span class="text-muted small d-block">Cancelled at</span>
+                                <span class="fw-bold">{{ $booking->cancelled_at?->timezone('Africa/Lagos')->format('d M Y, H:i') ?? '—' }} (WAT)</span>
+                            </div>
+                            <div class="col-md-4">
+                                <span class="text-muted small d-block">Channel</span>
+                                <span class="fw-bold">{{ ucfirst(str_replace('_', ' ', $booking->cancellation_channel ?? '—')) }}</span>
+                            </div>
+                            <div class="col-md-4">
+                                <span class="text-muted small d-block">Charge applied</span>
+                                <span class="fw-bold text-danger">₦{{ number_format($booking->cancellation_charge_amount ?? 0, 2) }}</span>
+                            </div>
+                            <div class="col-12">
+                                <span class="text-muted small d-block">Reason</span>
+                                <span>{{ $booking->cancellation_reason ?? '—' }}</span>
+                            </div>
+                            @if ($booking->latestCancellation)
+                                <div class="col-md-4">
+                                    <span class="text-muted small d-block">Recorded by</span>
+                                    <span>{{ $booking->latestCancellation->recorder?->name ?? 'System' }}</span>
+                                </div>
+                                <div class="col-md-4">
+                                    <span class="text-muted small d-block">Exception</span>
+                                    <span>{{ $booking->latestCancellation->is_exception ? 'Yes' : 'No' }}</span>
+                                </div>
+                                <div class="col-md-4">
+                                    <span class="text-muted small d-block">Approved by</span>
+                                    <span>{{ $booking->latestCancellation->approver?->name ?? '—' }}</span>
+                                </div>
+                            @endif
                         </div>
                     </div>
                 </div>
-            </div>
+            @endif
 
             {{-- Special Requests & Admin Notes --}}
             <div class="row g-4 mb-4">
@@ -756,13 +830,10 @@
 
                         {{-- Cancel --}}
                         @if ($booking->status !== 'cancelled')
-                            <form action="{{ route('website.admin.bookings.cancel', $booking->id) }}" method="POST">
-                                @csrf
-                                <button type="submit" class="action-btn action-btn-red">
-                                    <i class="fas fa-ban"></i>
-                                    Cancel Booking
-                                </button>
-                            </form>
+                            <a href="{{ route('website.admin.bookings.cancel.preview', $booking->id) }}" class="action-btn action-btn-red">
+                                <i class="fas fa-ban"></i>
+                                Cancel Booking
+                            </a>
                         @endif
 
                         {{-- Delete --}}

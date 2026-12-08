@@ -3,14 +3,15 @@
 namespace Modules\Website\Http\Controllers;
 
 use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 // use Modules\Website\Models\GuestProfile;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Modules\Banquet\Jobs\SendBanquetEnquiryEmail;
@@ -19,17 +20,18 @@ use Modules\Banquet\Models\BanquetEnquiry;
 use Modules\Banquet\Models\EventLead;
 use Modules\Banquet\Models\LeadEvent;
 use Modules\Frontdeskcrm\Models\Guest;
-use Modules\Frontdeskcrm\Rules\ValidPhoneNumber;
-use Modules\Website\Emails\BookingConfirmation; // ✅ Import Contact Mail
+use Modules\Frontdeskcrm\Rules\ValidPhoneNumber; // ✅ Import Contact Mail
+use Modules\Frontdeskcrm\Services\CancellationPolicyService;
+use Modules\Website\Emails\BookingConfirmation;
 use Modules\Website\Emails\ContactMessageReceived;
 use Modules\Website\Emails\ReviewSubmitted;
-use Modules\Website\Http\Requests\ContactMessageRequest;
+use Modules\Website\Http\Requests\ContactMessageRequest; // ✅ Import Booking Mail
 use Modules\Website\Http\Requests\StoreBookingRequest;
-use Modules\Website\Models\Addon; // ✅ Import Booking Mail
+use Modules\Website\Models\Addon;
 use Modules\Website\Models\Amenity;
-use Modules\Website\Models\Booking;
+use Modules\Website\Models\Booking; // ✅ Import Contact Mail
 use Modules\Website\Models\ContactMessage;
-use Modules\Website\Models\Dining; // ✅ Import Contact Mail
+use Modules\Website\Models\Dining;
 use Modules\Website\Models\FacilitiesPage;
 use Modules\Website\Models\MeetingPage;
 use Modules\Website\Models\NearbyPlace;
@@ -40,6 +42,7 @@ use Modules\Website\Models\RoomType;
 use Modules\Website\Models\Testimonial;
 use Modules\Website\Services\BookingCartService;
 use Modules\Website\Services\BookingDraftService;
+use Modules\Website\Services\DepositCalculator;
 use Modules\Website\Services\GoogleReviewsService;
 use Modules\Website\Services\PaymentGatewayManager;
 use Modules\Website\Services\RoomAvailabilityService;
@@ -308,7 +311,9 @@ class WebsiteController extends Controller
             } elseif (in_array($key, ['adults', 'children'], true)) {
                 $draft[$key] = max(0, (int) $value);
             } elseif ($key === 'payment_method') {
-                $draft[$key] = in_array($value, ['paystack', 'pay_on_arrival'], true) ? $value : 'paystack';
+                $draft[$key] = $value === 'paystack' ? $value : 'paystack';
+            } elseif ($key === 'payment_plan') {
+                $draft[$key] = in_array($value, ['deposit', 'full'], true) ? $value : 'deposit';
             } elseif ($key === 'create_account') {
                 $draft[$key] = in_array($value, ['1', 'true', 'on'], true) ? 1 : 0;
             } elseif (in_array($key, ['guest_dob', 'check_in_date', 'check_out_date'], true)) {
@@ -675,10 +680,37 @@ class WebsiteController extends Controller
                     }
                 }
 
+                $policy = app(CancellationPolicyService::class);
+                $depositCalculator = app(DepositCalculator::class);
+                $depositTotal = 0.0;
+
+                foreach ($bookings as $booking) {
+                    $rateCode = $booking->rateCode;
+                    $booking->update([
+                        'cancellation_type' => $rateCode?->cancellation_type ?: CancellationPolicyService::TYPE_STANDARD,
+                        'cancellation_charge_rule' => $rateCode?->cancellation_charge_rule ?: CancellationPolicyService::RULE_STANDARD,
+                        'cancellation_cutoff_hours' => $rateCode?->cancellation_cutoff_hours,
+                        'cancellation_terms' => $rateCode?->cancellation_terms,
+                        'payment_plan' => $validated['payment_plan'],
+                        'guarantee_type' => 'deposit_paid',
+                        'guarantee_status' => 'pending',
+                    ]);
+
+                    $deposit = $depositCalculator->calculate(
+                        (float) $booking->total_amount,
+                        $policy->nights($booking),
+                        $policy->firstNightAmount($booking->fresh()),
+                    );
+
+                    $booking->update(['deposit_amount' => $deposit]);
+                    $depositTotal += $deposit;
+                }
+
                 return [
                     'bookings' => $bookings,
                     'group_id' => $bookingGroupId,
                     'total_amount' => $totalAmount,
+                    'deposit_total' => $depositTotal,
                     'primary_booking' => $bookings[0], // First booking for payment/email
                 ];
             });
@@ -692,7 +724,7 @@ class WebsiteController extends Controller
 
             // Payment or Confirmation
             if ($validated['payment_method'] === 'paystack') {
-                // For multi-room, we'll charge the total and update all bookings
+                // For multi-room, we'll charge the selected plan amount and update all bookings
                 if ($result['group_id']) {
                     session()->put('booking_group_id', $result['group_id']);
                     session()->put('just_booked_group', $result['group_id']);
@@ -702,7 +734,15 @@ class WebsiteController extends Controller
                 // even if they abandon payment (email "Pay Now" re-enters here).
                 session()->put('just_booked_ref', $primaryBooking->booking_reference);
 
-                return $this->initializePaystackGrouped($result['bookings'], $result['total_amount']);
+                $chargeAmount = $validated['payment_plan'] === 'deposit'
+                    ? (float) $result['deposit_total']
+                    : (float) $result['total_amount'];
+
+                return $this->initializePaystackGrouped(
+                    $result['bookings'],
+                    $chargeAmount,
+                    $validated['payment_plan'],
+                );
             }
 
             // Send confirmation emails
@@ -719,7 +759,7 @@ class WebsiteController extends Controller
             }
 
             return redirect()->route('website.booking.confirmation', $primaryBooking->booking_reference)
-                ->with('success', 'Booking Reserved! Please pay upon arrival.');
+                ->with('success', 'Booking reserved. Please complete the guarantee payment.');
         } catch (\Exception $e) {
             Log::error($e);
 
@@ -730,7 +770,7 @@ class WebsiteController extends Controller
     /**
      * Initialize Paystack for grouped bookings (multi-room)
      */
-    private function initializePaystackGrouped(array $bookings, float $totalAmount)
+    private function initializePaystackGrouped(array $bookings, float $totalAmount, ?string $paymentPlan = null)
     {
         $primaryBooking = $bookings[0];
 
@@ -746,6 +786,7 @@ class WebsiteController extends Controller
                 [
                     'booking_ids' => array_map(fn ($b) => $b->id, $bookings),
                     'booking_group_id' => $primaryBooking->booking_group_id,
+                    'payment_plan' => $paymentPlan ?? $primaryBooking->payment_plan ?? 'full',
                     'custom_fields' => [
                         ['display_name' => 'Guest Name', 'variable_name' => 'guest_name', 'value' => $primaryBooking->guest_name],
                         ['display_name' => 'Rooms', 'variable_name' => 'rooms_count', 'value' => count($bookings)],
@@ -766,9 +807,36 @@ class WebsiteController extends Controller
         }
     }
 
-    public function confirmation($ref)
+    /**
+     * Download the confirmation as a PDF.
+     */
+    public function bookingPdf(Request $request, $ref)
     {
-        // Booking completed — discard any in-progress auto-saved draft.
+        $booking = Booking::with(['roomType', 'addons', 'guest'])->where('booking_reference', $ref)->firstOrFail();
+
+        $canView = session('just_booked_ref') === $ref
+            || $request->hasValidSignature()
+            || (Auth::check() && (
+                $booking->user_id === Auth::id()
+                || $booking->guest_email === Auth::user()->email
+            ));
+
+        if (! $canView) {
+            abort(403, 'Access denied.');
+        }
+
+        $policy = app(CancellationPolicyService::class)->evaluate($booking);
+
+        $pdf = Pdf::loadView('website::pdf.booking-confirmation', [
+            'booking' => $booking,
+            'policy' => $policy,
+        ])->setPaper('a4');
+
+        return $pdf->download('booking-'.$booking->booking_reference.'.pdf');
+    }
+
+    public function confirmation($ref)
+    {        // Booking completed — discard any in-progress auto-saved draft.
         app(BookingDraftService::class)->clear();
 
         $booking = Booking::with(['roomType', 'addons'])->where('booking_reference', $ref)->firstOrFail();
@@ -1515,16 +1583,17 @@ class WebsiteController extends Controller
     /**
      * ✅ Initialize Paystack Transaction
      */
-    private function initializePaystack(Booking $booking)
+    private function initializePaystack(Booking $booking, ?float $amount = null, ?string $paymentPlan = null)
     {
         try {
             $result = app(PaymentGatewayManager::class)->driver()->initialize(
                 $booking->guest_email,
-                $booking->total_amount,
+                $amount ?? (float) $booking->total_amount,
                 $booking->booking_reference, // Use our Ref as Paystack Ref
                 route('website.payment.callback'),
                 [
                     'booking_id' => $booking->id,
+                    'payment_plan' => $paymentPlan ?? $booking->payment_plan ?? 'full',
                     'custom_fields' => [
                         ['display_name' => 'Guest Name', 'variable_name' => 'guest_name', 'value' => $booking->guest_name],
                         ['display_name' => 'Booking Ref', 'variable_name' => 'booking_ref', 'value' => $booking->booking_reference],
@@ -1564,23 +1633,90 @@ class WebsiteController extends Controller
             return redirect()->route('website.booking.confirmation', $ref)->with('info', 'This booking has already been paid.');
         }
 
-        if ($booking->payment_method === 'pay_on_arrival') {
-            return redirect()->route('website.booking.confirmation', $ref)->with('info', 'This booking is set to pay on arrival.');
-        }
-
         if ($booking->booking_group_id) {
             $bookings = Booking::where('booking_group_id', $booking->booking_group_id)->get();
+            $amount = max(0, (float) $bookings->sum('total_amount') - (float) $bookings->sum('amount_paid'));
+            $plan = $bookings->sum('amount_paid') > 0 ? 'balance' : ($booking->payment_plan ?? 'deposit');
+            $amount = $plan === 'deposit'
+                ? (float) $bookings->sum('deposit_amount')
+                : $amount;
 
-            return $this->initializePaystackGrouped($bookings->all(), (float) $bookings->sum('total_amount'));
+            if ($amount <= 0) {
+                $amount = max(0, (float) $bookings->sum('total_amount') - (float) $bookings->sum('amount_paid'));
+                $plan = 'balance';
+            }
+
+            return $this->initializePaystackGrouped($bookings->all(), $amount, $plan);
         }
 
-        return $this->initializePaystack($booking);
+        $outstanding = max(0, (float) $booking->total_amount - (float) ($booking->amount_paid ?? 0));
+        $plan = (float) ($booking->amount_paid ?? 0) > 0
+            ? 'balance'
+            : ($booking->payment_plan ?? 'deposit');
+        $amount = $plan === 'deposit'
+            ? (float) $booking->deposit_amount
+            : $outstanding;
+
+        if ($amount <= 0) {
+            $amount = $outstanding;
+            $plan = 'balance';
+        }
+
+        return $this->initializePaystack($booking, $amount, $plan);
     }
 
     /**
      * ✅ Verify Paystack Transaction (Callback)
      * Supports both single booking and grouped multi-room bookings.
      */
+    /**
+     * Show a shareable payment link for a staff-created booking.
+     */
+    public function paymentLink($token)
+    {
+        $booking = Booking::where('payment_link_token', $token)
+            ->where('payment_link_expires_at', '>', now('Africa/Lagos'))
+            ->firstOrFail();
+
+        $amount = $this->paymentLinkAmount($booking);
+
+        return view('website::booking.payment-link', compact('booking', 'amount', 'token'));
+    }
+
+    /**
+     * Initialise Paystack from a staff-created payment link.
+     */
+    public function payPaymentLink($token)
+    {
+        $booking = Booking::where('payment_link_token', $token)
+            ->where('payment_link_expires_at', '>', now('Africa/Lagos'))
+            ->firstOrFail();
+
+        $amount = $this->paymentLinkAmount($booking);
+        if ($amount <= 0) {
+            return redirect()->route('website.booking.confirmation', $booking->booking_reference)
+                ->with('info', 'This booking has no outstanding deposit.');
+        }
+
+        $plan = (float) ($booking->amount_paid ?? 0) > 0 ? 'balance' : ($booking->payment_plan ?? 'deposit');
+
+        return $this->initializePaystack($booking, $amount, $plan);
+    }
+
+    private function paymentLinkAmount(Booking $booking): float
+    {
+        $total = (float) $booking->total_amount;
+        $paid = (float) ($booking->amount_paid ?? 0);
+
+        if ($paid > 0) {
+            return max(0, $total - $paid);
+        }
+
+        return $booking->payment_plan === 'deposit'
+            ? min($total, (float) $booking->deposit_amount)
+            : $total;
+    }
+
     public function verifyPayment(Request $request)
     {
         $reference = $request->query('reference'); // Paystack returns this
@@ -1605,12 +1741,11 @@ class WebsiteController extends Controller
                         return redirect()->route('website.booking')->with('error', 'Booking not found.');
                     }
 
+                    $plan = $result['data']['metadata']['payment_plan'] ?? 'full';
+                    $paidAmount = (float) (($result['data']['amount'] ?? 0) / 100);
+
                     foreach ($bookings as $booking) {
-                        $booking->update([
-                            'payment_status' => 'paid',
-                            'amount_paid' => $booking->total_amount,
-                            'status' => 'confirmed',
-                        ]);
+                        $this->applyVerifiedPayment($booking, $paidAmount, $plan, true);
                         $this->sendConfirmationEmail($booking);
                     }
 
@@ -1625,11 +1760,9 @@ class WebsiteController extends Controller
                     $booking = Booking::where('booking_reference', $reference)->first();
 
                     if ($booking) {
-                        $booking->update([
-                            'payment_status' => 'paid',
-                            'amount_paid' => $booking->total_amount,
-                            'status' => 'confirmed',
-                        ]);
+                        $plan = $result['data']['metadata']['payment_plan'] ?? $booking->payment_plan ?? 'full';
+                        $paidAmount = (float) (($result['data']['amount'] ?? 0) / 100);
+                        $this->applyVerifiedPayment($booking, $paidAmount, $plan);
 
                         $this->sendConfirmationEmail($booking);
                         session()->put('just_booked_ref', $booking->booking_reference);
@@ -1696,6 +1829,33 @@ class WebsiteController extends Controller
 
         // Always return 200 OK to acknowledge receipt
         return response()->json(['status' => 'success'], 200);
+    }
+
+    /**
+     * Apply a verified Paystack amount to a booking without touching gateway internals.
+     */
+    private function applyVerifiedPayment(Booking $booking, float $paidAmount, string $plan, bool $group = false): void
+    {
+        $total = (float) $booking->total_amount;
+        $current = (float) ($booking->amount_paid ?? 0);
+
+        if ($plan === 'deposit') {
+            $deposit = $group ? (float) $booking->deposit_amount : max((float) $booking->deposit_amount, $paidAmount);
+            $newPaid = min($total, max($current, $deposit));
+        } else {
+            $newPaid = $total;
+        }
+
+        $booking->update([
+            'amount_paid' => round($newPaid, 2),
+            'payment_status' => $newPaid >= $total ? 'paid' : 'partial',
+            'payment_method' => 'paystack',
+            'status' => 'confirmed',
+            'payment_plan' => $plan === 'balance' ? 'full' : $plan,
+            'guarantee_type' => 'deposit_paid',
+            'guarantee_status' => 'confirmed',
+            'deposit_paid_at' => $booking->deposit_paid_at ?? now('Africa/Lagos'),
+        ]);
     }
 
     /**

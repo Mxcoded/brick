@@ -85,7 +85,7 @@ class BookingPaymentFlowTest extends TestCase
         return $roomType;
     }
 
-    private function bookingPayload(int $roomTypeId, string $method = 'pay_on_arrival'): array
+    private function bookingPayload(int $roomTypeId, string $method = 'paystack'): array
     {
         return [
             'guest_name' => 'Test Guest',
@@ -100,6 +100,7 @@ class BookingPaymentFlowTest extends TestCase
             'adults' => 2,
             'children' => 0,
             'payment_method' => $method,
+            'payment_plan' => 'full',
             'room_type_id' => $roomTypeId,
             'check_in_date' => now()->addDays(1)->format('Y-m-d'),
             'check_out_date' => now()->addDays(2)->format('Y-m-d'),
@@ -135,26 +136,30 @@ class BookingPaymentFlowTest extends TestCase
     // SCENARIO GROUP 1 — Booking creation (storeBooking)
     // ─────────────────────────────────────────────────────────────
 
-    public function test_pay_on_arrival_single_room_booking_is_created_and_confirmed(): void
+    public function test_deposit_booking_is_created_and_redirects_to_paystack(): void
     {
         Mail::fake();
         $roomType = $this->makeAvailableRoomType();
 
-        $response = $this->post(route('website.booking.store'), $this->bookingPayload($roomType->id, 'pay_on_arrival'));
-
-        $response->assertRedirectContains('/booking/confirmation');
-        $response->assertSessionHas('success');
-
-        $this->assertDatabaseHas('bookings', [
-            'guest_email' => 'guest@example.com',
-            'payment_status' => 'pending',
-            'status' => 'pending',
-            'payment_method' => 'pay_on_arrival',
+        Http::fake([
+            'api.paystack.co/transaction/initialize' => Http::response([
+                'status' => true,
+                'data' => ['authorization_url' => 'https://checkout.paystack.com/deposit'],
+            ], 200),
         ]);
 
-        // Guest + reservations copy both dispatched.
-        Mail::assertSent(BookingConfirmation::class, fn ($m) => $m->hasTo('guest@example.com'));
-        Mail::assertSent(BookingConfirmation::class, fn ($m) => $m->hasTo('rsv@brickspoint.com'));
+        $payload = $this->bookingPayload($roomType->id);
+        $payload['payment_plan'] = 'deposit';
+        $response = $this->post(route('website.booking.store'), $payload);
+
+        $response->assertRedirect('https://checkout.paystack.com/deposit');
+
+        $booking = Booking::where('guest_email', 'guest@example.com')->firstOrFail();
+        $this->assertSame('deposit', $booking->payment_plan);
+        $this->assertSame(20000.0, (float) $booking->deposit_amount);
+        $this->assertSame('deposit_paid', $booking->guarantee_type);
+        $this->assertSame('pending', $booking->guarantee_status);
+        $this->assertSame('pending', $booking->payment_status);
     }
 
     public function test_paystack_single_room_booking_redirects_to_gateway(): void
@@ -302,7 +307,7 @@ class BookingPaymentFlowTest extends TestCase
     {
         $roomType = $this->makeAvailableRoomType();
 
-        $payload = $this->bookingPayload($roomType->id, 'pay_on_arrival');
+        $payload = $this->bookingPayload($roomType->id, 'paystack');
         $payload['payment_method'] = 'stripe'; // not offered on the website booking form
 
         $response = $this->post(route('website.booking.store'), $payload);

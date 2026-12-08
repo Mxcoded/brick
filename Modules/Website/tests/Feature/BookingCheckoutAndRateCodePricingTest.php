@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\Mail;
 use Modules\Frontdeskcrm\Models\RateCalendar;
 use Modules\Frontdeskcrm\Models\RateCode;
 use Modules\Frontdeskcrm\Models\Season;
-use Modules\Website\Emails\BookingConfirmation;
 use Modules\Website\Models\Booking;
 use Modules\Website\Models\PaymentGateway;
 use Modules\Website\Models\RoomType;
@@ -29,6 +28,13 @@ class BookingCheckoutAndRateCodePricingTest extends TestCase
 
         config(['mail.reservations_email' => 'rsv@brickspoint.com']);
         config(['services.paystack.secret' => 'sk_test_fake_key_for_tests']);
+
+        Http::fake([
+            'api.paystack.co/transaction/initialize' => Http::response([
+                'status' => true,
+                'data' => ['authorization_url' => 'https://checkout.paystack.com/test'],
+            ], 200),
+        ]);
 
         PaymentGateway::query()->delete();
     }
@@ -78,7 +84,7 @@ class BookingCheckoutAndRateCodePricingTest extends TestCase
         ]);
     }
 
-    private function bookingPayload(int $roomTypeId, string $method = 'pay_on_arrival', array $overrides = []): array
+    private function bookingPayload(int $roomTypeId, string $method = 'paystack', array $overrides = []): array
     {
         return array_merge([
             'guest_name' => 'Test Guest',
@@ -93,6 +99,7 @@ class BookingCheckoutAndRateCodePricingTest extends TestCase
             'adults' => 2,
             'children' => 0,
             'payment_method' => $method,
+            'payment_plan' => 'full',
             'room_type_id' => $roomTypeId,
             'check_in_date' => now()->addDays(5)->format('Y-m-d'),
             'check_out_date' => now()->addDays(7)->format('Y-m-d'),
@@ -106,19 +113,19 @@ class BookingCheckoutAndRateCodePricingTest extends TestCase
     // Group 1 — Full Booking-to-Checkout Flow
     // ─────────────────────────────────────────────────────────────
 
-    public function test_full_booking_flow_pay_on_arrival_creates_booking_and_redirects_to_confirmation()
+    public function test_full_booking_flow_creates_booking_and_redirects_to_paystack()
     {
         Mail::fake();
 
         $roomType = $this->makeRoomType(25000);
 
-        $response = $this->post(route('website.booking.store'), $this->bookingPayload($roomType->id, 'pay_on_arrival'));
+        $response = $this->post(route('website.booking.store'), $this->bookingPayload($roomType->id));
 
-        $response->assertRedirect();
+        $response->assertRedirect('https://checkout.paystack.com/test');
         $this->assertDatabaseHas('bookings', [
             'room_type_id' => $roomType->id,
             'guest_email' => 'guest@example.com',
-            'payment_method' => 'pay_on_arrival',
+            'payment_method' => 'paystack',
             'payment_status' => 'pending',
             'status' => 'pending',
         ]);
@@ -132,7 +139,7 @@ class BookingCheckoutAndRateCodePricingTest extends TestCase
             'full_name' => 'Test Guest',
         ]);
 
-        Mail::assertSent(BookingConfirmation::class, 2);
+        Mail::assertNothingSent();
     }
 
     public function test_full_booking_flow_paystack_redirects_to_payment_gateway()
@@ -207,7 +214,7 @@ class BookingCheckoutAndRateCodePricingTest extends TestCase
 
         $roomType = $this->makeRoomType(20000);
 
-        $this->post(route('website.booking.store'), $this->bookingPayload($roomType->id, 'pay_on_arrival'));
+        $this->post(route('website.booking.store'), $this->bookingPayload($roomType->id, 'paystack'));
 
         $booking = Booking::where('guest_email', 'guest@example.com')->first();
         $this->assertNotNull($booking);
@@ -304,7 +311,7 @@ class BookingCheckoutAndRateCodePricingTest extends TestCase
         $checkOut = now()->addDays(7)->format('Y-m-d');
         $nights = Carbon::parse($checkIn)->diffInDays(Carbon::parse($checkOut));
 
-        $this->post(route('website.booking.store'), $this->bookingPayload($roomType->id, 'pay_on_arrival', [
+        $this->post(route('website.booking.store'), $this->bookingPayload($roomType->id, 'paystack', [
             'check_in_date' => $checkIn,
             'check_out_date' => $checkOut,
         ]));
@@ -328,7 +335,7 @@ class BookingCheckoutAndRateCodePricingTest extends TestCase
         $checkOut = now()->addDays(7)->format('Y-m-d');
         $nights = Carbon::parse($checkIn)->diffInDays(Carbon::parse($checkOut));
 
-        $this->post(route('website.booking.store'), $this->bookingPayload($roomType->id, 'pay_on_arrival', [
+        $this->post(route('website.booking.store'), $this->bookingPayload($roomType->id, 'paystack', [
             'check_in_date' => $checkIn,
             'check_out_date' => $checkOut,
         ]));
@@ -359,7 +366,7 @@ class BookingCheckoutAndRateCodePricingTest extends TestCase
 
         $nights = $checkIn->diffInDays($checkOut);
 
-        $this->post(route('website.booking.store'), $this->bookingPayload($roomType->id, 'pay_on_arrival', [
+        $this->post(route('website.booking.store'), $this->bookingPayload($roomType->id, 'paystack', [
             'check_in_date' => $checkIn->format('Y-m-d'),
             'check_out_date' => $checkOut->format('Y-m-d'),
         ]));
@@ -394,7 +401,7 @@ class BookingCheckoutAndRateCodePricingTest extends TestCase
 
         $nights = $checkIn->diffInDays($checkOut);
 
-        $this->post(route('website.booking.store'), $this->bookingPayload($roomType->id, 'pay_on_arrival', [
+        $this->post(route('website.booking.store'), $this->bookingPayload($roomType->id, 'paystack', [
             'check_in_date' => $checkIn->format('Y-m-d'),
             'check_out_date' => $checkOut->format('Y-m-d'),
         ]));
@@ -434,7 +441,7 @@ class BookingCheckoutAndRateCodePricingTest extends TestCase
         $checkOut = now()->addDays(7);
         $nights = $checkIn->diffInDays($checkOut);
 
-        $this->post(route('website.booking.store'), $this->bookingPayload($roomType->id, 'pay_on_arrival', [
+        $this->post(route('website.booking.store'), $this->bookingPayload($roomType->id, 'paystack', [
             'check_in_date' => $checkIn->format('Y-m-d'),
             'check_out_date' => $checkOut->format('Y-m-d'),
             'adults' => 3,
@@ -465,7 +472,7 @@ class BookingCheckoutAndRateCodePricingTest extends TestCase
         $checkOut = now()->addDays(7)->format('Y-m-d');
         $nights = Carbon::parse($checkIn)->diffInDays(Carbon::parse($checkOut));
 
-        $this->post(route('website.booking.store'), $this->bookingPayload($roomType->id, 'pay_on_arrival', [
+        $this->post(route('website.booking.store'), $this->bookingPayload($roomType->id, 'paystack', [
             'check_in_date' => $checkIn,
             'check_out_date' => $checkOut,
         ]));
@@ -505,7 +512,7 @@ class BookingCheckoutAndRateCodePricingTest extends TestCase
     {
         $roomType = $this->makeRoomType(25000);
 
-        $response = $this->post(route('website.booking.store'), $this->bookingPayload($roomType->id, 'pay_on_arrival', [
+        $response = $this->post(route('website.booking.store'), $this->bookingPayload($roomType->id, 'paystack', [
             'adults' => 5,
             'children' => 0,
         ]));
@@ -527,7 +534,7 @@ class BookingCheckoutAndRateCodePricingTest extends TestCase
     {
         $roomType = $this->makeRoomType(25000);
 
-        $response = $this->post(route('website.booking.store'), $this->bookingPayload($roomType->id, 'pay_on_arrival', [
+        $response = $this->post(route('website.booking.store'), $this->bookingPayload($roomType->id, 'paystack', [
             'check_in_date' => now()->subDays(1)->format('Y-m-d'),
             'check_out_date' => now()->addDays(2)->format('Y-m-d'),
         ]));
@@ -539,7 +546,7 @@ class BookingCheckoutAndRateCodePricingTest extends TestCase
     {
         $roomType = $this->makeRoomType(25000);
 
-        $response = $this->post(route('website.booking.store'), $this->bookingPayload($roomType->id, 'pay_on_arrival', [
+        $response = $this->post(route('website.booking.store'), $this->bookingPayload($roomType->id, 'paystack', [
             'check_in_date' => now()->addDays(7)->format('Y-m-d'),
             'check_out_date' => now()->addDays(5)->format('Y-m-d'),
         ]));
@@ -553,7 +560,7 @@ class BookingCheckoutAndRateCodePricingTest extends TestCase
 
         $roomType = $this->makeRoomType(25000);
 
-        $this->post(route('website.booking.store'), $this->bookingPayload($roomType->id, 'pay_on_arrival', [
+        $this->post(route('website.booking.store'), $this->bookingPayload($roomType->id, 'paystack', [
             'special_requests' => 'Late check-in, extra pillows',
         ]));
 
@@ -572,7 +579,7 @@ class BookingCheckoutAndRateCodePricingTest extends TestCase
         $checkOut = now()->addDays(15);
         $nights = $checkIn->diffInDays($checkOut);
 
-        $this->post(route('website.booking.store'), $this->bookingPayload($roomType->id, 'pay_on_arrival', [
+        $this->post(route('website.booking.store'), $this->bookingPayload($roomType->id, 'paystack', [
             'check_in_date' => $checkIn->format('Y-m-d'),
             'check_out_date' => $checkOut->format('Y-m-d'),
         ]));

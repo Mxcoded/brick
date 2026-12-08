@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Modules\Frontdeskcrm\Models\Guest;
 use Modules\Frontdeskcrm\Rules\ValidPhoneNumber;
+use Modules\Frontdeskcrm\Services\ReservationCancellationService;
 use Modules\Website\Models\Booking;
 
 class GuestController extends Controller
@@ -82,14 +84,22 @@ class GuestController extends Controller
             return back()->with('error', 'This booking is already cancelled.');
         }
 
-        // Logic: If Paid, maybe refund needed (Manual for now)
-        // If Pending, just cancel.
+        try {
+            $log = app(ReservationCancellationService::class)
+                ->cancel($booking, [
+                    'channel' => 'website',
+                    'reason' => 'Guest cancelled through the booking portal.',
+                ], Auth::user());
+        } catch (ValidationException $e) {
+            return back()->withErrors($e->errors());
+        }
 
-        $booking->update(['status' => 'cancelled']);
+        $message = 'Booking cancelled successfully.';
+        if ((float) $log->charge_amount > 0) {
+            $message .= ' A cancellation charge of ₦'.number_format((float) $log->charge_amount, 2).' applies under the booking terms.';
+        }
 
-        $booking->sendNotification('Booking Cancelled');
-
-        return back()->with('success', 'Booking cancelled successfully.');
+        return back()->with('success', $message);
     }
 
     /**

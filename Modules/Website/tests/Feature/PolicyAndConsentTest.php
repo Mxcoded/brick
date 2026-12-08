@@ -63,7 +63,8 @@ class PolicyAndConsentTest extends TestCase
             'guest_dob' => '1990-05-15',
             'adults' => 2,
             'children' => 0,
-            'payment_method' => 'pay_on_arrival',
+            'payment_method' => 'paystack',
+            'payment_plan' => 'deposit',
             'identity_consent' => '1',
             'policy_acknowledgement' => '1',
         ], $overrides);

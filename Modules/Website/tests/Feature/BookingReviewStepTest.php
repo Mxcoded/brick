@@ -111,7 +111,8 @@ class BookingReviewStepTest extends TestCase
                 'guest_id_type' => 'International Passport',
                 'guest_id_number' => 'A123456',
                 'special_requests' => 'Late check-in, Extra pillows',
-                'payment_method' => 'pay_on_arrival',
+                'payment_method' => 'paystack',
+                'payment_plan' => 'deposit',
             ],
         ]);
 
@@ -122,7 +123,7 @@ class BookingReviewStepTest extends TestCase
         $response->assertSee('id="rvGuests">2 Adults, 1 Child', false);
         $response->assertSee('id="rvId">International Passport · A123456', false);
         $response->assertSee('id="rvRequests">Late check-in, Extra pillows', false);
-        $response->assertSee('id="rvPayment">Pay at Hotel', false);
+        $response->assertSee('id="rvPayment">Pay guarantee deposit now', false);
     }
 
     public function test_review_step_edit_links_target_existing_steps(): void

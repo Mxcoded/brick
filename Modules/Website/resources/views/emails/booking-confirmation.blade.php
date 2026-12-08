@@ -202,8 +202,10 @@
 
                             <!-- Payment Status -->
                             @php
-                                $isPayOnArrival = $booking->payment_method === 'pay_on_arrival';
-                                $needsPayment = !$isPayOnArrival && $booking->payment_status !== 'paid';
+                                $isPartial = $booking->payment_status === 'partial';
+                                $balanceDue = max(0, (float) $booking->total_amount - (float) ($booking->amount_paid ?? 0));
+                                $needsPayment = in_array($booking->payment_status, ['pending', 'failed'], true);
+                                $policy = app(\Modules\Frontdeskcrm\Services\CancellationPolicyService::class)->evaluate($booking);
                             @endphp
 
                             @if($needsPayment)
@@ -242,20 +244,37 @@
                                         </td>
                                     </tr>
                                 </table>
-                            @elseif($isPayOnArrival)
+                            @elseif($isPartial)
                                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#EFF6FF; border:1px solid #BFDBFE; margin-bottom:28px;">
                                     <tr>
                                         <td style="padding:16px 20px; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">
                                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                                                 <tr>
-                                                    <td width="30" valign="top" style="font-size:18px; color:#1D4ED8; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">&#128197;</td>
-                                                    <td style="color:#1E3A5F; font-size:13px; line-height:1.5; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">You selected <strong>Pay on Arrival</strong>. Payment will be collected at check-in.</td>
+                                                    <td width="30" valign="top" style="font-size:18px; color:#1D4ED8; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">&#128179;</td>
+                                                    <td style="color:#1E3A5F; font-size:13px; line-height:1.5; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">
+                                                        <strong>Guarantee deposit received: ₦{{ number_format($booking->amount_paid ?? 0, 2) }}.</strong><br>
+                                                        Balance due at the hotel: <strong>₦{{ number_format($balanceDue, 2) }}</strong>.
+                                                    </td>
                                                 </tr>
                                             </table>
                                         </td>
                                     </tr>
                                 </table>
                             @endif
+
+                            <!-- Cancellation Terms -->
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F8FAFC; border:1px solid #E2E8F0; margin-bottom:28px;">
+                                <tr>
+                                    <td style="padding:16px 20px; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">
+                                        <p style="color:#1E293B; font-size:13px; font-weight:700; margin:0 0 6px 0;">Cancellation terms</p>
+                                        <p style="color:#475569; font-size:12px; line-height:1.6; margin:0 0 6px 0;">{{ $policy['terms'] }}</p>
+                                        <p style="color:#475569; font-size:12px; line-height:1.6; margin:0;">
+                                            Free cancellation until <strong>{{ $policy['cutoff_at']->format('D, d M Y \a\t H:i') }} (WAT)</strong>.
+                                            Late cancellation and no-show: <strong>first night's room rate</strong>.
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
 
                             <!-- Info Note -->
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FEF3C7; margin-bottom:28px;">
@@ -264,7 +283,7 @@
                                         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                                             <tr>
                                                 <td width="30" valign="top" style="font-size:18px; color:#92400E; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">&#128221;</td>
-                                                <td style="color:#92400E; font-size:13px; line-height:1.5; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">A specific room will be assigned upon check-in based on availability. Our check-in time is <strong>3:00 PM</strong> and check-out is <strong>12:00 PM</strong>.</td>
+                                                <td style="color:#92400E; font-size:13px; line-height:1.5; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;">A specific room will be assigned upon check-in based on availability. Our check-in time is <strong>{{ setting('check_in_time', '15:00') }}</strong> and check-out is <strong>{{ setting('check_out_time', '12:00') }}</strong>.</td>
                                             </tr>
                                         </table>
                                     </td>
@@ -290,6 +309,9 @@
                                                 </td>
                                             </tr>
                                         </table>
+                                        <p style="margin:14px 0 0 0; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif; font-size:12px;">
+                                            <a href="{{ \Illuminate\Support\Facades\URL::temporarySignedRoute('website.booking.pdf', now()->addDays(30), ['ref' => $booking->booking_reference]) }}" style="color:#888888;">Download confirmation PDF</a>
+                                        </p>
                                     </td>
                                 </tr>
                             </table>

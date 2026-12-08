@@ -3,12 +3,15 @@
 namespace Modules\Website\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Modules\Finance\Services\PostingService;
 use Modules\Frontdeskcrm\Rules\ValidPhoneNumber;
+use Modules\Frontdeskcrm\Services\CancellationPolicyService;
+use Modules\Frontdeskcrm\Services\ReservationCancellationService;
 use Modules\Website\Models\Booking;
 use Modules\Website\Models\Room;
 use Modules\Website\Models\RoomType;
@@ -78,8 +81,15 @@ class BookingController extends Controller
             'children' => 'nullable|integer|min:0',
             'payment_status' => 'required|in:pending,paid,failed,partial',
             'status' => 'required|in:pending,confirmed,cancelled',
+            'guarantee_type' => 'required|in:deposit_paid,payment_link_sent,corporate_credit,other',
+            'guarantee_note' => 'nullable|string|max:2000',
+            'deposit_amount' => 'nullable|numeric|min:0',
             'admin_notes' => 'nullable|string',
         ]);
+
+        if ($validated['guarantee_type'] === 'other' && blank($validated['guarantee_note'] ?? null)) {
+            return back()->withErrors(['guarantee_note' => 'Add a note describing the guarantee arrangement.'])->withInput();
+        }
 
         // 1. Availability Check (Unified Logic)
         $isAvailable = Booking::isAvailable(
@@ -102,6 +112,14 @@ class BookingController extends Controller
         $totalAmount = $room->price * $nights;
 
         // 3. Create Booking
+        $depositAmount = (float) ($validated['deposit_amount'] ?? 0);
+        $guaranteeStatus = in_array($validated['guarantee_type'], ['deposit_paid', 'corporate_credit'], true)
+            ? 'confirmed'
+            : 'pending';
+        $amountPaid = $validated['guarantee_type'] === 'deposit_paid' && $depositAmount > 0
+            ? min($totalAmount, $depositAmount)
+            : ($validated['payment_status'] === 'paid' ? $totalAmount : 0);
+
         $booking = Booking::create([
             'booking_reference' => 'BK-'.strtoupper(Str::random(8)),
             'room_id' => $validated['room_id'],
@@ -113,8 +131,16 @@ class BookingController extends Controller
             'adults' => $validated['adults'],
             'children' => $validated['children'] ?? 0,
             'total_amount' => $totalAmount,
-            'payment_status' => $validated['payment_status'],
+            'amount_paid' => $amountPaid,
+            'payment_status' => $amountPaid >= $totalAmount ? 'paid' : ($amountPaid > 0 ? 'partial' : $validated['payment_status']),
             'status' => $validated['status'],
+            'guarantee_type' => $validated['guarantee_type'],
+            'guarantee_status' => $guaranteeStatus,
+            'guarantee_note' => $validated['guarantee_note'] ?? null,
+            'deposit_amount' => $depositAmount,
+            'payment_plan' => $depositAmount > 0 && $depositAmount < $totalAmount ? 'deposit' : 'full',
+            'cancellation_type' => 'standard',
+            'cancellation_charge_rule' => 'standard',
             'admin_notes' => $validated['admin_notes'],
         ]);
 
@@ -129,7 +155,7 @@ class BookingController extends Controller
      */
     public function show($id)
     {
-        $booking = Booking::with(['roomType', 'roomUnit', 'room', 'user', 'guest'])->findOrFail($id);
+        $booking = Booking::with(['roomType', 'roomUnit', 'room', 'user', 'guest', 'latestCancellation'])->findOrFail($id);
 
         return view('website::admin.bookings.show', compact('booking'));
     }
@@ -164,6 +190,9 @@ class BookingController extends Controller
             'adults' => 'required|integer|min:1|max:10',
             'children' => 'nullable|integer|min:0|max:10',
             'status' => 'required|in:pending,confirmed,cancelled,checked_in,completed',
+            'guarantee_type' => 'nullable|in:deposit_paid,payment_link_sent,corporate_credit,other',
+            'guarantee_note' => 'nullable|string|max:2000',
+            'deposit_amount' => 'nullable|numeric|min:0',
             'special_requests' => 'nullable|string',
             'admin_notes' => 'nullable|string',
         ]);
@@ -248,6 +277,9 @@ class BookingController extends Controller
         $booking->update([
             'amount_paid' => $booking->total_amount,
             'payment_status' => 'paid',
+            'guarantee_type' => $booking->guarantee_type ?: 'deposit_paid',
+            'guarantee_status' => 'confirmed',
+            'deposit_paid_at' => $booking->deposit_paid_at ?? now('Africa/Lagos'),
         ]);
 
         // The model's saving event auto-confirms pending → confirmed, so send confirmation
@@ -301,6 +333,9 @@ class BookingController extends Controller
             'status' => 'confirmed',
             'payment_status' => 'paid',
             'amount_paid' => $booking->total_amount, // ✅ Clear balance due
+            'guarantee_type' => $booking->guarantee_type ?: 'deposit_paid',
+            'guarantee_status' => 'confirmed',
+            'deposit_paid_at' => $booking->deposit_paid_at ?? now('Africa/Lagos'),
         ]);
 
         try {
@@ -317,20 +352,47 @@ class BookingController extends Controller
     }
 
     /**
-     * Manual Cancel Method (For the Action Button)
+     * Show the cancellation charge preview before staff confirm.
      */
-    public function cancel($id)
+    public function cancelPreview($id)
+    {
+        $booking = Booking::with(['roomType', 'guest', 'latestCancellation'])->findOrFail($id);
+
+        if ($booking->status === 'cancelled') {
+            return redirect()->route('website.admin.bookings.show', $booking->id)
+                ->with('info', 'This booking is already cancelled.');
+        }
+
+        $policy = app(CancellationPolicyService::class)->evaluate($booking);
+        $approvers = User::permission('frontdesk.charges.approve')->orderBy('name')->get(['id', 'name']);
+
+        return view('website::admin.bookings.cancel', compact('booking', 'policy', 'approvers'));
+    }
+
+    /**
+     * Cancel a booking, log the request and apply the policy charge.
+     */
+    public function cancel(Request $request, $id)
     {
         $booking = Booking::findOrFail($id);
 
-        $booking->update([
-            'status' => 'cancelled',
-            'payment_status' => 'void',
+        if ($booking->status === 'cancelled') {
+            return redirect()->route('website.admin.bookings.show', $booking->id)
+                ->with('info', 'This booking is already cancelled.');
+        }
+
+        $validated = $request->validate([
+            'channel' => 'required|in:staff,phone,email,walk_in,ota,website',
+            'reason' => 'required|string|max:2000',
+            'waive' => 'nullable|boolean',
+            'exception_reason' => 'nullable|string|max:2000',
+            'approved_by' => 'nullable|exists:users,id',
         ]);
 
-        $booking->sendNotification('Booking Cancelled');
+        app(ReservationCancellationService::class)->cancel($booking, $validated, $request->user());
 
-        return back()->with('success', 'Booking cancelled successfully.');
+        return redirect()->route('website.admin.bookings.show', $booking->id)
+            ->with('success', 'Booking cancelled and the cancellation record saved.');
     }
 
     /**
@@ -348,6 +410,26 @@ class BookingController extends Controller
     /**
      * Resend the confirmation email manually.
      */
+    /**
+     * Generate a shareable Paystack payment link for a staff-created booking.
+     */
+    public function paymentLink($id)
+    {
+        $booking = Booking::findOrFail($id);
+
+        $token = Str::random(48);
+        $booking->update([
+            'payment_link_token' => $token,
+            'payment_link_expires_at' => now('Africa/Lagos')->addDays(7),
+            'guarantee_type' => 'payment_link_sent',
+            'guarantee_status' => 'pending',
+        ]);
+
+        $url = route('website.booking.pay-link', $token);
+
+        return back()->with('success', 'Payment link generated (valid 7 days): '.$url);
+    }
+
     public function resendConfirmation($id)
     {
         $booking = Booking::findOrFail($id);

@@ -89,6 +89,9 @@ Route::middleware(['web'])->group(function () {
         Route::post('/booking/draft', 'saveBookingDraft')->name('website.booking.draft')->middleware('throttle:60,1');
         Route::get('/payment/callback', 'verifyPayment')->name('website.payment.callback');
         Route::get('/booking/confirmation/{ref?}', 'confirmation')->name('website.booking.confirmation');
+        Route::get('/booking/confirmation/{ref}/pdf', 'bookingPdf')->name('website.booking.pdf');
+        Route::get('/booking/pay-link/{token}', 'paymentLink')->name('website.booking.pay-link');
+        Route::post('/booking/pay-link/{token}', 'payPaymentLink')->name('website.booking.pay-link.pay')->middleware('throttle:5,60');
         Route::post('/booking/pay/{ref}', 'payNow')->name('website.booking.pay')->middleware('throttle:5,60');
 
         // Meetings Landing Page (Banquet)
@@ -361,6 +364,7 @@ Route::middleware(['web'])->group(function () {
             Route::post('newsletter/subscribers/{subscriber}/toggle', [NewsletterController::class, 'toggleSubscriberStatus'])->name('newsletter.subscribers.toggle')->middleware($p('subscribers', 'update'));
 
             Route::post('/bookings/{id}/confirm', [AdminBookingController::class, 'confirm'])->name('bookings.confirm')->middleware($p('bookings', 'update'));
+            Route::get('/bookings/{id}/cancel', [AdminBookingController::class, 'cancelPreview'])->name('bookings.cancel.preview')->middleware($p('bookings', 'update'));
             Route::post('/bookings/{id}/cancel', [AdminBookingController::class, 'cancel'])->name('bookings.cancel')->middleware($p('bookings', 'update'));
             Route::post('/bookings/{id}/resend', [AdminBookingController::class, 'resendConfirmation'])->name('bookings.resend')->middleware($p('bookings', 'update'));
             Route::post('/bookings/{id}/assign-room', [AdminBookingController::class, 'assignRoom'])->name('bookings.assign-room')->middleware($p('bookings', 'update'));
@@ -368,5 +372,6 @@ Route::middleware(['web'])->group(function () {
             Route::post('/bookings/{id}/change-room-type', [AdminBookingController::class, 'changeRoomType'])->name('bookings.change-room-type')->middleware($p('bookings', 'update'));
             Route::post('/bookings/{id}/move', [AdminBookingController::class, 'moveRoom'])->name('bookings.move')->middleware($p('bookings', 'update'));
             Route::post('/bookings/{id}/mark-paid', [AdminBookingController::class, 'markPaid'])->name('bookings.mark-paid')->middleware($p('bookings', 'update'));
+            Route::post('/bookings/{id}/payment-link', [AdminBookingController::class, 'paymentLink'])->name('bookings.payment-link')->middleware($p('bookings', 'update'));
         });
 });

@@ -47,7 +47,8 @@ class BookingDraftTest extends TestCase
             'adults' => 2,
             'children' => 1,
             'room_type_id' => (string) $this->roomType->id,
-            'payment_method' => 'pay_on_arrival',
+            'payment_method' => 'paystack',
+            'payment_plan' => 'deposit',
         ]);
 
         $response->assertOk()->assertJson(['saved' => true]);
@@ -55,7 +56,8 @@ class BookingDraftTest extends TestCase
         $this->assertSame('John Doe', session('booking_draft.guest_name'));
         $this->assertSame(2, session('booking_draft.adults'));
         $this->assertSame(1, session('booking_draft.children'));
-        $this->assertSame('pay_on_arrival', session('booking_draft.payment_method'));
+        $this->assertSame('paystack', session('booking_draft.payment_method'));
+        $this->assertSame('deposit', session('booking_draft.payment_plan'));
         $this->assertSame($this->roomType->id, session('booking_draft.room_type_id'));
     }
 
@@ -164,7 +166,8 @@ class BookingDraftTest extends TestCase
             'total_amount' => 50000,
             'payment_status' => 'pending',
             'status' => 'pending',
-            'payment_method' => 'pay_on_arrival',
+            'payment_method' => 'paystack',
+            'payment_plan' => 'full',
         ]);
 
         $this->withSession([
