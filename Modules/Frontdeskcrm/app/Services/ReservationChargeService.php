@@ -48,10 +48,15 @@ class ReservationChargeService
     public function postFirstNight(Registration $registration, string $reason, ?int $postedBy = null): ?RegistrationCharge
     {
         $amount = app(CancellationPolicyService::class)->firstNightAmount($registration);
+        $reference = $registration->reservation_code
+            ?? $registration->booking?->booking_reference
+            ?? 'REG-'.$registration->id;
         $description = sprintf(
-            '%s — first night %s (%s to %s)',
+            '%s — first night %s — %s / %s (%s to %s)',
             ucfirst(str_replace('_', ' ', $reason)),
             number_format($amount, 2),
+            $reference,
+            $registration->full_name,
             $registration->check_in?->format('d M Y') ?? '—',
             $registration->check_out?->format('d M Y') ?? '—',
         );
