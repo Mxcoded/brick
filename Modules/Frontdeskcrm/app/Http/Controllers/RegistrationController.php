@@ -664,6 +664,10 @@ class RegistrationController extends Controller
                         'check_in' => $registration->check_in,
                         'check_out' => $registration->check_out,
                         'stay_status' => 'draft_by_guest',
+                        'guarantee_type' => $registration->guarantee_type,
+                        'guarantee_status' => $registration->guarantee_status,
+                        'guarantee_note' => $registration->guarantee_note,
+                        'deposit_amount' => $registration->deposit_amount,
                     ]);
                 }
             }
@@ -2032,6 +2036,14 @@ class RegistrationController extends Controller
                 'total_amount' => $booking->total_amount,
                 'stay_status' => $status,
                 'front_desk_agent' => Auth::user()->name,
+                'cancellation_type' => $booking->cancellation_type ?: 'standard',
+                'cancellation_charge_rule' => $booking->cancellation_charge_rule ?: 'standard',
+                'cancellation_cutoff_hours' => $booking->cancellation_cutoff_hours,
+                'cancellation_terms' => $booking->cancellation_terms,
+                'guarantee_type' => $booking->guarantee_type,
+                'guarantee_status' => $booking->guarantee_status,
+                'guarantee_note' => $booking->guarantee_note,
+                'deposit_amount' => $booking->deposit_amount,
             ]);
 
             if ($status === 'checked_in') {

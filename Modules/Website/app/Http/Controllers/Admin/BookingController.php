@@ -363,6 +363,11 @@ class BookingController extends Controller
                 ->with('info', 'This booking is already cancelled.');
         }
 
+        if (in_array($booking->status, ['checked_in', 'completed'], true)) {
+            return redirect()->route('website.admin.bookings.show', $booking->id)
+                ->with('error', 'Checked-in or completed bookings must be handled through the front desk checkout flow.');
+        }
+
         $policy = app(CancellationPolicyService::class)->evaluate($booking);
         $approvers = User::permission('frontdesk.charges.approve')->orderBy('name')->get(['id', 'name']);
 
@@ -379,6 +384,11 @@ class BookingController extends Controller
         if ($booking->status === 'cancelled') {
             return redirect()->route('website.admin.bookings.show', $booking->id)
                 ->with('info', 'This booking is already cancelled.');
+        }
+
+        if (in_array($booking->status, ['checked_in', 'completed'], true)) {
+            return redirect()->route('website.admin.bookings.show', $booking->id)
+                ->with('error', 'Checked-in or completed bookings must be handled through the front desk checkout flow.');
         }
 
         $validated = $request->validate([

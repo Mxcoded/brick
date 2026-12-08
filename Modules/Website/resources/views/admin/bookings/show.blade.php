@@ -829,7 +829,7 @@
                         </a>
 
                         {{-- Cancel --}}
-                        @if ($booking->status !== 'cancelled')
+                        @if (! in_array($booking->status, ['cancelled', 'checked_in', 'completed'], true))
                             <a href="{{ route('website.admin.bookings.cancel.preview', $booking->id) }}" class="action-btn action-btn-red">
                                 <i class="fas fa-ban"></i>
                                 Cancel Booking
