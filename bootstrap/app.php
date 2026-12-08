@@ -64,6 +64,9 @@ return Application::configure(basePath: __DIR__.'/../')
 
         // Auto log out sessions idle for more than 3 hours
         $schedule->command('auth:logout-idle')->everyThirtyMinutes();
+
+        // Delete scanned ID copies after the configured retention period.
+        $schedule->command('identity:purge-documents')->dailyAt('02:30');
     })
     // ** END OF ADDED BLOCK **
     ->create();

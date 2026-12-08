@@ -73,6 +73,28 @@ class Registration extends Model implements AuditableContract
         'nights_posted',
         'last_audit_date',
         'city_ledger_account_id',
+        'cancellation_type',
+        'cancellation_charge_rule',
+        'cancellation_cutoff_hours',
+        'cancellation_terms',
+        'guarantee_type',
+        'guarantee_status',
+        'guarantee_note',
+        'deposit_amount',
+        'no_show_contact_note',
+        'no_show_contacted_at',
+        'no_show_contacted_by',
+        'no_show_charge_posted_at',
+        'early_departure_charge',
+        'early_departure_waived',
+        'early_departure_note',
+        'early_departure_approved_by',
+        'cancelled_at',
+        'cancelled_by',
+        'cancellation_charge_amount',
+        'cancellation_charge_type',
+        'cancellation_reason',
+        'cancellation_channel',
     ];
 
     protected $casts = [
@@ -89,6 +111,14 @@ class Registration extends Model implements AuditableContract
         'is_group_lead' => 'boolean',
         'nights_posted' => 'integer',
         'last_audit_date' => 'date',
+        'cancellation_cutoff_hours' => 'integer',
+        'deposit_amount' => 'decimal:2',
+        'no_show_contacted_at' => 'datetime',
+        'no_show_charge_posted_at' => 'datetime',
+        'early_departure_charge' => 'decimal:2',
+        'early_departure_waived' => 'boolean',
+        'cancelled_at' => 'datetime',
+        'cancellation_charge_amount' => 'decimal:2',
     ];
 
     protected static function boot()
@@ -195,6 +225,21 @@ class Registration extends Model implements AuditableContract
     public function payments(): HasMany
     {
         return $this->hasMany(RegistrationPayment::class)->latest('payment_date');
+    }
+
+    public function cancellations(): HasMany
+    {
+        return $this->hasMany(ReservationCancellation::class);
+    }
+
+    public function exceptions(): HasMany
+    {
+        return $this->hasMany(ReservationException::class);
+    }
+
+    public function identityDocuments(): HasMany
+    {
+        return $this->hasMany(IdentityDocument::class);
     }
 
     /**

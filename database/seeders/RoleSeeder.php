@@ -68,6 +68,7 @@ class RoleSeeder extends Seeder
             // ──────────────────────────────────────────
             'check_in_guest',
             'check_out_guest',
+            'frontdesk.charges.approve',
 
             // ──────────────────────────────────────────
             // FRONT DESK – CRUD

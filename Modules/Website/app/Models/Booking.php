@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Mail;
 use Modules\Frontdeskcrm\Models\Guest;
 use Modules\Frontdeskcrm\Models\RateCode;
 use Modules\Frontdeskcrm\Models\Registration;
+use Modules\Frontdeskcrm\Models\ReservationCancellation;
+use Modules\Frontdeskcrm\Models\ReservationException;
 use Modules\Website\Emails\BookingCancellation;
 use Modules\Website\Emails\BookingConfirmation;
 use Modules\Website\Emails\BookingStatusUpdate;
@@ -65,6 +67,24 @@ class Booking extends Model implements AuditableContract
         'follow_up_sent_at',
         'identity_consent_at',
         'policy_acknowledged_at',
+        'cancellation_type',
+        'cancellation_charge_rule',
+        'cancellation_cutoff_hours',
+        'cancellation_terms',
+        'payment_plan',
+        'deposit_amount',
+        'deposit_paid_at',
+        'guarantee_type',
+        'guarantee_status',
+        'guarantee_note',
+        'payment_link_token',
+        'payment_link_expires_at',
+        'cancelled_at',
+        'cancelled_by',
+        'cancellation_charge_amount',
+        'cancellation_charge_type',
+        'cancellation_reason',
+        'cancellation_channel',
     ];
 
     protected $casts = [
@@ -78,6 +98,12 @@ class Booking extends Model implements AuditableContract
         'follow_up_sent_at' => 'datetime',
         'identity_consent_at' => 'datetime',
         'policy_acknowledged_at' => 'datetime',
+        'cancellation_cutoff_hours' => 'integer',
+        'deposit_amount' => 'decimal:2',
+        'deposit_paid_at' => 'datetime',
+        'payment_link_expires_at' => 'datetime',
+        'cancelled_at' => 'datetime',
+        'cancellation_charge_amount' => 'decimal:2',
         'deleted_at' => 'datetime',
     ];
 
@@ -196,6 +222,26 @@ class Booking extends Model implements AuditableContract
     {
         // Links 'guest_profile_id' in bookings table to 'id' in guests table
         return $this->belongsTo(Guest::class, 'guest_profile_id');
+    }
+
+    public function registration()
+    {
+        return $this->hasOne(Registration::class, 'booking_id');
+    }
+
+    public function cancellations()
+    {
+        return $this->hasMany(ReservationCancellation::class);
+    }
+
+    public function exceptions()
+    {
+        return $this->hasMany(ReservationException::class);
+    }
+
+    public function latestCancellation()
+    {
+        return $this->hasOne(ReservationCancellation::class)->latestOfMany('cancelled_at');
     }
 
     /**

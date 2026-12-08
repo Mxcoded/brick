@@ -12,6 +12,8 @@ class RateCode extends Model
         'min_los', 'max_los', 'closed_to_arrival', 'closed_to_departure',
         'apply_weekdays', 'apply_weekends', 'is_active',
         'valid_from', 'valid_to', 'sort_order',
+        'cancellation_type', 'cancellation_charge_rule',
+        'cancellation_cutoff_hours', 'cancellation_terms',
     ];
 
     protected $casts = [
@@ -26,6 +28,7 @@ class RateCode extends Model
         'valid_from' => 'date',
         'valid_to' => 'date',
         'sort_order' => 'integer',
+        'cancellation_cutoff_hours' => 'integer',
     ];
 
     public function calendar(): HasMany
