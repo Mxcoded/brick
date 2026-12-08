@@ -127,14 +127,21 @@ class PaystackGateway implements PaymentGatewayInterface
             return;
         }
 
-        $isGroupPayment = str_starts_with($reference, 'GRP');
+        $metadata = is_array($data['metadata'] ?? null) ? $data['metadata'] : [];
+
+        $isGroupPayment = str_starts_with($reference, 'GRP')
+            || ! empty($metadata['booking_group_id'])
+            || ! empty($metadata['booking_ids']);
 
         if ($isGroupPayment) {
-            $bookings = Booking::where('booking_group_id', $reference)
+            $groupId = $metadata['booking_group_id']
+                ?? (str_starts_with($reference, 'GRP') ? preg_replace('/-BAL-.*$/', '', $reference) : $reference);
+
+            $bookings = Booking::where('booking_group_id', $groupId)
                 ->where('payment_status', '!=', 'paid')
                 ->get();
 
-            $plan = $data['metadata']['payment_plan'] ?? $bookings->first()->payment_plan ?? 'full';
+            $plan = $metadata['payment_plan'] ?? $bookings->first()->payment_plan ?? 'full';
             $paidAmount = (float) (($data['amount'] ?? 0) / 100);
 
             foreach ($bookings as $booking) {
@@ -145,8 +152,14 @@ class PaystackGateway implements PaymentGatewayInterface
                 ->where('payment_status', '!=', 'paid')
                 ->first();
 
+            if (! $booking && ! empty($metadata['booking_id'])) {
+                $booking = Booking::where('id', $metadata['booking_id'])
+                    ->where('payment_status', '!=', 'paid')
+                    ->first();
+            }
+
             if ($booking) {
-                $plan = $data['metadata']['payment_plan'] ?? $booking->payment_plan ?? 'full';
+                $plan = $metadata['payment_plan'] ?? $booking->payment_plan ?? 'full';
                 $paidAmount = (float) (($data['amount'] ?? 0) / 100);
                 $this->markBookingPaid($booking, $channel, $plan, false, $paidAmount);
             }

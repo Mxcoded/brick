@@ -775,8 +775,14 @@ class WebsiteController extends Controller
         $primaryBooking = $bookings[0];
 
         try {
-            // Generate a unique reference for the group payment
+            $plan = $paymentPlan ?? $primaryBooking->payment_plan ?? 'full';
+
+            // Paystack rejects a reference that has already been charged. Balance
+            // payments therefore use a unique suffix and are resolved by metadata.
             $paymentRef = $primaryBooking->booking_group_id ?? $primaryBooking->booking_reference;
+            if ((float) $primaryBooking->amount_paid > 0) {
+                $paymentRef .= '-BAL-'.Str::upper(Str::random(8));
+            }
 
             $result = app(PaymentGatewayManager::class)->driver()->initialize(
                 $primaryBooking->guest_email,
@@ -786,7 +792,7 @@ class WebsiteController extends Controller
                 [
                     'booking_ids' => array_map(fn ($b) => $b->id, $bookings),
                     'booking_group_id' => $primaryBooking->booking_group_id,
-                    'payment_plan' => $paymentPlan ?? $primaryBooking->payment_plan ?? 'full',
+                    'payment_plan' => $plan,
                     'custom_fields' => [
                         ['display_name' => 'Guest Name', 'variable_name' => 'guest_name', 'value' => $primaryBooking->guest_name],
                         ['display_name' => 'Rooms', 'variable_name' => 'rooms_count', 'value' => count($bookings)],
@@ -1586,14 +1592,24 @@ class WebsiteController extends Controller
     private function initializePaystack(Booking $booking, ?float $amount = null, ?string $paymentPlan = null)
     {
         try {
+            $plan = $paymentPlan ?? $booking->payment_plan ?? 'full';
+
+            // The original deposit uses the booking reference. A balance payment
+            // must use a fresh Paystack reference or Paystack rejects it as duplicate.
+            $paymentRef = $booking->booking_reference;
+            if ((float) ($booking->amount_paid ?? 0) > 0) {
+                $paymentRef .= '-BAL-'.Str::upper(Str::random(8));
+            }
+
             $result = app(PaymentGatewayManager::class)->driver()->initialize(
                 $booking->guest_email,
                 $amount ?? (float) $booking->total_amount,
-                $booking->booking_reference, // Use our Ref as Paystack Ref
+                $paymentRef,
                 route('website.payment.callback'),
                 [
                     'booking_id' => $booking->id,
-                    'payment_plan' => $paymentPlan ?? $booking->payment_plan ?? 'full',
+                    'booking_reference' => $booking->booking_reference,
+                    'payment_plan' => $plan,
                     'custom_fields' => [
                         ['display_name' => 'Guest Name', 'variable_name' => 'guest_name', 'value' => $booking->guest_name],
                         ['display_name' => 'Booking Ref', 'variable_name' => 'booking_ref', 'value' => $booking->booking_reference],
@@ -1623,7 +1639,11 @@ class WebsiteController extends Controller
         $booking = Booking::with('addons')->where('booking_reference', $ref)->firstOrFail();
 
         $canPay = session('just_booked_ref') === $ref
-            || (Auth::check() && $booking->user_id === Auth::id());
+            || ($booking->booking_group_id && session('just_booked_group') === $booking->booking_group_id)
+            || (Auth::check() && (
+                $booking->user_id === Auth::id()
+                || $booking->guest_email === Auth::user()->email
+            ));
 
         if (! $canPay) {
             abort(403, 'Access denied.');
@@ -1730,18 +1750,27 @@ class WebsiteController extends Controller
             $result = app(PaymentGatewayManager::class)->driver()->verify($reference);
 
             if ($result['status'] && $result['data']['status'] === 'success') {
-                // Check if this is a group payment (reference starts with GRP)
-                $isGroupPayment = str_starts_with($reference, 'GRP');
+                $metadata = is_array($result['data']['metadata'] ?? null)
+                    ? $result['data']['metadata']
+                    : [];
+
+                // Group references start with GRP. Balance payments append a
+                // unique suffix, so the authoritative group id comes from metadata.
+                $isGroupPayment = str_starts_with($reference, 'GRP')
+                    || ! empty($metadata['booking_group_id'])
+                    || ! empty($metadata['booking_ids']);
 
                 if ($isGroupPayment) {
-                    // Update all bookings in the group
-                    $bookings = Booking::where('booking_group_id', $reference)->get();
+                    $groupId = $metadata['booking_group_id']
+                        ?? (str_starts_with($reference, 'GRP') ? preg_replace('/-BAL-.*$/', '', $reference) : $reference);
+
+                    $bookings = Booking::where('booking_group_id', $groupId)->get();
 
                     if ($bookings->isEmpty()) {
                         return redirect()->route('website.booking')->with('error', 'Booking not found.');
                     }
 
-                    $plan = $result['data']['metadata']['payment_plan'] ?? $bookings->first()->payment_plan ?? 'full';
+                    $plan = $metadata['payment_plan'] ?? $bookings->first()->payment_plan ?? 'full';
                     $paidAmount = (float) (($result['data']['amount'] ?? 0) / 100);
 
                     foreach ($bookings as $booking) {
@@ -1751,16 +1780,21 @@ class WebsiteController extends Controller
 
                     $primaryBooking = $bookings->first();
                     session()->put('just_booked_ref', $primaryBooking->booking_reference);
-                    session()->put('just_booked_group', $reference);
+                    session()->put('just_booked_group', $groupId);
 
                     return redirect()->route('website.booking.confirmation', $primaryBooking->booking_reference)
                         ->with('success', 'Payment successful! All '.$bookings->count().' rooms are confirmed.');
                 } else {
-                    // Single booking payment
+                    // Single booking payment. Balance references carry a suffix,
+                    // so fall back to the booking id in Paystack metadata.
                     $booking = Booking::where('booking_reference', $reference)->first();
 
+                    if (! $booking && ! empty($metadata['booking_id'])) {
+                        $booking = Booking::find($metadata['booking_id']);
+                    }
+
                     if ($booking) {
-                        $plan = $result['data']['metadata']['payment_plan'] ?? $booking->payment_plan ?? 'full';
+                        $plan = $metadata['payment_plan'] ?? $booking->payment_plan ?? 'full';
                         $paidAmount = (float) (($result['data']['amount'] ?? 0) / 100);
                         $this->applyVerifiedPayment($booking, $paidAmount, $plan);
 

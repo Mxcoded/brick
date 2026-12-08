@@ -696,6 +696,66 @@ class BookingPaymentFlowTest extends TestCase
         });
     }
 
+    public function test_pay_balance_uses_a_fresh_reference_and_settles_the_booking(): void
+    {
+        Mail::fake();
+        $roomType = $this->makeAvailableRoomType(20000);
+        $booking = $this->makePendingBooking('BK-BAL-'.substr(uniqid(), -6), 40000, null, $roomType);
+        $booking->update([
+            'total_amount' => 40000,
+            'amount_paid' => 10000,
+            'payment_status' => 'partial',
+            'payment_plan' => 'deposit',
+            'deposit_amount' => 10000,
+            'guarantee_type' => 'deposit_paid',
+            'guarantee_status' => 'confirmed',
+        ]);
+        session(['just_booked_ref' => $booking->booking_reference]);
+
+        $paymentReference = null;
+        Http::fake([
+            'api.paystack.co/transaction/initialize' => function ($request) use (&$paymentReference) {
+                $paymentReference = $request->data()['reference'];
+
+                return Http::response([
+                    'status' => true,
+                    'data' => ['authorization_url' => 'https://checkout.paystack.com/balance'],
+                ], 200);
+            },
+            'api.paystack.co/transaction/verify/*' => Http::response([
+                'status' => true,
+                'data' => [
+                    'status' => 'success',
+                    'amount' => 3000000,
+                    'metadata' => [
+                        'booking_id' => $booking->id,
+                        'booking_reference' => $booking->booking_reference,
+                        'payment_plan' => 'balance',
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $this->post(route('website.booking.pay', $booking->booking_reference))
+            ->assertRedirect('https://checkout.paystack.com/balance');
+
+        $this->assertNotNull($paymentReference);
+        $this->assertNotSame($booking->booking_reference, $paymentReference);
+        $this->assertStringStartsWith($booking->booking_reference.'-BAL-', $paymentReference);
+
+        Http::assertSent(function ($request) {
+            return str_contains($request->url(), 'api.paystack.co/transaction/initialize')
+                && (int) $request['amount'] === 3000000;
+        });
+
+        $this->get(route('website.payment.callback', ['reference' => $paymentReference]))
+            ->assertRedirect(route('website.booking.confirmation', $booking->booking_reference));
+
+        $booking->refresh();
+        $this->assertSame('paid', $booking->payment_status);
+        $this->assertSame(40000.0, (float) $booking->amount_paid);
+    }
+
     public function test_pay_now_reinitializes_paystack_for_pending_grouped_booking(): void
     {
         Mail::fake();
