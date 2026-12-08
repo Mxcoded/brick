@@ -144,6 +144,13 @@ The retention command is scheduled daily at 02:30 in `bootstrap/app.php`. Ensure
 
 Run `php artisan queue:restart` after deploy so confirmation emails use the new templates.
 
+## Known limitations / decisions
+
+- Paystack payment links are generated from admin bookings (phone/WhatsApp reservations). Walk-in registrations capture the guarantee field and can record payments at the front desk; a separate registration-level Paystack link is not included yet.
+- ID number encryption is proposed below but intentionally not applied.
+- The retention command must be dry-run and approved before it is run against production.
+
+
 ## ID number encryption proposal (not applied)
 
 Recommended staged approach:
