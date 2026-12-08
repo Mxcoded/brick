@@ -91,7 +91,7 @@ class CancellationPolicyTest extends TestCase
     public function late_cancellation_charges_the_first_night(): void
     {
         $registration = $this->registration([
-            'check_in' => now('Africa/Lagos')->addDay()->startOfDay(),
+            'check_in' => now('Africa/Lagos')->subDay()->startOfDay(),
         ]);
 
         $policy = app(CancellationPolicyService::class)->evaluate($registration);
@@ -132,7 +132,7 @@ class CancellationPolicyTest extends TestCase
         flush_site_settings();
 
         $registration = $this->registration([
-            'check_in' => now('Africa/Lagos')->addDay()->startOfDay(),
+            'check_in' => now('Africa/Lagos')->subDay()->startOfDay(),
         ]);
 
         $policy = app(CancellationPolicyService::class)->evaluate($registration);
@@ -147,7 +147,7 @@ class CancellationPolicyTest extends TestCase
     public function cancellation_is_logged_and_the_charge_is_posted(): void
     {
         $registration = $this->registration([
-            'check_in' => now('Africa/Lagos')->addDay()->startOfDay(),
+            'check_in' => now('Africa/Lagos')->subDay()->startOfDay(),
         ]);
 
         $log = app(ReservationCancellationService::class)->cancel($registration, [
@@ -171,7 +171,7 @@ class CancellationPolicyTest extends TestCase
     public function a_waived_charge_requires_an_authorised_approver_and_keeps_an_exception(): void
     {
         $registration = $this->registration([
-            'check_in' => now('Africa/Lagos')->addDay()->startOfDay(),
+            'check_in' => now('Africa/Lagos')->subDay()->startOfDay(),
         ]);
         $manager = User::factory()->create(['type' => 'staff', 'status' => 'active']);
         $manager->givePermissionTo('frontdesk.charges.approve');
@@ -198,7 +198,7 @@ class CancellationPolicyTest extends TestCase
     public function waiver_without_approver_is_rejected(): void
     {
         $registration = $this->registration([
-            'check_in' => now('Africa/Lagos')->addDay()->startOfDay(),
+            'check_in' => now('Africa/Lagos')->subDay()->startOfDay(),
         ]);
 
         $this->expectException(ValidationException::class);
