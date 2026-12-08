@@ -31,7 +31,7 @@ Rate codes carry cancellation terms. The terms are copied to the booking at crea
 - Public bookings must pay online through Paystack.
 - Payment plans: guarantee deposit (default one night) or full amount.
 - Deposit rules: `one_night`, `percentage`, `fixed` via `deposit_rule_type` and `deposit_rule_value`.
-- Staff-created bookings capture guarantee type: deposit paid, payment link sent, corporate credit, or other with a note.
+- Staff-created bookings capture guarantee type: deposit paid, payment link sent, corporate credit, card authorisation, or other with a note.
 - Staff can generate a seven-day Paystack payment link from the booking screen.
 
 ### Confirmation

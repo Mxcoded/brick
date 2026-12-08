@@ -604,7 +604,7 @@ class RegistrationController extends Controller
                 'payment_status' => $bookingData['payment_status'] ?? null,
                 'payment_method' => $bookingData['payment_method'] ?? null,
                 'guarantee_type' => $validated['guarantee_type'] ?? 'other',
-                'guarantee_status' => in_array(($validated['guarantee_type'] ?? 'other'), ['deposit_paid', 'corporate_credit'], true) ? 'confirmed' : 'pending',
+                'guarantee_status' => in_array(($validated['guarantee_type'] ?? 'other'), ['deposit_paid', 'corporate_credit', 'card_authorisation'], true) ? 'confirmed' : 'pending',
                 'guarantee_note' => $validated['guarantee_note'] ?? 'Walk-in guest present at check-in.',
                 'deposit_amount' => $validated['deposit_amount'] ?? 0,
 

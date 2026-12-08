@@ -81,7 +81,7 @@ class BookingController extends Controller
             'children' => 'nullable|integer|min:0',
             'payment_status' => 'required|in:pending,paid,failed,partial',
             'status' => 'required|in:pending,confirmed,cancelled',
-            'guarantee_type' => 'required|in:deposit_paid,payment_link_sent,corporate_credit,other',
+            'guarantee_type' => 'required|in:deposit_paid,payment_link_sent,corporate_credit,card_authorisation,other',
             'guarantee_note' => 'nullable|string|max:2000',
             'deposit_amount' => 'nullable|numeric|min:0',
             'admin_notes' => 'nullable|string',
@@ -113,7 +113,7 @@ class BookingController extends Controller
 
         // 3. Create Booking
         $depositAmount = (float) ($validated['deposit_amount'] ?? 0);
-        $guaranteeStatus = in_array($validated['guarantee_type'], ['deposit_paid', 'corporate_credit'], true)
+        $guaranteeStatus = in_array($validated['guarantee_type'], ['deposit_paid', 'corporate_credit', 'card_authorisation'], true)
             ? 'confirmed'
             : 'pending';
         $amountPaid = $validated['guarantee_type'] === 'deposit_paid' && $depositAmount > 0
@@ -190,7 +190,7 @@ class BookingController extends Controller
             'adults' => 'required|integer|min:1|max:10',
             'children' => 'nullable|integer|min:0|max:10',
             'status' => 'required|in:pending,confirmed,cancelled,checked_in,completed',
-            'guarantee_type' => 'nullable|in:deposit_paid,payment_link_sent,corporate_credit,other',
+            'guarantee_type' => 'nullable|in:deposit_paid,payment_link_sent,corporate_credit,card_authorisation,other',
             'guarantee_note' => 'nullable|string|max:2000',
             'deposit_amount' => 'nullable|numeric|min:0',
             'special_requests' => 'nullable|string',

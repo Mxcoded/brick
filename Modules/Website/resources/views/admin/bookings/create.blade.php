@@ -90,6 +90,7 @@
                                 <option value="deposit_paid" @selected(old('guarantee_type') === 'deposit_paid')>Deposit paid</option>
                                 <option value="payment_link_sent" @selected(old('guarantee_type') === 'payment_link_sent')>Payment link sent</option>
                                 <option value="corporate_credit" @selected(old('guarantee_type') === 'corporate_credit')>Corporate credit</option>
+                                <option value="card_authorisation" @selected(old('guarantee_type') === 'card_authorisation')>Card authorisation</option>
                                 <option value="other" @selected(old('guarantee_type') === 'other')>Other</option>
                             </select>
                         </div>
