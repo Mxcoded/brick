@@ -437,18 +437,20 @@ $checkoutConfirmMsg = $isGroupLead
                                    class="btn btn-outline-info">
                                     <i class="fas fa-receipt me-1"></i> Folios
                                 </a>
+                                @if (in_array($registration->stay_status, ['reserved', 'draft_by_guest'], true))
+                                    <a href="{{ route('frontdesk.registrations.cancel.preview', $registration) }}"
+                                       class="btn btn-outline-danger">
+                                        <i class="fas fa-ban me-1"></i> Cancel Reservation
+                                    </a>
+                                @endif
                                 <button type="button" class="btn btn-success text-white" data-bs-toggle="modal"
                                     data-bs-target="#paymentModal">
                                     <i class="fas fa-money-bill-wave me-1"></i> Record a Payment
                                 </button>
-                                <form action="{{ route('frontdesk.registrations.checkout', $registration) }}"
-                                    method="POST" class="d-inline"
-                                    onsubmit="return confirm('{{ $checkoutConfirmMsg }}');">
-                                    @csrf
-                                    <button type="submit" class="btn btn-danger">
-                                        <i class="fas fa-sign-out-alt me-1"></i> Check Out
-                                    </button>
-                                </form>
+                                <a href="{{ route('frontdesk.registrations.checkout.preview', $registration) }}"
+                                    class="btn btn-danger">
+                                    <i class="fas fa-sign-out-alt me-1"></i> Check Out
+                                </a>
                             </div>
                         @endif
                     </div>
@@ -525,16 +527,10 @@ $checkoutConfirmMsg = $isGroupLead
                                                 </td>
                                                 <td class="align-middle text-end pe-4">
                                                     @if ($member->stay_status == 'checked_in')
-                                                        <form
-                                                            action="{{ route('frontdesk.registrations.checkout', $member) }}"
-                                                            method="POST" class="d-inline"
-                                                            onsubmit="return confirm('Check out this guest?');">
-                                                            @csrf
-                                                            <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                                title="Check Out">
-                                                                <i class="fas fa-sign-out-alt"></i>
-                                                            </button>
-                                                        </form>
+                                                        <a href="{{ route('frontdesk.registrations.checkout.preview', $member) }}"
+                                                            class="btn btn-sm btn-outline-danger" title="Check Out">
+                                                            <i class="fas fa-sign-out-alt"></i>
+                                                        </a>
                                                     @elseif($member->stay_status == 'draft_by_guest')
                                                         {{-- NEW: Finalize Late Arrival --}}
                                                         <a href="{{ route('frontdesk.registrations.finalize.form', $member) }}"
@@ -677,6 +673,30 @@ $checkoutConfirmMsg = $isGroupLead
                                     <span>{{ $registration->emergency_contact ?? $registration->guest?->emergency_contact ?? 'N/A' }}</span>
                                 </li>
                             </ul>
+                        </div>
+
+                        {{-- Identity Documents --}}
+                        <div class="mb-3 pb-3 border-bottom">
+                            <small class="text-muted text-uppercase fw-bold">Identity documents</small>
+                            <form action="{{ route('frontdesk.registrations.identity-documents.store', $registration) }}"
+                                method="POST" enctype="multipart/form-data" class="mt-2">
+                                @csrf
+                                <div class="input-group input-group-sm">
+                                    <input type="file" name="id_document" class="form-control" accept=".jpg,.jpeg,.png,.pdf" required>
+                                    <button class="btn btn-outline-secondary" type="submit">Upload</button>
+                                </div>
+                                <div class="form-text">JPG, PNG or PDF, max 5 MB. Deleted after the retention period.</div>
+                            </form>
+                            @forelse ($registration->identityDocuments->whereNull('deleted_at') as $document)
+                                <div class="d-flex justify-content-between align-items-center small mt-2">
+                                    <a href="{{ route('frontdesk.registrations.identity-documents.download', [$registration, $document]) }}">
+                                        <i class="fas fa-paperclip me-1"></i>{{ $document->original_name }}
+                                    </a>
+                                    <span class="text-muted">{{ $document->uploaded_at?->format('d M Y') }}</span>
+                                </div>
+                            @empty
+                                <div class="small text-muted mt-2">No scanned ID uploaded.</div>
+                            @endforelse
                         </div>
 
                         {{-- Guest History --}}

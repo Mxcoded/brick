@@ -106,13 +106,19 @@ Route::prefix('frontdesk')
             // Generates a printable PDF of a registration.
             Route::get('/{registration}/print', [RegistrationController::class, 'print'])->name('print');
             // ** ADD THIS NEW ROUTE FOR CHECKOUT **
+            Route::get('/{registration}/checkout', [RegistrationController::class, 'checkoutPreview'])->name('checkout.preview');
             Route::post('/{registration}/checkout', [RegistrationController::class, 'checkout'])->name('checkout');
+            // Cancellation review and confirmation for reserved stays
+            Route::get('/{registration}/cancel', [RegistrationController::class, 'cancelPreview'])->name('cancel.preview');
+            Route::post('/{registration}/cancel', [RegistrationController::class, 'cancel'])->name('cancel');
             // --- NO-SHOW ROUTE ---
             Route::post('/{registration}/no-show', [RegistrationController::class, 'markNoShow'])->name('no-show');
 
             // --- REOPEN ROUTE (From No-Show or Checked-Out) ---
             Route::post('/{registration}/reopen', [RegistrationController::class, 'reopen'])->name('reopen');
             Route::post('/{registration}/post-charge', [RegistrationController::class, 'postCharge'])->name('post-charge');
+            Route::post('/{registration}/identity-documents', [RegistrationController::class, 'uploadIdentityDocument'])->name('identity-documents.store');
+            Route::get('/{registration}/identity-documents/{document}', [RegistrationController::class, 'downloadIdentityDocument'])->name('identity-documents.download');
 
             // --- NEW "DELETE DRAFT" ROUTE (Feature) ---
             Route::delete('/{registration}', [RegistrationController::class, 'destroy'])->name('destroy');
@@ -176,6 +182,7 @@ Route::prefix('frontdesk')
             Route::get('/', [NightAuditController::class, 'index'])->name('index');
             Route::post('/run', [NightAuditController::class, 'run'])->name('run');
             Route::get('/preview', [NightAuditController::class, 'preview'])->name('preview');
+            Route::get('/arrivals', [NightAuditController::class, 'arrivals'])->name('arrivals');
             Route::get('/{nightAuditLog}', [NightAuditController::class, 'show'])->name('show');
         });
 

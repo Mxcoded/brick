@@ -2,10 +2,12 @@
 
 namespace Modules\Frontdeskcrm\Http\Controllers;
 
+use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -19,10 +21,15 @@ use Modules\Frontdeskcrm\Http\Requests\StoreRegistrationRequest;
 use Modules\Frontdeskcrm\Models\BookingSource;
 use Modules\Frontdeskcrm\Models\Guest;
 use Modules\Frontdeskcrm\Models\GuestType;
+use Modules\Frontdeskcrm\Models\IdentityDocument;
 use Modules\Frontdeskcrm\Models\Registration;
 use Modules\Frontdeskcrm\Models\RegistrationCharge;
+use Modules\Frontdeskcrm\Models\ReservationException;
 use Modules\Frontdeskcrm\Rules\ValidPhoneNumber;
+use Modules\Frontdeskcrm\Services\CancellationPolicyService;
 use Modules\Frontdeskcrm\Services\FolioService;
+use Modules\Frontdeskcrm\Services\ReservationCancellationService;
+use Modules\Frontdeskcrm\Services\ReservationChargeService;
 use Modules\Website\Models\Booking;
 use Modules\Website\Models\Refund;
 use Modules\Website\Models\Room;
@@ -596,6 +603,10 @@ class RegistrationController extends Controller
                 'total_amount' => $bookingData['total_amount'] ?? ($roomRate ? $roomRate * $noOfNights : null),
                 'payment_status' => $bookingData['payment_status'] ?? null,
                 'payment_method' => $bookingData['payment_method'] ?? null,
+                'guarantee_type' => $validated['guarantee_type'] ?? 'other',
+                'guarantee_status' => in_array(($validated['guarantee_type'] ?? 'other'), ['deposit_paid', 'corporate_credit'], true) ? 'confirmed' : 'pending',
+                'guarantee_note' => $validated['guarantee_note'] ?? 'Walk-in guest present at check-in.',
+                'deposit_amount' => $validated['deposit_amount'] ?? 0,
 
                 // Policies
                 'agreed_to_policies' => true,
@@ -1294,90 +1305,60 @@ class RegistrationController extends Controller
      */
     public function markNoShow(Request $request, Registration $registration)
     {
-        // 1. Validate registration can be marked as no-show
         $allowedStatuses = ['draft_by_guest', 'reserved'];
         if (! in_array($registration->stay_status, $allowedStatuses)) {
             return back()->with('error', 'Only pending or reserved registrations can be marked as No-Show. Current status: '.ucfirst(str_replace('_', ' ', $registration->stay_status)));
         }
 
-        // 2. Check if checkout date has passed (actual no-show scenario)
-        $today = now()->startOfDay();
-        $checkInDate = Carbon::parse($registration->check_in)->startOfDay();
+        $validated = $request->validate([
+            'contact_note' => 'required|string|min:5|max:2000',
+        ]);
 
-        // Allow marking as no-show if:
-        // - Today is past check-in date (they didn't show up)
-        // - OR manually triggered by agent for valid reasons
-        $isLateNoShow = $today->gt($checkInDate);
+        $service = app(ReservationCancellationService::class);
+        $actor = $request->user();
+        $isLateNoShow = now()->startOfDay()->gt(Carbon::parse($registration->check_in)->startOfDay());
 
-        return DB::transaction(function () use ($registration, $isLateNoShow) {
-            $guestName = $registration->full_name;
-            $isGroupLead = $registration->is_group_lead;
+        $service->markNoShow($registration, $validated['contact_note'], $actor, 'night_audit');
+        $registration->update(['finalized_by_agent_id' => $actor?->id]);
 
-            // 3. Release room unit if assigned
-            if ($registration->room_unit_id) {
-                RoomUnit::where('id', $registration->room_unit_id)->update(['status' => 'available']);
+        $membersMarked = 0;
+        if ($registration->is_group_lead) {
+            $children = Registration::where('parent_registration_id', $registration->id)
+                ->whereIn('stay_status', ['draft_by_guest', 'reserved'])
+                ->get();
+
+            foreach ($children as $child) {
+                $service->markNoShow($child, $validated['contact_note'], $actor, 'night_audit');
+                $membersMarked++;
             }
+        }
 
-            // 4. Update registration status (clear room assignment)
-            $registration->update([
-                'stay_status' => 'no_show',
-                'room_unit_id' => null,
-                'checked_in_at' => null,
-                'finalized_by_agent_id' => Auth::id(),
-            ]);
+        Log::info('Registration marked as No-Show', [
+            'registration_id' => $registration->id,
+            'guest_name' => $registration->full_name,
+            'is_group_lead' => $registration->is_group_lead,
+            'members_affected' => $membersMarked,
+            'marked_by' => $actor?->id,
+            'is_late_no_show' => $isLateNoShow,
+            'contact_note' => $validated['contact_note'],
+        ]);
 
-            // 5. Handle group members if this is a group lead
-            $membersMarked = 0;
-            if ($isGroupLead) {
-                $children = Registration::where('parent_registration_id', $registration->id)
-                    ->whereIn('stay_status', ['draft_by_guest', 'reserved'])
-                    ->get();
+        $message = "{$registration->full_name} has been marked as No-Show and the first-night charge was posted.";
+        if ($membersMarked > 0) {
+            $message .= " {$membersMarked} group member(s) were also marked as No-Show.";
+        }
+        if ($isLateNoShow) {
+            $message .= ' (Late arrival - check-in date was '.Carbon::parse($registration->check_in)->format('M d, Y').')';
+        }
 
-                foreach ($children as $child) {
-                    if ($child->room_unit_id) {
-                        RoomUnit::where('id', $child->room_unit_id)->update(['status' => 'available']);
-                    }
-                    $child->update([
-                        'stay_status' => 'no_show',
-                        'room_unit_id' => null,
-                        'checked_in_at' => null,
-                    ]);
-                    $membersMarked++;
-                }
-            }
+        try {
+            $this->sendNotification($registration);
+        } catch (\Exception $e) {
+            Log::warning('Failed to send no-show notification', ['error' => $e->getMessage()]);
+        }
 
-            // 5. Sync booking status back to Website module
-            $this->syncBookingStatus($registration);
-
-            // 6. Log the action
-            Log::info('Registration marked as No-Show', [
-                'registration_id' => $registration->id,
-                'guest_name' => $guestName,
-                'is_group_lead' => $isGroupLead,
-                'members_affected' => $membersMarked,
-                'marked_by' => Auth::id(),
-                'is_late_no_show' => $isLateNoShow,
-            ]);
-
-            // 7. Build success message
-            $message = "{$guestName} has been marked as No-Show.";
-            if ($membersMarked > 0) {
-                $message .= " {$membersMarked} group member(s) were also marked as No-Show.";
-            }
-            if ($isLateNoShow) {
-                $message .= ' (Late arrival - check-in date was '.Carbon::parse($registration->check_in)->format('M d, Y').')';
-            }
-
-            // 8. Send notification email (if configured)
-            try {
-                $this->sendNotification($registration);
-            } catch (\Exception $e) {
-                Log::warning('Failed to send no-show notification', ['error' => $e->getMessage()]);
-            }
-
-            return redirect()->route('frontdesk.registrations.index')
-                ->with('success', $message);
-        });
+        return redirect()->route('frontdesk.registrations.index')
+            ->with('success', $message);
     }
 
     /**
@@ -1510,49 +1491,120 @@ class RegistrationController extends Controller
     }
 
     /**
-     * Manually check a guest out (works for both lead and members).
-     * Now handles Early Departure (Truncating dates) and Audit Trail.
+     * Show the early-departure charge before the agent confirms checkout.
      */
-    public function checkout(Registration $registration)
+    public function checkoutPreview(Registration $registration)
     {
         if ($registration->stay_status !== 'checked_in') {
             return back()->with('error', 'This guest is not currently checked-in.');
         }
 
+        $policy = app(CancellationPolicyService::class);
+        $remainingCharge = $policy->remainingNightsAmount($registration);
+        $remainingNights = max(0, (int) now('Africa/Lagos')->startOfDay()->diffInDays($registration->check_out->copy()->startOfDay()));
+        $approvers = User::permission('frontdesk.charges.approve')->orderBy('name')->get(['id', 'name']);
+        $isEarly = now('Africa/Lagos')->startOfDay()->lt($registration->check_out->copy()->startOfDay());
+
+        return view('frontdeskcrm::registrations.checkout', compact(
+            'registration', 'remainingCharge', 'remainingNights', 'approvers', 'isEarly'
+        ));
+    }
+
+    /**
+     * Manually check a guest out (works for both lead and members).
+     * Handles early departure charges, waivers and audit trails.
+     */
+    public function checkout(Request $request, Registration $registration)
+    {
+        if ($registration->stay_status !== 'checked_in') {
+            return back()->with('error', 'This guest is not currently checked-in.');
+        }
+
+        $validated = $request->validate([
+            'early_departure_action' => 'nullable|in:apply,waive',
+            'early_departure_note' => 'nullable|string|max:2000',
+            'approved_by' => 'nullable|exists:users,id',
+        ]);
+
         // 1. Capture Current Time & Agent
-        $now = now();
+        $now = now('Africa/Lagos');
         $updates = [
             'stay_status' => 'checked_out',
             'actual_checkout_at' => $now,
             'checked_out_by_agent_id' => Auth::id(),
         ];
 
-        // 2. HANDLE EARLY CHECKOUT (Truncate stay)
-        // Use startOfDay() to compare dates without the interference of current time
-        if ($now->startOfDay()->lt($registration->check_out->startOfDay())) {
-            $newCheckOutDate = $now;
-            $nights = $registration->check_in->diffInDays($newCheckOutDate);
+        $policy = app(CancellationPolicyService::class);
+        $chargeService = app(ReservationChargeService::class);
+        $isEarly = $now->copy()->startOfDay()->lt($registration->check_out->copy()->startOfDay());
+        $earlyCharge = $isEarly ? $policy->remainingNightsAmount($registration) : 0.0;
+        $action = $validated['early_departure_action'] ?? 'apply';
+        $waived = false;
+        $approver = null;
+
+        if ($isEarly && $action === 'waive' && $earlyCharge > 0) {
+            $note = trim((string) ($validated['early_departure_note'] ?? ''));
+            if ($note === '') {
+                return back()->withInput()->withErrors([
+                    'early_departure_note' => 'A note is required when waiving the early-departure charge.',
+                ]);
+            }
+
+            $approver = User::find($validated['approved_by'] ?? null);
+            if (! $approver || ! $approver->can('frontdesk.charges.approve')) {
+                return back()->withInput()->withErrors([
+                    'approved_by' => 'Select an authorised manager to approve this waiver.',
+                ]);
+            }
+
+            ReservationException::create([
+                'subject_type' => $registration::class,
+                'subject_id' => $registration->id,
+                'registration_id' => $registration->id,
+                'booking_id' => $registration->booking_id,
+                'exception_type' => 'early_departure_charge_waived',
+                'original_charge' => $earlyCharge,
+                'approved_charge' => 0,
+                'reason' => $note,
+                'approved_by' => $approver->id,
+                'approved_at' => $now,
+                'metadata' => ['remaining_nights' => max(0, (int) $now->copy()->startOfDay()->diffInDays($registration->check_out->copy()->startOfDay()))],
+            ]);
+
+            $waived = true;
+            $earlyCharge = 0.0;
+        }
+
+        if ($isEarly && ! $waived && $earlyCharge > 0) {
+            $chargeService->postEarlyDeparture($registration, $earlyCharge, Auth::id());
+        }
+
+        // 2. HANDLE EARLY CHECKOUT (Truncate stay, keep or waive the penalty)
+        if ($isEarly) {
+            $nights = $registration->check_in->copy()->startOfDay()->diffInDays($now->copy()->startOfDay());
             if ($nights < 1) {
                 $nights = 1;
             }
 
-            $updates['check_out'] = $newCheckOutDate;
+            $updates['check_out'] = $now;
             $updates['no_of_nights'] = $nights;
-            $updates['total_amount'] = $registration->room_rate * $nights;
+            $updates['early_departure_charge'] = $earlyCharge;
+            $updates['early_departure_waived'] = $waived;
+            $updates['early_departure_note'] = $validated['early_departure_note'] ?? null;
+            $updates['early_departure_approved_by'] = $waived ? $approver?->id : null;
+
+            if ($waived) {
+                $updates['total_amount'] = $registration->room_rate * $nights;
+            }
         }
 
         // 3. HANDLE LATE CHECKOUT / OVERSTAY (Extend stay)
-        // If today is AFTER the planned check_out date, extend to today
         elseif ($now->startOfDay()->gt($registration->check_out->startOfDay())) {
             $newCheckOutDate = $now;
-
-            // Calculate total nights from original check-in to today
             $totalNights = $registration->check_in->diffInDays($newCheckOutDate);
 
             $updates['check_out'] = $newCheckOutDate;
             $updates['no_of_nights'] = $totalNights;
-
-            // Recalculate bill to include the extra nights overstayed
             $updates['total_amount'] = $registration->room_rate * $totalNights;
         }
 
@@ -1576,15 +1628,44 @@ class RegistrationController extends Controller
         if ($registration->is_group_lead) {
             foreach ($registration->children as $child) {
                 if ($child->stay_status === 'checked_in') {
-                    $child->update([
+                    $childUpdates = [
                         'stay_status' => 'checked_out',
                         'actual_checkout_at' => $now,
                         'checked_out_by_agent_id' => Auth::id(),
-                        // Sync the check_out date for children to match the lead's final date
                         'check_out' => $updates['check_out'] ?? $child->check_out,
                         'no_of_nights' => $updates['no_of_nights'] ?? $child->no_of_nights,
-                        'total_amount' => isset($updates['no_of_nights']) ? ($child->room_rate * $updates['no_of_nights']) : $child->total_amount,
-                    ]);
+                    ];
+
+                    if ($isEarly) {
+                        $childCharge = $policy->remainingNightsAmount($child);
+                        if ($waived) {
+                            $childCharge = 0.0;
+                            ReservationException::create([
+                                'subject_type' => $child::class,
+                                'subject_id' => $child->id,
+                                'registration_id' => $child->id,
+                                'booking_id' => $child->booking_id,
+                                'exception_type' => 'early_departure_charge_waived',
+                                'original_charge' => $policy->remainingNightsAmount($child),
+                                'approved_charge' => 0,
+                                'reason' => $validated['early_departure_note'] ?? 'Group early departure waiver',
+                                'approved_by' => $approver?->id,
+                                'approved_at' => $now,
+                            ]);
+                            $childUpdates['total_amount'] = $child->room_rate * ($updates['no_of_nights'] ?? $child->no_of_nights);
+                        } elseif ($childCharge > 0) {
+                            $chargeService->postEarlyDeparture($child, $childCharge, Auth::id());
+                        }
+
+                        $childUpdates['early_departure_charge'] = $childCharge;
+                        $childUpdates['early_departure_waived'] = $waived;
+                        $childUpdates['early_departure_note'] = $validated['early_departure_note'] ?? null;
+                        $childUpdates['early_departure_approved_by'] = $waived ? $approver?->id : null;
+                    } elseif (isset($updates['no_of_nights'])) {
+                        $childUpdates['total_amount'] = $child->room_rate * $updates['no_of_nights'];
+                    }
+
+                    $child->update($childUpdates);
 
                     if ($child->room_unit_id) {
                         RoomUnit::where('id', $child->room_unit_id)->update(['status' => 'available']);
@@ -1595,8 +1676,10 @@ class RegistrationController extends Controller
 
         // 7. Success Message Customization
         $message = "Guest {$registration->full_name} checked out successfully.";
-        if ($now->startOfDay()->lt($registration->check_out->startOfDay())) {
-            $message .= ' Bill adjusted for early departure.';
+        if ($isEarly) {
+            $message .= $waived
+                ? ' Early-departure charge waived with manager approval.'
+                : ' Remaining confirmed nights were charged.';
         } elseif ($now->startOfDay()->gt($registration->check_out->startOfDay())) {
             $message .= ' Stay extended and bill updated for overstay.';
         }
@@ -1614,6 +1697,45 @@ class RegistrationController extends Controller
 
         return redirect()->route('frontdesk.registrations.index')
             ->with('success', $message);
+    }
+
+    /**
+     * Show the cancellation charge preview for a reserved stay.
+     */
+    public function cancelPreview(Registration $registration)
+    {
+        if (! in_array($registration->stay_status, ['reserved', 'draft_by_guest'], true)) {
+            return back()->with('error', 'Only reserved or draft stays can be cancelled.');
+        }
+
+        $policy = app(CancellationPolicyService::class)->evaluate($registration);
+        $approvers = User::permission('frontdesk.charges.approve')->orderBy('name')->get(['id', 'name']);
+
+        return view('frontdeskcrm::registrations.cancel', compact('registration', 'policy', 'approvers'));
+    }
+
+    /**
+     * Cancel a reserved stay and log the policy charge.
+     */
+    public function cancel(Request $request, Registration $registration)
+    {
+        if (! in_array($registration->stay_status, ['reserved', 'draft_by_guest'], true)) {
+            return back()->with('error', 'Only reserved or draft stays can be cancelled.');
+        }
+
+        $validated = $request->validate([
+            'channel' => 'required|in:staff,phone,email,walk_in,ota,website',
+            'reason' => 'required|string|max:2000',
+            'waive' => 'nullable|boolean',
+            'exception_reason' => 'nullable|string|max:2000',
+            'approved_by' => 'nullable|exists:users,id',
+        ]);
+
+        app(ReservationCancellationService::class)
+            ->cancel($registration, $validated, $request->user());
+
+        return redirect()->route('frontdesk.registrations.show', $registration)
+            ->with('success', 'Reservation cancelled and the cancellation record saved.');
     }
 
     public function getActiveMembers(Registration $registration)
@@ -1848,6 +1970,7 @@ class RegistrationController extends Controller
 
         $request->validate([
             'room_unit_id' => 'nullable|exists:room_units,id',
+            'id_document' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
         ]);
 
         $roomUnit = null;
@@ -1869,7 +1992,7 @@ class RegistrationController extends Controller
             $autoAssigned = true;
         }
 
-        return DB::transaction(function () use ($booking, $roomUnit, $autoAssigned) {
+        return DB::transaction(function () use ($booking, $roomUnit, $autoAssigned, $request) {
             $bookedDate = Carbon::parse($booking->check_in_date)->startOfDay();
             $today = Carbon::today();
 
@@ -1915,6 +2038,10 @@ class RegistrationController extends Controller
                 $roomUnit->update(['status' => 'occupied']);
             }
 
+            if ($request->hasFile('id_document')) {
+                $this->storeIdentityDocument($registration, $request->file('id_document'), Auth::id());
+            }
+
             if ($booking->amount_paid > 0) {
                 $registration->payments()->create([
                     'amount' => $booking->amount_paid,
@@ -1934,6 +2061,50 @@ class RegistrationController extends Controller
             return redirect()->route('frontdesk.registrations.show', $registration)
                 ->with('success', $message);
         });
+    }
+
+    /**
+     * Upload a scanned ID copy for a registration.
+     */
+    public function uploadIdentityDocument(Request $request, Registration $registration)
+    {
+        $request->validate([
+            'id_document' => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120',
+        ]);
+
+        $this->storeIdentityDocument($registration, $request->file('id_document'), Auth::id());
+
+        return back()->with('success', 'Identity document uploaded.');
+    }
+
+    /**
+     * Download a scanned ID copy.
+     */
+    public function downloadIdentityDocument(Registration $registration, IdentityDocument $document)
+    {
+        abort_unless($document->registration_id === $registration->id, 404);
+        abort_if($document->deleted_at !== null, 410, 'This document has been deleted under the retention policy.');
+        abort_unless(Storage::disk($document->disk)->exists($document->path), 404);
+
+        return Storage::disk($document->disk)->download($document->path, $document->original_name);
+    }
+
+    private function storeIdentityDocument(Registration $registration, UploadedFile $file, ?int $uploadedBy): IdentityDocument
+    {
+        $path = $file->store('guest-ids/'.$registration->id, 'local');
+
+        return IdentityDocument::create([
+            'registration_id' => $registration->id,
+            'guest_id' => $registration->guest_id,
+            'booking_id' => $registration->booking_id,
+            'disk' => 'local',
+            'path' => $path,
+            'original_name' => $file->getClientOriginalName(),
+            'mime_type' => $file->getClientMimeType(),
+            'size' => $file->getSize(),
+            'uploaded_by' => $uploadedBy,
+            'uploaded_at' => now('Africa/Lagos'),
+        ]);
     }
 
     /**
@@ -2100,16 +2271,25 @@ class RegistrationController extends Controller
     /**
      * Mark a website booking as no-show directly from the dashboard.
      */
-    public function markBookingNoShow(Booking $booking)
+    public function markBookingNoShow(Request $request, Booking $booking)
     {
-        if (! in_array($booking->status, ['pending', 'confirmed'])) {
+        if (! in_array($booking->status, ['pending', 'confirmed'], true)) {
             return back()->with('error', 'Booking cannot be marked as no-show in its current state.');
         }
 
-        $booking->update(['status' => 'no_show']);
-        Log::info("Booking {$booking->booking_reference} marked as no-show by agent.");
+        $validated = $request->validate([
+            'contact_note' => 'required|string|min:5|max:2000',
+        ]);
 
-        return back()->with('success', "Booking {$booking->booking_reference} marked as no-show.");
+        app(ReservationCancellationService::class)
+            ->markNoShow($booking, $validated['contact_note'], $request->user(), 'night_audit');
+
+        Log::info("Booking {$booking->booking_reference} marked as no-show by agent.", [
+            'booking_id' => $booking->id,
+            'contact_note' => $validated['contact_note'],
+        ]);
+
+        return back()->with('success', "Booking {$booking->booking_reference} marked as no-show and the first-night charge was posted.");
     }
 
     /**

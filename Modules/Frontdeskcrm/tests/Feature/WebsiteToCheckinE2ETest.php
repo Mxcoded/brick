@@ -221,13 +221,14 @@ class WebsiteToCheckinE2ETest extends TestCase
 
         // ========== STEP 7: Generate invoice from folio ==========
         $folio->refresh();
+        $folioItemCount = $folio->items()->count();
         $invoice = $this->invoiceService->generateFromFolio($folio, [], $this->user->id);
         $this->assertNotNull($invoice);
         $this->assertEquals('draft', $invoice->status);
         $this->assertGreaterThan(0, $invoice->total);
 
         // Invoice items should match folio items
-        $this->assertEquals($folioItemCount + 1, $invoice->items()->count());
+        $this->assertEquals($folioItemCount, $invoice->items()->count());
 
         // ========== STEP 8: Issue invoice ==========
         $this->invoiceService->issueInvoice($invoice);

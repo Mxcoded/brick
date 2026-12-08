@@ -211,8 +211,10 @@
                                             <i class="fas fa-sign-in-alt me-1"></i> Check In
                                         </a>
                                         <form action="{{ route('frontdesk.bookings.no-show', $booking) }}"
-                                              method="POST" class="d-inline">
+                                              method="POST" class="d-inline"
+                                              onsubmit="const note = prompt('Record the contact attempt (date, channel, outcome) before marking no-show:'); if (!note) return false; this.contact_note.value = note;">
                                             @csrf
+                                            <input type="hidden" name="contact_note" value="">
                                             <button type="submit" class="btn btn-sm btn-outline-danger"
                                                     onclick="return confirm('Mark {{ $booking->guest_name }} as no-show?')">
                                                 <i class="fas fa-user-slash me-1"></i> No-Show

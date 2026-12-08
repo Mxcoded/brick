@@ -72,6 +72,11 @@
                         <i class="fas fa-eye me-2"></i>Preview
                     </a>
                 </div>
+                <div class="col-auto">
+                    <a href="{{ route('frontdesk.night-audit.arrivals') }}" class="btn btn-outline-danger">
+                        <i class="fas fa-user-slash me-2"></i>No-show arrivals
+                    </a>
+                </div>
             </form>
         </div>
     </div>

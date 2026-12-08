@@ -35,6 +35,32 @@
             <textarea name="description" class="form-control" rows="2">{{ old('description', $rateCode->description) }}</textarea>
         </div>
 
+        <div class="col-12"><hr><h6 class="fw-bold mb-2">Cancellation terms</h6></div>
+        <div class="col-md-3">
+            <label class="form-label">Cancellation type</label>
+            <select name="cancellation_type" class="form-select">
+                @foreach (['standard' => 'Standard', 'non_refundable' => 'Non-refundable', 'corporate' => 'Corporate', 'promotional' => 'Promotional'] as $value => $label)
+                    <option value="{{ $value }}" @selected(old('cancellation_type', $rateCode->cancellation_type ?? 'standard') === $value)>{{ $label }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Charge rule</label>
+            <select name="cancellation_charge_rule" class="form-select">
+                @foreach (['standard' => 'Standard (late = first night)', 'first_night' => 'First night', 'prepaid' => 'Prepaid amount', 'none' => 'No charge'] as $value => $label)
+                    <option value="{{ $value }}" @selected(old('cancellation_charge_rule', $rateCode->cancellation_charge_rule ?? 'standard') === $value)>{{ $label }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Cut-off hours</label>
+            <input type="number" name="cancellation_cutoff_hours" class="form-control" value="{{ old('cancellation_cutoff_hours', $rateCode->cancellation_cutoff_hours) }}" min="0" max="720" placeholder="Use global">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Custom terms</label>
+            <textarea name="cancellation_terms" class="form-control" rows="2" placeholder="Shown at booking and in confirmations">{{ old('cancellation_terms', $rateCode->cancellation_terms) }}</textarea>
+        </div>
+
         <div class="col-md-3">
             <label class="form-label">Default Rate <span class="text-danger">*</span></label>
             <input type="number" step="0.01" name="default_rate" class="form-control @error('default_rate') is-invalid @enderror"

@@ -38,6 +38,10 @@ class RateCodeController extends Controller
             'valid_from' => 'nullable|date',
             'valid_to' => 'nullable|date|after_or_equal:valid_from',
             'sort_order' => 'integer|min:0',
+            'cancellation_type' => 'nullable|in:standard,non_refundable,corporate,promotional',
+            'cancellation_charge_rule' => 'nullable|in:standard,first_night,prepaid,none',
+            'cancellation_cutoff_hours' => 'nullable|integer|min:0|max:720',
+            'cancellation_terms' => 'nullable|string|max:2000',
         ]);
 
         RateCode::create($validated);
@@ -69,6 +73,10 @@ class RateCodeController extends Controller
             'valid_from' => 'nullable|date',
             'valid_to' => 'nullable|date|after_or_equal:valid_from',
             'sort_order' => 'integer|min:0',
+            'cancellation_type' => 'nullable|in:standard,non_refundable,corporate,promotional',
+            'cancellation_charge_rule' => 'nullable|in:standard,first_night,prepaid,none',
+            'cancellation_cutoff_hours' => 'nullable|integer|min:0|max:720',
+            'cancellation_terms' => 'nullable|string|max:2000',
         ]);
 
         $rateCode->update($validated);

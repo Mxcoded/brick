@@ -930,6 +930,11 @@
                                         </button>
                                         <form action="{{ route('frontdesk.registrations.no-show', $registration) }}" method="POST" class="d-inline">
                                             @csrf
+                                            <div class="text-start mb-2">
+                                                <label class="form-label small">Contact attempt note <span class="text-danger">*</span></label>
+                                                <textarea name="contact_note" class="form-control form-control-sm" rows="2" required minlength="5"
+                                                    placeholder="Call/WhatsApp attempt, date and outcome"></textarea>
+                                            </div>
                                             <button type="submit" class="btn btn-danger">
                                                 <i class="fas fa-user-slash me-1"></i> Confirm No-Show
                                             </button>

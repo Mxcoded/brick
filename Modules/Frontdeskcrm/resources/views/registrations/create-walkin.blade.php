@@ -310,6 +310,23 @@
                                     </select>
                                 </div>
                                 <div class="col-md-3">
+                                    <label class="form-label fw-semibold text-dark">Guarantee</label>
+                                    <select class="form-select" name="guarantee_type">
+                                        <option value="deposit_paid" @selected(old('guarantee_type', 'deposit_paid') == 'deposit_paid')>Deposit paid</option>
+                                        <option value="payment_link_sent" @selected(old('guarantee_type') == 'payment_link_sent')>Payment link sent</option>
+                                        <option value="corporate_credit" @selected(old('guarantee_type') == 'corporate_credit')>Corporate credit</option>
+                                        <option value="other" @selected(old('guarantee_type') == 'other')>Other</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold text-dark">Deposit amount</label>
+                                    <input type="number" step="0.01" min="0" name="deposit_amount" class="form-control" value="{{ old('deposit_amount') }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold text-dark">Guarantee note</label>
+                                    <input type="text" name="guarantee_note" class="form-control" value="{{ old('guarantee_note') }}" placeholder="Required when Other or corporate credit">
+                                </div>
+                                <div class="col-md-3">
                                     <label class="form-label fw-semibold text-dark">&nbsp;</label>
                                     <div class="form-check pt-2">
                                         <input class="form-check-input" type="checkbox" name="bed_breakfast" value="1" id="bedBreakfast" @checked(old('bed_breakfast'))>

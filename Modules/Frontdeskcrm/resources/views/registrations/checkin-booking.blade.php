@@ -73,7 +73,7 @@
                     </div>
                 </div>
 
-                <form action="{{ route('frontdesk.bookings.process', $booking->booking_reference) }}" method="POST">
+                <form action="{{ route('frontdesk.bookings.process', $booking->booking_reference) }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     <div class="row g-3">
                         <div class="col-md-6">
@@ -131,6 +131,12 @@
                                     class="text-danger">*</span></label>
                             <input type="text" name="identification_number" class="form-control" required
                                 placeholder="Enter ID from physical document">
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="form-label fw-bold">Scan of ID document <span class="text-muted fw-normal">(optional)</span></label>
+                            <input type="file" name="id_document" class="form-control" accept=".jpg,.jpeg,.png,.pdf">
+                            <div class="form-text">JPG, PNG or PDF, max 5 MB. Stored privately and deleted after the retention period.</div>
                         </div>
                     </div>
 
