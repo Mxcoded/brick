@@ -260,6 +260,7 @@
                         <option value="checked_in" {{ request('status') == 'checked_in' ? 'selected' : '' }}>Checked In</option>
                         <option value="completed" {{ request('status') == 'completed' ? 'selected' : '' }}>Completed</option>
                         <option value="cancelled" {{ request('status') == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+                        <option value="no_show" {{ request('status') == 'no_show' ? 'selected' : '' }}>No-show</option>
                     </select>
                 </div>
                 <div class="col-md-3">

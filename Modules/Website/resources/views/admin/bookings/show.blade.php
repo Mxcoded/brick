@@ -742,6 +742,8 @@
                             <i class="fas fa-clock fa-3x"></i>
                         @elseif($booking->status === 'cancelled')
                             <i class="fas fa-times-circle fa-3x"></i>
+                        @elseif($booking->status === 'no_show')
+                            <i class="fas fa-user-slash fa-3x"></i>
                         @else
                             <i class="fas fa-circle fa-3x"></i>
                         @endif
@@ -753,6 +755,8 @@
                             Pending Confirmation
                         @elseif($booking->status === 'cancelled')
                             Cancelled
+                        @elseif($booking->status === 'no_show')
+                            No-show
                         @else
                             {{ ucfirst($booking->status) }}
                         @endif
