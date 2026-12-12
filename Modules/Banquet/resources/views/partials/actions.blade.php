@@ -7,7 +7,9 @@
         @can('banquet.update')
             <li><a class="dropdown-item" href="{{ route('banquet.orders.edit', $order->order_id) }}"><i class="fas fa-edit me-2 text-warning"></i> Edit Order</a></li>
         @endcan
-        <li><a class="dropdown-item" href="{{ route('banquet.orders.pdf', $order->order_id) }}" target="_blank"><i class="fas fa-file-pdf me-2 text-success"></i> Function Sheet</a></li>
+        <li><a class="dropdown-item" href="{{ route('banquet.orders.pdf', $order->order_id) }}" target="_blank"><i class="fas fa-file-pdf me-2 text-success"></i> BEO / Function Sheet</a></li>
+        <li><a class="dropdown-item" href="{{ route('banquet.orders.quotation', $order->order_id) }}" target="_blank"><i class="fas fa-file-signature me-2 text-info"></i> Quotation</a></li>
+        <li><a class="dropdown-item" href="{{ route('banquet.orders.invoice', $order->order_id) }}" target="_blank"><i class="fas fa-file-invoice me-2 text-secondary"></i> Invoice</a></li>
         @can('banquet.delete')
             <li><hr class="dropdown-divider"></li>
             <li>

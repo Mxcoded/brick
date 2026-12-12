@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Banquet\Http\Controllers\BanquetBeoController;
 use Modules\Banquet\Http\Controllers\BanquetController;
 use Modules\Banquet\Http\Controllers\CustomerController;
 use Modules\Banquet\Http\Controllers\EnquiryController;
@@ -99,10 +100,19 @@ Route::prefix('banquet')
         // ==========================================================
         Route::prefix('orders/{order_id}')->name('orders.')->group(function () {
 
-            // Function Sheet PDF (View Access)
+            // BEO generation, revision history and sharing
+            Route::get('/beo', [BanquetBeoController::class, 'form'])->name('beo.form');
+            Route::post('/beo', [BanquetBeoController::class, 'generate'])->name('beo.generate')->middleware('can:banquet.beo.generate');
+            Route::get('/beo/{revision}/pdf', [BanquetBeoController::class, 'pdf'])->name('beo.pdf');
+            Route::get('/beo/{revision}/docx', [BanquetBeoController::class, 'docx'])->name('beo.docx');
+            Route::post('/beo/{revision}/share', [BanquetBeoController::class, 'share'])->name('beo.share')->middleware('can:banquet.beo.share');
+
+            // Function Sheet PDF (legacy route, now generates the BEO)
             Route::get('/pdf', [BanquetController::class, 'generatePdf'])->name('pdf');
             // Invoice PDF (View Access)
             Route::get('/invoice', [BanquetController::class, 'generateInvoice'])->name('invoice');
+            Route::get('/quotation', [BanquetController::class, 'generateQuotation'])->name('quotation');
+            Route::post('/recalculate-pricing', [BanquetController::class, 'recalculatePricing'])->name('recalculate-pricing')->middleware('can:banquet.pricing.recalculate');
 
             // --- PAYMENTS ---
             Route::post('/payment', [BanquetController::class, 'storePayment'])->name('payment.store')->middleware('can:banquet.create');
@@ -140,6 +150,12 @@ Route::prefix('banquet')
         });
 
         // ==========================================================
+        // BEO DEPARTMENT CONTACTS
+        // ==========================================================
+        Route::get('/beo/departments', [BanquetBeoController::class, 'departments'])->name('beo.departments');
+        Route::put('/beo/departments', [BanquetBeoController::class, 'updateDepartments'])->name('beo.departments.update')->middleware('can:banquet.beo.share');
+
+        // ==========================================================
         // LEAD EVENTS (Admin-managed event campaigns)
         // ==========================================================
         Route::prefix('lead-events')->name('lead-events.')->group(function () {
@@ -166,3 +182,10 @@ Route::prefix('banquet')
             Route::delete('/{id}', [EventLeadController::class, 'destroy'])->name('destroy');
         });
     });
+
+// Public BEO acknowledgement and department view links
+Route::prefix('banquet/beo')->name('banquet.beo.')->group(function () {
+    Route::get('/ack/{token}', [BanquetBeoController::class, 'showShare'])->name('acknowledge.show');
+    Route::post('/ack/{token}', [BanquetBeoController::class, 'acknowledge'])->name('acknowledge');
+    Route::get('/ack/{token}/{type}', [BanquetBeoController::class, 'sharedDownload'])->name('download');
+});

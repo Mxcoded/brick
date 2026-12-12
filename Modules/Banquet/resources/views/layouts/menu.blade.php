@@ -58,5 +58,12 @@
         <i class="fas fa-chart-bar fa-fw me-2"></i> Reports
     </a>
 
+    @can('banquet.beo.share')
+    <a href="{{ route('banquet.beo.departments') }}"
+       class="list-group-item list-group-item-action {{ request()->routeIs('banquet.beo.departments*') ? 'active' : '' }}">
+        <i class="fas fa-address-book fa-fw me-2"></i> BEO Departments
+    </a>
+    @endcan
+
 </div>
 @endcan

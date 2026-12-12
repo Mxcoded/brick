@@ -196,6 +196,9 @@ class RoleSeeder extends Seeder
             'banquet.read',
             'banquet.update',
             'banquet.delete',
+            'banquet.beo.generate',
+            'banquet.beo.share',
+            'banquet.pricing.recalculate',
 
             // ──────────────────────────────────────────
             // GYM
@@ -480,6 +483,9 @@ class RoleSeeder extends Seeder
                 'banquet.read',
                 'banquet.update',
                 'banquet.delete',
+                'banquet.beo.generate',
+                'banquet.beo.share',
+                'banquet.pricing.recalculate',
                 'access_tasks_dashboard',
                 'tasks.create',
                 'tasks.read',

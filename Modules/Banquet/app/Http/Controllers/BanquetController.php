@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Modules\Banquet\Models\BanquetOrder;
 use Modules\Banquet\Models\BanquetOrderDay;
 use Modules\Banquet\Models\BanquetOrderMenuItem;
@@ -15,6 +16,8 @@ use Modules\Banquet\Models\BanquetPayment;
 use Modules\Banquet\Models\BanquetSetupStyle;
 use Modules\Banquet\Models\BanquetVenue;
 use Modules\Banquet\Models\Customer;
+use Modules\Banquet\Services\BanquetBeoService;
+use Modules\Banquet\Services\BanquetPricingService;
 use Modules\Finance\Services\PostingService;
 use Modules\Frontdeskcrm\Rules\ValidPhoneNumber;
 use Yajra\DataTables\DataTables;
@@ -207,6 +210,11 @@ class BanquetController extends Controller
             'contact_person_email_ii' => 'nullable|email|max:255',
             'hall_rental_fees' => 'nullable|numeric|min:0',
             'expenses' => 'nullable|numeric|min:0',
+            'discount_amount' => 'nullable|numeric|min:0',
+            'discount_reason' => 'nullable|string|max:2000',
+            'service_charge_enabled' => 'nullable|boolean',
+            'service_charge_rate' => 'nullable|numeric|min:0|max:100',
+            'hall_rental_vat_applicable' => 'nullable|boolean',
         ]);
 
         try {
@@ -257,7 +265,14 @@ class BanquetController extends Controller
                     'total_revenue' => $hallFees,
                     'expenses' => $expenses,
                     'profit_margin' => $profitMargin,
+                    'discount_amount' => $validated['discount_amount'] ?? 0,
+                    'discount_reason' => $validated['discount_reason'] ?? null,
+                    'service_charge_enabled' => $request->boolean('service_charge_enabled'),
+                    'service_charge_rate' => $validated['service_charge_rate'] ?? setting('service_charge_rate', 10),
+                    'hall_rental_vat_applicable' => $request->boolean('hall_rental_vat_applicable', true),
                 ]);
+
+                app(BanquetPricingService::class)->apply($order, [], $request->user());
 
                 return redirect()->route('banquet.orders.add-day', $order->order_id)
                     ->with('success', 'Order created successfully! Please add event days.');
@@ -301,6 +316,11 @@ class BanquetController extends Controller
             'organization' => 'nullable|string|max:255',
             'hall_rental_fees' => 'nullable|numeric|min:0',
             'customer_id' => 'nullable|exists:customers,id', // Added validation for switching customer
+            'discount_amount' => 'nullable|numeric|min:0',
+            'discount_reason' => 'nullable|string|max:2000',
+            'service_charge_enabled' => 'nullable|boolean',
+            'service_charge_rate' => 'nullable|numeric|min:0|max:100',
+            'hall_rental_vat_applicable' => 'nullable|boolean',
         ]);
 
         try {
@@ -361,7 +381,16 @@ class BanquetController extends Controller
                     'status' => $request->status,
                     'total_revenue' => $totalRevenue,
                     'profit_margin' => $profitMargin,
+                    'discount_amount' => $request->discount_amount ?? 0,
+                    'discount_reason' => $request->discount_reason,
+                    'service_charge_enabled' => $request->boolean('service_charge_enabled'),
+                    'service_charge_rate' => $request->service_charge_rate ?? setting('service_charge_rate', 10),
+                    'hall_rental_vat_applicable' => $request->boolean('hall_rental_vat_applicable', true),
                 ]);
+
+                if ($order->pricing_version === BanquetPricingService::VERSION) {
+                    app(BanquetPricingService::class)->apply($order->fresh(), [], $request->user());
+                }
 
                 return redirect()->route('banquet.orders.show', $order->order_id)
                     ->with('success', 'Order details updated successfully.');
@@ -628,13 +657,17 @@ class BanquetController extends Controller
                 $day->delete();
 
                 // Update order financials
-                $newTotalRevenue = $order->total_revenue - $dayMenuTotal;
-                $profitMargin = $this->calculateProfitMargin($newTotalRevenue, $order->expenses);
+                if ($order->pricing_version === BanquetPricingService::VERSION) {
+                    app(BanquetPricingService::class)->apply($order->fresh(), [], auth()->user());
+                } else {
+                    $newTotalRevenue = $order->total_revenue - $dayMenuTotal;
+                    $profitMargin = $this->calculateProfitMargin($newTotalRevenue, $order->expenses);
 
-                $order->update([
-                    'total_revenue' => $newTotalRevenue,
-                    'profit_margin' => $profitMargin,
-                ]);
+                    $order->update([
+                        'total_revenue' => $newTotalRevenue,
+                        'profit_margin' => $profitMargin,
+                    ]);
+                }
             });
 
             return redirect()->route('banquet.orders.show', $order_id)
@@ -692,6 +725,7 @@ class BanquetController extends Controller
             'unit_price' => 'required|numeric|min:0',
             'dietary_restrictions' => 'nullable|array',
             'dietary_restrictions.*' => 'string|max:255',
+            'vat_applicable' => 'nullable|boolean',
         ]);
 
         try {
@@ -701,19 +735,24 @@ class BanquetController extends Controller
             $totalPrice = $request->quantity * $request->unit_price;
             $day->menuItems()->create([
                 'meal_type' => $request->meal_type,
-                'menu_items' => json_encode($request->menu_items),
+                'menu_items' => $request->menu_items,
                 'quantity' => $request->quantity,
                 'unit_price' => $request->unit_price,
                 'total_price' => $totalPrice,
-                'dietary_restrictions' => json_encode($request->dietary_restrictions ?? []),
+                'dietary_restrictions' => $request->dietary_restrictions ?? [],
+                'vat_applicable' => $request->boolean('vat_applicable', true),
             ]);
 
-            $totalRevenue = ($order->total_revenue ?? 0) + $totalPrice;
-            $profitMargin = $this->calculateProfitMargin($totalRevenue, $order->expenses);
+            if ($order->pricing_version === BanquetPricingService::VERSION) {
+                app(BanquetPricingService::class)->apply($order->fresh(), [], auth()->user());
+            } else {
+                $totalRevenue = ($order->total_revenue ?? 0) + $totalPrice;
+                $profitMargin = $this->calculateProfitMargin($totalRevenue, $order->expenses);
 
-            $order->total_revenue = $totalRevenue;
-            $order->profit_margin = $profitMargin;
-            $order->save();
+                $order->total_revenue = $totalRevenue;
+                $order->profit_margin = $profitMargin;
+                $order->save();
+            }
 
             return redirect()->route('banquet.orders.add-menu-item', [$order->order_id, $day->id])
                 ->with('success', 'Menu item added! Add another or go back to Event List.');
@@ -748,6 +787,7 @@ class BanquetController extends Controller
             'unit_price' => 'required|numeric|min:0',
             'dietary_restrictions' => 'nullable|array',
             'dietary_restrictions.*' => 'string|max:255',
+            'vat_applicable' => 'nullable|boolean',
         ]);
 
         try {
@@ -757,21 +797,26 @@ class BanquetController extends Controller
 
             $menuItem->update([
                 'meal_type' => $request->meal_type,
-                'menu_items' => json_encode($request->menu_items),
+                'menu_items' => $request->menu_items,
                 'quantity' => $request->quantity,
                 'unit_price' => $request->unit_price,
                 'total_price' => $newTotalPrice,
-                'dietary_restrictions' => json_encode($request->dietary_restrictions ?? []),
+                'dietary_restrictions' => $request->dietary_restrictions ?? [],
+                'vat_applicable' => $request->boolean('vat_applicable', true),
             ]);
 
             // Adjust order's total_revenue and profit_margin
             $order = BanquetOrder::where('order_id', $order_id)->firstOrFail();
-            $totalRevenue = ($order->total_revenue - $oldTotalPrice) + $newTotalPrice;
-            $profitMargin = $this->calculateProfitMargin($totalRevenue, $order->expenses);
+            if ($order->pricing_version === BanquetPricingService::VERSION) {
+                app(BanquetPricingService::class)->apply($order->fresh(), [], auth()->user());
+            } else {
+                $totalRevenue = ($order->total_revenue - $oldTotalPrice) + $newTotalPrice;
+                $profitMargin = $this->calculateProfitMargin($totalRevenue, $order->expenses);
 
-            $order->total_revenue = $totalRevenue;
-            $order->profit_margin = $profitMargin;
-            $order->save();
+                $order->total_revenue = $totalRevenue;
+                $order->profit_margin = $profitMargin;
+                $order->save();
+            }
 
             return redirect()->route('banquet.orders.show', $order_id)
                 ->with('success', 'Menu item updated successfully.');
@@ -790,12 +835,16 @@ class BanquetController extends Controller
         $menuItem->delete();
 
         $order = BanquetOrder::where('order_id', $order_id)->firstOrFail();
-        $totalRevenue = $order->total_revenue - $totalPrice;
-        $profitMargin = $this->calculateProfitMargin($totalRevenue, $order->expenses);
+        if ($order->pricing_version === BanquetPricingService::VERSION) {
+            app(BanquetPricingService::class)->apply($order->fresh(), [], auth()->user());
+        } else {
+            $totalRevenue = $order->total_revenue - $totalPrice;
+            $profitMargin = $this->calculateProfitMargin($totalRevenue, $order->expenses);
 
-        $order->total_revenue = $totalRevenue;
-        $order->profit_margin = $profitMargin;
-        $order->save();
+            $order->total_revenue = $totalRevenue;
+            $order->profit_margin = $profitMargin;
+            $order->save();
+        }
 
         return redirect()->route('banquet.orders.show', $order_id)
             ->with('success', 'Menu item deleted.');
@@ -820,13 +869,15 @@ class BanquetController extends Controller
      */
     public function generatePdf($order_id)
     {
-        $order = BanquetOrder::with(['customer', 'eventDays.menuItems'])
+        $order = BanquetOrder::with(['customer', 'eventDays.menuItems', 'eventDays.venue', 'eventDays.style', 'payments'])
             ->where('order_id', $order_id)
             ->firstOrFail();
-        $pdf = Pdf::loadView('banquet::pdf.function-sheet', compact('order'));
-        $pdf->setOptions(['defaultFont' => 'Brown Sugar']);
 
-        return $pdf->stream('function-sheet-'.$order->order_id.'.pdf');
+        $revision = app(BanquetBeoService::class)
+            ->generate($order, [], auth()->user());
+
+        return Storage::disk('local')
+            ->download($revision->pdf_path, 'BEO-'.$order->order_id.'-rev-'.$revision->revision_no.'.pdf');
     }
 
     /**
@@ -989,6 +1040,29 @@ class BanquetController extends Controller
         $pdf->setOptions(['defaultFont' => 'Proxima Nova']);
 
         return $pdf->stream('Invoice-'.$order->order_id.'.pdf');
+    }
+
+    public function generateQuotation($order_id)
+    {
+        $order = BanquetOrder::with(['customer', 'eventDays.menuItems', 'eventDays.venue'])
+            ->where('order_id', $order_id)
+            ->firstOrFail();
+
+        $pdf = Pdf::loadView('banquet::pdf.quotation', compact('order'))->setPaper('a4');
+
+        return $pdf->stream('Quotation-'.$order->order_id.'.pdf');
+    }
+
+    public function recalculatePricing(Request $request, $order_id)
+    {
+        $order = BanquetOrder::where('order_id', $order_id)->firstOrFail();
+        $validated = $request->validate([
+            'reason' => 'required|string|max:2000',
+        ]);
+
+        app(BanquetPricingService::class)->apply($order, [], $request->user(), true, $validated['reason']);
+
+        return back()->with('success', 'Banquet pricing recalculated and the change was audited.');
     }
 
     /**

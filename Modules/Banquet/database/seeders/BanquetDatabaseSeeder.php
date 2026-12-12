@@ -12,6 +12,7 @@ class BanquetDatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
+            BanquetDepartmentSeeder::class,
             BanquetVenueSeeder::class,
             BanquetSetupStyleSeeder::class,
             EventLeadPageSeeder::class,

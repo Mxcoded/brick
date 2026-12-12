@@ -34,15 +34,64 @@ class BanquetOrder extends Model implements AuditableContract
         'profit_margin',
         'status',
         'hall_rental_fees',
+        'tin_number',
+        'guarantee_letter_attached',
+        'guest_account_no',
+        'wifi_password',
+        'av_requirements',
+        'parking_arrangement',
+        'billing_instructions',
+        'service_charge_enabled',
+        'service_charge_rate',
+        'service_charge_taxable',
+        'vat_rate',
+        'prices_include_tax',
+        'subtotal',
+        'discount_amount',
+        'discount_reason',
+        'service_charge_amount',
+        'vat_amount',
+        'grand_total',
+        'taxable_subtotal',
+        'hall_rental_vat_applicable',
+        'pricing_version',
+        'tax_calculated_at',
+        'recalculated_at',
+        'recalculated_by',
     ];
 
     protected $casts = [
         'preparation_date' => 'date',
+        'guarantee_letter_attached' => 'boolean',
+        'service_charge_enabled' => 'boolean',
+        'service_charge_rate' => 'decimal:2',
+        'service_charge_taxable' => 'boolean',
+        'vat_rate' => 'decimal:2',
+        'prices_include_tax' => 'boolean',
+        'subtotal' => 'decimal:2',
+        'discount_amount' => 'decimal:2',
+        'service_charge_amount' => 'decimal:2',
+        'vat_amount' => 'decimal:2',
+        'grand_total' => 'decimal:2',
+        'taxable_subtotal' => 'decimal:2',
+        'hall_rental_vat_applicable' => 'boolean',
+        'tax_calculated_at' => 'datetime',
+        'recalculated_at' => 'datetime',
     ];
 
     public function payments()
     {
         return $this->hasMany(BanquetPayment::class);
+    }
+
+    public function beoRevisions()
+    {
+        return $this->hasMany(BanquetBeoRevision::class)->orderByDesc('revision_no');
+    }
+
+    public function latestBeoRevision()
+    {
+        return $this->hasOne(BanquetBeoRevision::class)->latestOfMany('revision_no');
     }
 
     public function getPaidAmountAttribute()

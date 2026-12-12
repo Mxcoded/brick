@@ -52,19 +52,47 @@
             
             @can('banquet.update')
                 <a href="{{ route('banquet.orders.edit', $order->order_id) }}" class="btn btn-outline-gold"><i class="fas fa-edit me-1"></i> Edit Details</a>
+                <a href="{{ route('banquet.orders.beo.form', $order->order_id) }}" class="btn btn-gold"><i class="fas fa-file-signature me-1"></i> {{ $order->latestBeoRevision ? 'BEO Rev '.$order->latestBeoRevision->revision_no : 'Generate BEO' }}</a>
+                <a href="{{ route('banquet.beo.departments') }}" class="btn btn-outline-secondary"><i class="fas fa-address-book me-1"></i> BEO Departments</a>
+                @can('banquet.pricing.recalculate')
+                <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#recalcModal"><i class="fas fa-calculator me-1"></i> Recalculate Pricing</button>
+                @endcan
+            @else
+                <a href="{{ route('banquet.orders.pdf', $order->order_id) }}" target="_blank" class="btn btn-gold"><i class="fas fa-file-pdf me-1"></i> BEO / Function Sheet</a>
             @endcan
-            <a href="{{ route('banquet.orders.pdf', $order->order_id) }}" target="_blank" class="btn btn-gold"><i class="fas fa-file-pdf me-1"></i> Function Sheet</a>
         </div>
     </div>
+
+    {{-- PRICING RECALCULATION MODAL --}}
+    @can('banquet.pricing.recalculate')
+        <div class="modal fade" id="recalcModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <form method="POST" action="{{ route('banquet.orders.recalculate-pricing', $order->order_id) }}">
+                        @csrf
+                        <div class="modal-header"><h5 class="modal-title">Recalculate Pricing</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                        <div class="modal-body">
+                            <p class="text-muted small">This will recalculate this event using the current VAT/service-charge settings and store an audit record. Existing payments are not changed.</p>
+                            <label class="form-label">Reason <span class="text-danger">*</span></label>
+                            <textarea name="reason" class="form-control" rows="3" required></textarea>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="submit" class="btn btn-danger">Recalculate and audit</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    @endcan
 
     {{-- 2. FINANCIAL HIGHLIGHTS STRIP --}}
     <div class="card border-0 shadow-sm mb-4 overflow-hidden">
         <div class="card-body p-0">
             <div class="row g-0">
                 <div class="col-md-4 p-4 border-end">
-                    <small class="text-uppercase text-muted fw-bold">Total Revenue</small>
+                    <small class="text-uppercase text-muted fw-bold">{{ $order->pricing_version ? 'Grand Total' : 'Total Revenue' }}</small>
                     <h2 class="text-gold fw-bold mb-0">₦{{ number_format($order->total_revenue, 2) }}</h2>
-                    <small class="text-muted">Includes Hall Fees & Menu</small>
+                    <small class="text-muted">{{ $order->pricing_version ? 'Includes service charge and VAT' : 'Includes Hall Fees & Menu' }}</small>
                 </div>
                 <div class="col-md-4 p-4 border-end">
                     <small class="text-uppercase text-muted fw-bold">Total Expenses</small>
@@ -85,6 +113,27 @@
             </div>
         </div>
     </div>
+    {{-- PRICING BREAKDOWN --}}
+    @if ($order->pricing_version)
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold py-3 text-gold">Pricing Breakdown</div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-2"><span class="text-muted small d-block">Subtotal</span><strong>₦{{ number_format($order->subtotal ?? 0, 2) }}</strong></div>
+                    <div class="col-md-2"><span class="text-muted small d-block">Discount</span><strong>₦{{ number_format($order->discount_amount ?? 0, 2) }}</strong></div>
+                    <div class="col-md-2"><span class="text-muted small d-block">Service charge</span><strong>₦{{ number_format($order->service_charge_amount ?? 0, 2) }}</strong></div>
+                    <div class="col-md-2"><span class="text-muted small d-block">VAT ({{ number_format($order->vat_rate ?? setting('vat_rate', 7.5), 2) }}%)</span><strong>₦{{ number_format($order->vat_amount ?? 0, 2) }}</strong></div>
+                    <div class="col-md-2"><span class="text-muted small d-block">Grand total</span><strong class="text-gold">₦{{ number_format($order->grand_total ?? $order->total_revenue, 2) }}</strong></div>
+                    <div class="col-md-2"><span class="text-muted small d-block">Balance due</span><strong class="text-danger">₦{{ number_format($order->balance_due, 2) }}</strong></div>
+                </div>
+                <div class="small text-muted mt-2">
+                    Prices are {{ $order->prices_include_tax ? 'VAT-inclusive' : 'VAT-exclusive' }}.
+                    Service charge is {{ $order->service_charge_taxable ? 'VATable' : 'not VATable' }}.
+                </div>
+            </div>
+        </div>
+    @endif
+
 {{-- 3. PAYMENT & INVOICE ACTIONS --}}
     <div class="row mb-4">
         <div class="col-12">
@@ -106,6 +155,9 @@
                     <div class="d-flex gap-2">
                         <a href="{{ route('banquet.orders.invoice', $order->order_id) }}" target="_blank" class="btn btn-outline-charcoal">
                             <i class="fas fa-file-invoice me-2"></i>Download Invoice
+                        </a>
+                        <a href="{{ route('banquet.orders.quotation', $order->order_id) }}" target="_blank" class="btn btn-outline-gold">
+                            <i class="fas fa-file-signature me-2"></i>Quotation
                         </a>
                         @can('banquet.create')
                             @if($order->balance_due > 0)
@@ -173,6 +225,14 @@
                 <form action="{{ route('banquet.orders.payment.store', $order->order_id) }}" method="POST">
                     @csrf
                     <div class="modal-body">
+                        @if ($order->pricing_version)
+                            <div class="small text-muted mb-3">
+                                Subtotal ₦{{ number_format($order->subtotal ?? 0, 2) }} ·
+                                Service ₦{{ number_format($order->service_charge_amount ?? 0, 2) }} ·
+                                VAT ₦{{ number_format($order->vat_amount ?? 0, 2) }} ·
+                                Grand ₦{{ number_format($order->grand_total ?? $order->total_revenue, 2) }}
+                            </div>
+                        @endif
                         <div class="mb-3">
                             <label class="form-label text-muted">Amount (₦)</label>
                             <input type="number" name="amount" class="form-control form-control-lg fw-bold" 

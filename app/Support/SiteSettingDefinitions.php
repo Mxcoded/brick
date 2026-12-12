@@ -51,6 +51,9 @@ class SiteSettingDefinitions
             'branch_primary_address' => ['label' => 'Primary branch address', 'type' => 'text'],
             'branch_primary_url' => ['label' => 'Primary branch URL', 'type' => 'url'],
             'branch_primary_map_embed' => ['label' => 'Primary branch map embed URL', 'type' => 'text'],
+            'branch_primary_contact_name' => ['label' => 'Primary branch contact name', 'type' => 'text', 'help' => 'Used on the BEO header.'],
+            'branch_primary_contact_phone' => ['label' => 'Primary branch contact phone', 'type' => 'text', 'help' => 'Used on the BEO header.'],
+            'branch_primary_email' => ['label' => 'Primary branch email', 'type' => 'email'],
             'branch_secondary_name' => ['label' => 'Secondary branch name', 'type' => 'text'],
             'branch_secondary_address' => ['label' => 'Secondary branch address', 'type' => 'text'],
             'branch_secondary_url' => ['label' => 'Secondary branch URL', 'type' => 'url'],
@@ -111,6 +114,17 @@ class SiteSettingDefinitions
             'turnstile_site_key' => ['label' => 'Turnstile site key', 'type' => 'text'],
             'turnstile_secret_key' => ['label' => 'Turnstile secret key', 'type' => 'text'],
             'powered_by_enabled' => ['label' => 'Show "Powered by INNCORE" credit', 'type' => 'boolean'],
+            'banquet_beo_form_code' => ['label' => 'BEO form code', 'type' => 'text', 'help' => 'Default: 6-BP-SM03.'],
+            'banquet_operation_head_name' => ['label' => 'Banquet operation head name', 'type' => 'text', 'help' => 'Printed in the BEO footer.'],
+            'banquet_operation_head_phone' => ['label' => 'Banquet operation head phone', 'type' => 'text', 'help' => 'Printed in the BEO footer.'],
+            'banquet_beo_footer_note' => ['label' => 'BEO footer note', 'type' => 'text', 'help' => 'Optional note printed above the BEO footer.'],
+            'vat_rate' => ['label' => 'VAT rate (%)', 'type' => 'text', 'help' => 'Default: 7.5.'],
+            'vat_enabled' => ['label' => 'Enable VAT on new banquet calculations', 'type' => 'boolean'],
+            'service_charge_enabled_default' => ['label' => 'Enable service charge by default', 'type' => 'boolean'],
+            'service_charge_rate' => ['label' => 'Service charge rate (%)', 'type' => 'text', 'help' => 'Default confirmed by management: 10.'],
+            'service_charge_taxable' => ['label' => 'Service charge is VATable', 'type' => 'boolean'],
+            'prices_include_tax' => ['label' => 'Banquet prices include VAT', 'type' => 'boolean'],
+            'banquet_pricing_recalculation_permission' => ['label' => 'Required permission for price recalculation', 'type' => 'text', 'help' => 'Default: banquet.pricing.recalculate.'],
         ];
     }
 

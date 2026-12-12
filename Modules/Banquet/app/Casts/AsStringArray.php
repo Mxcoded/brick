@@ -23,6 +23,17 @@ class AsStringArray implements CastsAttributes
 
         $decoded = json_decode((string) $value, true);
 
+        // Unwrap legacy double-encoded rows such as '"[\\"corkage\\"]"'.
+        $guard = 0;
+        while (is_string($decoded) && $decoded !== '' && $guard < 3) {
+            $next = json_decode($decoded, true);
+            if ($next === null && json_last_error() !== JSON_ERROR_NONE) {
+                break;
+            }
+            $decoded = $next;
+            $guard++;
+        }
+
         if (is_array($decoded)) {
             return $decoded;
         }
