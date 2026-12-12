@@ -106,6 +106,10 @@
                         <div class="alert alert-light border shadow-sm mb-0">
                             <i class="fas fa-coins me-2 text-gold"></i>
                             <strong>Total Price:</strong> ₦<span id="total-price" class="fw-bold">0.00</span>
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" name="vat_applicable" value="1" id="vat_applicable" @checked(old('vat_applicable', true))>
+                                <label class="form-check-label" for="vat_applicable">VAT applicable</label>
+                            </div>
                         </div>
                     </div>
                 </div>

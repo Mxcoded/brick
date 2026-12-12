@@ -20,11 +20,13 @@ class BanquetOrderMenuItem extends Model implements AuditableContract
         'unit_price',
         'total_price',
         'dietary_restrictions',
+        'vat_applicable',
     ];
 
     protected $casts = [
         'menu_items' => AsStringArray::class,
         'dietary_restrictions' => AsStringArray::class,
+        'vat_applicable' => 'boolean',
     ];
 
     public function banquetOrderDay()

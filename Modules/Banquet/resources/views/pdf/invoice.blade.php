@@ -75,6 +75,7 @@
                         <small>
                             {{ implode(', ', $item->menu_items ?? []) }} 
                             x {{ $item->quantity }} guests @ N{{ number_format($item->unit_price) }}
+                            @if (! $item->vat_applicable) · VAT exempt @endif
                         </small>
                     </td>
                     <td class="text-end">N{{ number_format($item->total_price, 2) }}</td>
@@ -87,7 +88,33 @@
     <div class="totals">
         <div class="totals-row">
             <span style="float:left;">Subtotal:</span>
-            <span style="float:right;">N{{ number_format($order->total_revenue, 2) }}</span>
+            <span style="float:right;">N{{ number_format($order->subtotal ?? $order->total_revenue, 2) }}</span>
+            <div style="clear:both;"></div>
+        </div>
+        @if (($order->discount_amount ?? 0) > 0)
+        <div class="totals-row">
+            <span style="float:left;">Discount:</span>
+            <span style="float:right;">(N{{ number_format($order->discount_amount, 2) }})</span>
+            <div style="clear:both;"></div>
+        </div>
+        @endif
+        @if (($order->service_charge_amount ?? 0) > 0)
+        <div class="totals-row">
+            <span style="float:left;">Service charge ({{ number_format($order->service_charge_rate ?? 0, 2) }}%):</span>
+            <span style="float:right;">N{{ number_format($order->service_charge_amount, 2) }}</span>
+            <div style="clear:both;"></div>
+        </div>
+        @endif
+        @if (($order->vat_amount ?? 0) > 0)
+        <div class="totals-row">
+            <span style="float:left;">VAT ({{ number_format($order->vat_rate ?? 0, 2) }}%):</span>
+            <span style="float:right;">N{{ number_format($order->vat_amount, 2) }}</span>
+            <div style="clear:both;"></div>
+        </div>
+        @endif
+        <div class="totals-row">
+            <span style="float:left;">Grand Total:</span>
+            <span style="float:right;">N{{ number_format($order->grand_total ?? $order->total_revenue, 2) }}</span>
             <div style="clear:both;"></div>
         </div>
         <div class="totals-row">

@@ -233,6 +233,45 @@
                     </div>
                 </div>
 
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        <input type="number" name="discount_amount" id="discount_amount" class="form-control"
+                            value="{{ old('discount_amount', $order->discount_amount ?? 0) }}" step="0.01" min="0">
+                        <label for="discount_amount" class="text-muted">Discount (₦)</label>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-floating">
+                        <input type="text" name="discount_reason" id="discount_reason" class="form-control"
+                            value="{{ old('discount_reason', $order->discount_reason ?? '') }}">
+                        <label for="discount_reason" class="text-muted">Discount reason</label>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-check form-switch mt-4">
+                        <input type="hidden" name="service_charge_enabled" value="0">
+                        <input class="form-check-input" type="checkbox" name="service_charge_enabled" value="1"
+                            id="service_charge_enabled" @checked(old('service_charge_enabled', $order->service_charge_enabled ?? setting('service_charge_enabled_default', false)))>
+                        <label class="form-check-label" for="service_charge_enabled">Apply service charge</label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-floating">
+                        <input type="number" name="service_charge_rate" id="service_charge_rate" class="form-control"
+                            value="{{ old('service_charge_rate', $order->service_charge_rate ?? setting('service_charge_rate', 10)) }}" step="0.01" min="0" max="100">
+                        <label for="service_charge_rate" class="text-muted">Service charge %</label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check form-switch mt-4">
+                        <input type="hidden" name="hall_rental_vat_applicable" value="0">
+                        <input class="form-check-input" type="checkbox" name="hall_rental_vat_applicable" value="1"
+                            id="hall_rental_vat_applicable" @checked(old('hall_rental_vat_applicable', $order->hall_rental_vat_applicable ?? true))>
+                        <label class="form-check-label" for="hall_rental_vat_applicable">Hall fee VATable</label>
+                    </div>
+                </div>
+
                 <div class="col-md-12">
                     <div class="alert alert-info mb-0 bg-light border-0 text-charcoal">
                         <i class="fas fa-info-circle me-2 text-gold"></i>
