@@ -29,12 +29,6 @@ class SendNewsletterJob implements ShouldQueue
     public int $backoff = 10;
 
     /**
-     * The queue connection that should handle the job.
-     * Use 'sync' for immediate processing.
-     */
-    public $connection = 'sync';
-
-    /**
      * The delivery log ID for tracking.
      */
     public ?int $deliveryLogId = null;
@@ -48,6 +42,9 @@ class SendNewsletterJob implements ShouldQueue
         ?int $deliveryLogId = null
     ) {
         $this->deliveryLogId = $deliveryLogId;
+
+        // Send immediately rather than waiting for a queue worker.
+        $this->onConnection('sync');
     }
 
     /**
