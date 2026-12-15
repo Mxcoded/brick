@@ -4,10 +4,10 @@ namespace Modules\Banquet\Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Modules\Banquet\Database\Seeders\BanquetDepartmentSeeder;
-use Modules\Banquet\Jobs\SendBanquetBeoEmail;
+use Modules\Banquet\Mail\BanquetBeoMail;
 use Modules\Banquet\Models\BanquetBeoRevision;
 use Modules\Banquet\Models\BanquetDepartment;
 use Modules\Banquet\Models\BanquetOrder;
@@ -33,7 +33,7 @@ class BanquetBeoTest extends TestCase
         parent::setUp();
 
         Storage::fake('local');
-        Queue::fake();
+        Mail::fake();
 
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
         Permission::firstOrCreate(['name' => 'access_banquet_dashboard', 'guard_name' => 'web']);
@@ -183,7 +183,7 @@ class BanquetBeoTest extends TestCase
 
         $this->assertCount(1, $shares);
         $this->assertSame('finance@example.com', $shares[0]->email);
-        Queue::assertPushed(SendBanquetBeoEmail::class);
+        Mail::assertSent(BanquetBeoMail::class);
         $this->assertDatabaseHas('banquet_beo_shares', [
             'banquet_beo_revision_id' => $revision->id,
             'department_code' => 'finance',

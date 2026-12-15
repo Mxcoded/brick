@@ -4,6 +4,7 @@ namespace Modules\Banquet\Services;
 
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Modules\Banquet\Jobs\SendBanquetBeoEmail;
 use Modules\Banquet\Models\BanquetBeoRevision;
@@ -93,7 +94,20 @@ class BanquetBeoService
                     'acknowledgement_token' => Str::random(48),
                 ]);
 
-                SendBanquetBeoEmail::dispatch($revision, $share);
+                try {
+                    // Send immediately so the manager does not need a separate
+                    // queue worker for the share action to deliver the BEO.
+                    SendBanquetBeoEmail::dispatchSync($revision, $share);
+                } catch (\Throwable $e) {
+                    Log::warning('BEO email could not be sent immediately; queueing for retry', [
+                        'share_id' => $share->id,
+                        'email' => $share->email,
+                        'error' => $e->getMessage(),
+                    ]);
+
+                    SendBanquetBeoEmail::dispatch($revision, $share);
+                }
+
                 $created[] = $share;
             }
         }

@@ -91,7 +91,7 @@ class BanquetBeoController extends Controller
             return back()->with('error', 'No department email addresses are configured.');
         }
 
-        return back()->with('success', 'BEO queued to '.count($shares).' department(s).');
+        return back()->with('success', 'BEO sent to '.count($shares).' department recipient(s).');
     }
 
     public function departments()

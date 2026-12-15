@@ -33,7 +33,7 @@ Department emails and default instruction templates are edited at **Banquet → 
 
 ### Sharing and acknowledgement
 
-- **Share** on a revision queues one email per configured department address, attaching the PDF and Word.
+- **Share** on a revision sends one email per configured department address immediately, attaching the PDF and Word. If an immediate send fails, the job is queued for retry.
 - Each share has a public acknowledgement link. The department can download both files, view the BEO and record their name/time.
 - Sharing updates the distribution list and regenerates the files so the ticked departments match those actually sent.
 
@@ -117,7 +117,7 @@ Automated in `Modules/Banquet/tests/Feature/BanquetPricingTest.php`.
 5. Regenerate without changes — revision number should not increase.
 6. Change the agenda — revision should increase and the earlier revision should be superseded.
 7. Set department emails at **BEO Departments**.
-8. Share a revision to one or more departments; confirm queued mail, share log and ticked distribution.
+8. Share a revision to one or more departments; confirm the email arrives immediately, share log is created and distribution is ticked.
 9. Open the acknowledgement link, download both files, record a name and confirm the acknowledgement time.
 10. Compare the sample files in `docs/samples/`.
 
@@ -170,7 +170,7 @@ Permissions:
 - `banquet.beo.share`
 - `banquet.pricing.recalculate`
 
-Ensure the queue worker is running; BEO sharing is queued.
+Ensure the queue worker is running for retries, scheduled jobs and other queued features. BEO share sends immediately; only failed sends fall back to the queue.
 
 ## Samples
 
