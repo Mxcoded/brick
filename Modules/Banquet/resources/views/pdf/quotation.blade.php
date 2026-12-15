@@ -15,9 +15,14 @@
         th { background: #f5f3ef; text-align: left; padding: 7px; border-bottom: 2px solid #ddd; }
         td { padding: 7px; border-bottom: 1px solid #eee; }
         .end { text-align: right; }
-        .totals { width: 42%; float: right; }
+        .totals { width: 42%; float: right; margin-top: 10px; }
         .row { padding: 4px 0; border-bottom: 1px solid #ddd; }
         .grand { font-weight: bold; font-size: 14px; border-bottom: 2px solid #C8A165; }
+        .totals-table { width: 55%; float: right; margin-top: 10px; border-collapse: collapse; }
+        .totals-table td { padding: 5px 0; border: 0; border-bottom: 1px solid #ddd; }
+        .totals-table td.label { text-align: left; }
+        .totals-table td.value { text-align: right; white-space: nowrap; }
+        .totals-table tr.grand td { font-weight: bold; font-size: 14px; border-bottom: 2px solid #C8A165; }
         .footer { position: fixed; bottom: 0; width: 100%; text-align: center; font-size: 10px; color: #777; border-top: 1px solid #eee; padding-top: 8px; }
     </style>
 </head>
@@ -67,19 +72,34 @@
         </tbody>
     </table>
 
-    <div class="totals">
-        <div class="row"><span style="float:left;">Subtotal</span><span style="float:right;">NGN{{ number_format($order->subtotal ?? $order->total_revenue, 2) }}</span><div style="clear:both;"></div></div>
+    <table class="totals-table">
+        <tr>
+            <td class="label">Subtotal</td>
+            <td class="value">NGN{{ number_format($order->subtotal ?? $order->total_revenue, 2) }}</td>
+        </tr>
         @if (($order->discount_amount ?? 0) > 0)
-            <div class="row"><span style="float:left;">Discount</span><span style="float:right;">(NGN{{ number_format($order->discount_amount, 2) }})</span><div style="clear:both;"></div></div>
+            <tr>
+                <td class="label">Discount</td>
+                <td class="value">(NGN{{ number_format($order->discount_amount, 2) }})</td>
+            </tr>
         @endif
         @if (($order->service_charge_amount ?? 0) > 0)
-            <div class="row"><span style="float:left;">Service charge ({{ number_format($order->service_charge_rate ?? 0, 2) }}%)</span><span style="float:right;">NGN{{ number_format($order->service_charge_amount, 2) }}</span><div style="clear:both;"></div></div>
+            <tr>
+                <td class="label">Service charge ({{ number_format($order->service_charge_rate ?? 0, 2) }}%)</td>
+                <td class="value">NGN{{ number_format($order->service_charge_amount, 2) }}</td>
+            </tr>
         @endif
         @if (($order->vat_amount ?? 0) > 0)
-            <div class="row"><span style="float:left;">VAT ({{ number_format($order->vat_rate ?? 0, 2) }}%)</span><span style="float:right;">NGN{{ number_format($order->vat_amount, 2) }}</span><div style="clear:both;"></div></div>
+            <tr>
+                <td class="label">VAT ({{ number_format($order->vat_rate ?? 0, 2) }}%)</td>
+                <td class="value">NGN{{ number_format($order->vat_amount, 2) }}</td>
+            </tr>
         @endif
-        <div class="row grand"><span style="float:left;">Grand total</span><span style="float:right;">NGN{{ number_format($order->grand_total ?? $order->total_revenue, 2) }}</span><div style="clear:both;"></div></div>
-    </div>
+        <tr class="grand">
+            <td class="label">Grand total</td>
+            <td class="value">NGN{{ number_format($order->grand_total ?? $order->total_revenue, 2) }}</td>
+        </tr>
+    </table>
 
     <div style="clear:both;"></div>
     <p style="font-size:10px;color:#666;margin-top:40px;">

@@ -19,6 +19,11 @@
         .text-end { text-align: right; }
         
         .totals { width: 40%; float: right; margin-top: 20px; }
+        .totals-table { width: 55%; float: right; margin-top: 10px; border-collapse: collapse; }
+        .totals-table td { padding: 6px 0; border: 0; border-bottom: 1px solid #ddd; }
+        .totals-table td.label { text-align: left; }
+        .totals-table td.value { text-align: right; white-space: nowrap; }
+        .totals-table tr.grand td { font-weight: bold; font-size: 16px; border-bottom: 2px solid #C8A165; }
         .totals-row { border-bottom: 1px solid #696968; font-weight: light; font-size: 16px; margin-top: 10px; padding: 2px; }
         .totals-row.grand { border-bottom: 2px solid #C8A165; font-weight: bold; font-size: 16px; margin-top: 10px; padding: 2px; }
         
@@ -85,49 +90,42 @@
         </tbody>
     </table>
 
-    <div class="totals">
-        <div class="totals-row">
-            <span style="float:left;">Subtotal:</span>
-            <span style="float:right;">N{{ number_format($order->subtotal ?? $order->total_revenue, 2) }}</span>
-            <div style="clear:both;"></div>
-        </div>
+    <table class="totals-table">
+        <tr>
+            <td class="label">Subtotal:</td>
+            <td class="value">N{{ number_format($order->subtotal ?? $order->total_revenue, 2) }}</td>
+        </tr>
         @if (($order->discount_amount ?? 0) > 0)
-        <div class="totals-row">
-            <span style="float:left;">Discount:</span>
-            <span style="float:right;">(N{{ number_format($order->discount_amount, 2) }})</span>
-            <div style="clear:both;"></div>
-        </div>
+            <tr>
+                <td class="label">Discount:</td>
+                <td class="value">(N{{ number_format($order->discount_amount, 2) }})</td>
+            </tr>
         @endif
         @if (($order->service_charge_amount ?? 0) > 0)
-        <div class="totals-row">
-            <span style="float:left;">Service charge ({{ number_format($order->service_charge_rate ?? 0, 2) }}%):</span>
-            <span style="float:right;">N{{ number_format($order->service_charge_amount, 2) }}</span>
-            <div style="clear:both;"></div>
-        </div>
+            <tr>
+                <td class="label">Service charge ({{ number_format($order->service_charge_rate ?? 0, 2) }}%):</td>
+                <td class="value">N{{ number_format($order->service_charge_amount, 2) }}</td>
+            </tr>
         @endif
         @if (($order->vat_amount ?? 0) > 0)
-        <div class="totals-row">
-            <span style="float:left;">VAT ({{ number_format($order->vat_rate ?? 0, 2) }}%):</span>
-            <span style="float:right;">N{{ number_format($order->vat_amount, 2) }}</span>
-            <div style="clear:both;"></div>
-        </div>
+            <tr>
+                <td class="label">VAT ({{ number_format($order->vat_rate ?? 0, 2) }}%):</td>
+                <td class="value">N{{ number_format($order->vat_amount, 2) }}</td>
+            </tr>
         @endif
-        <div class="totals-row">
-            <span style="float:left;">Grand Total:</span>
-            <span style="float:right;">N{{ number_format($order->grand_total ?? $order->total_revenue, 2) }}</span>
-            <div style="clear:both;"></div>
-        </div>
-        <div class="totals-row">
-            <span style="float:left;">Total Paid:</span>
-            <span style="float:right;">(N{{ number_format($order->paid_amount, 2) }})</span>
-            <div style="clear:both;"></div>
-        </div>
-        <div class="totals-row grand">
-            <span style="float:left;">Balance Due:</span>
-            <span style="float:right;">N{{ number_format($order->balance_due, 2) }}</span>
-            <div style="clear:both;"></div>
-        </div>
-    </div>
+        <tr>
+            <td class="label">Grand Total:</td>
+            <td class="value">N{{ number_format($order->grand_total ?? $order->total_revenue, 2) }}</td>
+        </tr>
+        <tr>
+            <td class="label">Total Paid:</td>
+            <td class="value">(N{{ number_format($order->paid_amount, 2) }})</td>
+        </tr>
+        <tr class="grand">
+            <td class="label">Balance Due:</td>
+            <td class="value">N{{ number_format($order->balance_due, 2) }}</td>
+        </tr>
+    </table>
 
     <div class="footer">
         Thank you for choosing The Brickpoint Boutique Aparthotel. Please make all cheques payable to The Brick Hall Ltd.
