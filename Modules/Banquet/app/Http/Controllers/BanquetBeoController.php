@@ -16,7 +16,7 @@ class BanquetBeoController extends Controller
 {
     public function form($order_id, BanquetBeoData $data)
     {
-        $order = BanquetOrder::with(['customer', 'eventDays.menuItems', 'eventDays.venue', 'eventDays.style', 'payments'])
+        $order = BanquetOrder::with(['customer', 'eventDays.menuItems', 'eventDays.venue', 'eventDays.style', 'payments', 'beoRevisions.shares'])
             ->where('order_id', $order_id)
             ->firstOrFail();
 

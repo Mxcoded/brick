@@ -137,16 +137,55 @@
                             <th>Status</th>
                             <th>Generated</th>
                             <th>Summary</th>
+                            <th>Acknowledgement</th>
                             <th class="text-end">Files</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach ($order->beoRevisions as $revision)
+                            @php
+                                $ackStatus = $revision->acknowledgementStatus();
+                                $ackCount = $revision->acknowledgedSharesCount();
+                                $shareCount = $revision->sharesCount();
+                            @endphp
                             <tr>
                                 <td class="fw-bold">{{ $revision->revision_no }}</td>
-                                <td><span class="badge {{ $revision->status === 'current' ? 'bg-success' : 'bg-secondary' }}">{{ ucfirst($revision->status) }}</span></td>
+                                <td>
+                                    <span class="badge {{ $revision->status === 'current' ? 'bg-success' : 'bg-secondary' }}">{{ ucfirst($revision->status) }}</span>
+                                    @if ($revision->isFullyAcknowledged())
+                                        <span class="badge bg-success ms-1">Fully acknowledged</span>
+                                    @endif
+                                </td>
                                 <td>{{ $revision->generated_at?->format('d M Y H:i') }}<br><small class="text-muted">{{ $revision->generator?->name ?? 'System' }}</small></td>
                                 <td><small>{{ $revision->change_summary }}</small></td>
+                                <td>
+                                    @if ($ackStatus === 'not_shared')
+                                        <span class="badge bg-light text-dark">Not shared</span>
+                                    @elseif ($ackStatus === 'pending')
+                                        <span class="badge bg-warning text-dark">Pending acknowledgement (0/{{ $shareCount }})</span>
+                                    @elseif ($ackStatus === 'partially_acknowledged')
+                                        <span class="badge bg-info text-dark">Partially acknowledged ({{ $ackCount }}/{{ $shareCount }})</span>
+                                    @else
+                                        <span class="badge bg-success">Fully acknowledged ({{ $ackCount }}/{{ $shareCount }})</span>
+                                    @endif
+
+                                    @foreach ($revision->shares as $share)
+                                        <div class="small mt-2">
+                                            <strong>{{ $share->department_name }}</strong>
+                                            <span class="text-muted">({{ $share->email }})</span><br>
+                                            @if ($share->isAcknowledged())
+                                                <span class="text-success">
+                                                    <i class="fas fa-check-circle me-1"></i>Acknowledged by {{ $share->acknowledged_name }} on {{ $share->acknowledged_at->format('d M Y H:i') }}
+                                                </span>
+                                            @else
+                                                <span class="text-warning">
+                                                    <i class="fas fa-clock me-1"></i>Awaiting acknowledgement
+                                                </span>
+                                                <span class="text-muted">&middot; shared {{ $share->sent_at?->format('d M Y H:i') }}</span>
+                                            @endif
+                                        </div>
+                                    @endforeach
+                                </td>
                                 <td class="text-end">
                                     <a href="{{ route('banquet.orders.beo.pdf', [$order->order_id, $revision->id]) }}" class="btn btn-sm btn-outline-danger">PDF</a>
                                     <a href="{{ route('banquet.orders.beo.docx', [$order->order_id, $revision->id]) }}" class="btn btn-sm btn-outline-primary">Word</a>
@@ -171,7 +210,7 @@
                                                         @endforeach
                                                     </div>
                                                     <div class="modal-footer">
-                                                        <button type="submit" class="btn btn-gold">Queue email with PDF + Word</button>
+                                                        <button type="submit" class="btn btn-gold">Send email with PDF + Word</button>
                                                     </div>
                                                 </form>
                                             </div>

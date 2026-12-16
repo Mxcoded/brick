@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Modules\Banquet\Database\Seeders\BanquetDepartmentSeeder;
+use Modules\Banquet\Mail\BanquetBeoAcknowledgedMail;
 use Modules\Banquet\Mail\BanquetBeoMail;
 use Modules\Banquet\Models\BanquetBeoRevision;
 use Modules\Banquet\Models\BanquetDepartment;
@@ -18,6 +19,7 @@ use Modules\Banquet\Models\BanquetVenue;
 use Modules\Banquet\Models\Customer;
 use Modules\Banquet\Services\BanquetBeoData;
 use Modules\Banquet\Services\BanquetBeoService;
+use Modules\Website\Models\Settings;
 use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\PermissionRegistrar;
@@ -104,6 +106,16 @@ class BanquetBeoTest extends TestCase
         $user->givePermissionTo(['access_banquet_dashboard', 'banquet.update', 'banquet.beo.generate', 'banquet.beo.share']);
 
         return $user;
+    }
+
+    private function setting(string $key, string $value): void
+    {
+        Settings::updateOrCreate(
+            ['key' => $key, 'domain' => null],
+            ['value' => $value, 'type' => 'string']
+        );
+
+        flush_site_settings();
     }
 
     #[Test]
@@ -208,6 +220,128 @@ class BanquetBeoTest extends TestCase
 
         $this->assertSame('Finance Manager', $share->fresh()->acknowledged_name);
         $this->assertNotNull($share->fresh()->acknowledged_at);
+    }
+
+    #[Test]
+    public function acknowledgement_notifies_the_configured_banquet_manager(): void
+    {
+        $this->setting('banquet_manager_email', 'manager@example.com');
+
+        $order = $this->order();
+        $revision = app(BanquetBeoService::class)->generate($order, [], $this->admin());
+        $department = BanquetDepartment::where('code', 'finance')->firstOrFail();
+        $department->update(['email' => 'finance@example.com']);
+        $share = app(BanquetBeoService::class)->share($revision, ['finance'], $this->admin())[0];
+
+        Mail::assertNotSent(BanquetBeoAcknowledgedMail::class);
+
+        $this->post(route('banquet.beo.acknowledge', $share->acknowledgement_token), ['name' => 'Finance Manager'])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        Mail::assertSent(BanquetBeoAcknowledgedMail::class, function (BanquetBeoAcknowledgedMail $mail) use ($share) {
+            $html = $mail->render();
+
+            return $mail->hasTo('manager@example.com')
+                && $mail->share->id === $share->id
+                && str_contains($html, 'Finance Manager')
+                && str_contains($html, 'All recipients have acknowledged this revision.');
+        });
+    }
+
+    #[Test]
+    public function acknowledgement_notification_uses_event_recipient_when_manager_email_is_blank(): void
+    {
+        Settings::whereIn('key', ['banquet_manager_email', 'events_enquiry_recipient', 'enquiry_recipient_email', 'email'])->delete();
+        flush_site_settings();
+        $this->setting('events_enquiry_recipient', 'events@example.com');
+
+        $order = $this->order();
+        $revision = app(BanquetBeoService::class)->generate($order, [], $this->admin());
+        $department = BanquetDepartment::where('code', 'finance')->firstOrFail();
+        $department->update(['email' => 'finance@example.com']);
+        $share = app(BanquetBeoService::class)->share($revision, ['finance'], $this->admin())[0];
+
+        $this->post(route('banquet.beo.acknowledge', $share->acknowledgement_token), ['name' => 'Finance Manager'])
+            ->assertRedirect();
+
+        Mail::assertSent(BanquetBeoAcknowledgedMail::class, fn (BanquetBeoAcknowledgedMail $mail) => $mail->hasTo('events@example.com'));
+    }
+
+    #[Test]
+    public function revision_acknowledgement_status_and_history_reflect_all_recipients(): void
+    {
+        $this->setting('banquet_manager_email', 'manager@example.com');
+
+        $order = $this->order();
+        $service = app(BanquetBeoService::class);
+        $revision = $service->generate($order, [], $this->admin());
+
+        $this->assertSame('not_shared', $revision->acknowledgementStatus());
+        $this->assertFalse($revision->isFullyAcknowledged());
+
+        BanquetDepartment::where('code', 'finance')->firstOrFail()->update(['email' => 'finance@example.com']);
+        BanquetDepartment::where('code', 'kitchen')->firstOrFail()->update(['email' => 'kitchen@example.com']);
+
+        $shares = collect($service->share($revision, ['finance', 'kitchen'], $this->admin()));
+        $financeShare = $shares->firstWhere('department_code', 'finance');
+        $kitchenShare = $shares->firstWhere('department_code', 'kitchen');
+
+        $revision->refresh()->load('shares');
+        $this->assertSame('pending', $revision->acknowledgementStatus());
+        $this->assertFalse($revision->isFullyAcknowledged());
+        $this->assertSame(0, $revision->acknowledgedSharesCount());
+
+        $this->actingAs($this->admin())
+            ->get(route('banquet.orders.beo.form', $order->order_id))
+            ->assertOk()
+            ->assertSee('Pending acknowledgement (0/2)')
+            ->assertSee('Awaiting acknowledgement');
+
+        $service->acknowledge($financeShare, 'Finance Manager');
+        $revision->refresh()->load('shares');
+        $this->assertSame('partially_acknowledged', $revision->acknowledgementStatus());
+        $this->assertFalse($revision->isFullyAcknowledged());
+        $this->assertSame(1, $revision->acknowledgedSharesCount());
+
+        $this->actingAs($this->admin())
+            ->get(route('banquet.orders.beo.form', $order->order_id))
+            ->assertOk()
+            ->assertSee('Partially acknowledged (1/2)')
+            ->assertSee('Acknowledged by Finance Manager')
+            ->assertSee('Kitchen')
+            ->assertSee('Awaiting acknowledgement');
+
+        $service->acknowledge($kitchenShare, 'Kitchen Lead');
+        $revision->refresh()->load('shares');
+        $this->assertSame('acknowledged', $revision->acknowledgementStatus());
+        $this->assertTrue($revision->isFullyAcknowledged());
+        $this->assertSame(2, $revision->acknowledgedSharesCount());
+
+        $this->actingAs($this->admin())
+            ->get(route('banquet.orders.beo.form', $order->order_id))
+            ->assertOk()
+            ->assertSee('Fully acknowledged (2/2)')
+            ->assertSee('Fully acknowledged')
+            ->assertSee('Acknowledged by Kitchen Lead');
+    }
+
+    #[Test]
+    public function repeat_acknowledgement_does_not_overwrite_or_renotify(): void
+    {
+        $this->setting('banquet_manager_email', 'manager@example.com');
+
+        $order = $this->order();
+        $revision = app(BanquetBeoService::class)->generate($order, [], $this->admin());
+        $department = BanquetDepartment::where('code', 'finance')->firstOrFail();
+        $department->update(['email' => 'finance@example.com']);
+        $share = app(BanquetBeoService::class)->share($revision, ['finance'], $this->admin())[0];
+
+        $this->post(route('banquet.beo.acknowledge', $share->acknowledgement_token), ['name' => 'Finance Manager']);
+        $this->post(route('banquet.beo.acknowledge', $share->acknowledgement_token), ['name' => 'Someone Else']);
+
+        $this->assertSame('Finance Manager', $share->fresh()->acknowledged_name);
+        $this->assertCount(1, Mail::sent(BanquetBeoAcknowledgedMail::class));
     }
 
     #[Test]

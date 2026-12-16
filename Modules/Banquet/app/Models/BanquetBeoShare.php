@@ -34,4 +34,9 @@ class BanquetBeoShare extends Model
     {
         return $this->belongsTo(User::class, 'sent_by');
     }
+
+    public function isAcknowledged(): bool
+    {
+        return $this->acknowledged_at !== null;
+    }
 }

@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Modules\Banquet\Jobs\SendBanquetBeoAcknowledgementEmail;
 use Modules\Banquet\Jobs\SendBanquetBeoEmail;
 use Modules\Banquet\Models\BanquetBeoRevision;
 use Modules\Banquet\Models\BanquetBeoShare;
@@ -135,12 +136,32 @@ class BanquetBeoService
 
     public function acknowledge(BanquetBeoShare $share, string $name): BanquetBeoShare
     {
+        // Keep repeated submissions from overwriting the original acknowledgement
+        // or sending duplicate manager notifications.
+        if ($share->isAcknowledged()) {
+            return $share;
+        }
+
         $share->update([
             'acknowledged_name' => $name,
             'acknowledged_at' => now(),
         ]);
 
-        return $share->fresh();
+        $share = $share->fresh();
+
+        try {
+            SendBanquetBeoAcknowledgementEmail::dispatchSync($share);
+        } catch (\Throwable $e) {
+            Log::warning('BEO acknowledgement notification could not be sent immediately; queueing for retry', [
+                'share_id' => $share->id,
+                'email' => $share->email,
+                'error' => $e->getMessage(),
+            ]);
+
+            SendBanquetBeoAcknowledgementEmail::dispatch($share);
+        }
+
+        return $share;
     }
 
     private function hash(array $snapshot): string

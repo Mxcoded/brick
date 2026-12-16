@@ -115,6 +115,7 @@ class SiteSettingDefinitions
             'turnstile_secret_key' => ['label' => 'Turnstile secret key', 'type' => 'text'],
             'powered_by_enabled' => ['label' => 'Show "Powered by INNCORE" credit', 'type' => 'boolean'],
             'banquet_beo_form_code' => ['label' => 'BEO form code', 'type' => 'text', 'help' => 'Default: 6-BP-SM03.'],
+            'banquet_manager_email' => ['label' => 'Banquet manager email', 'type' => 'email', 'help' => 'Receives BEO acknowledgement notifications. Defaults to Event enquiry recipient, then main email.'],
             'banquet_operation_head_name' => ['label' => 'Banquet operation head name', 'type' => 'text', 'help' => 'Printed in the BEO footer.'],
             'banquet_operation_head_phone' => ['label' => 'Banquet operation head phone', 'type' => 'text', 'help' => 'Printed in the BEO footer.'],
             'banquet_beo_footer_note' => ['label' => 'BEO footer note', 'type' => 'text', 'help' => 'Optional note printed above the BEO footer.'],

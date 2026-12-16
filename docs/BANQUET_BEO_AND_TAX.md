@@ -35,6 +35,8 @@ Department emails and default instruction templates are edited at **Banquet → 
 
 - **Share** on a revision sends one email per configured department address immediately, attaching the PDF and Word. If an immediate send fails, the job is queued for retry.
 - Each share has a public acknowledgement link. The department can download both files, view the BEO and record their name/time.
+- Acknowledging a share notifies the configured **Banquet manager email** (settings) immediately, falling back to the Event enquiry recipient, legacy enquiry recipient, then the main hotel email. If the immediate notification fails, it is queued for retry.
+- The revision history shows an **Acknowledgement** column with the revision-level status (not shared, pending, partially acknowledged, fully acknowledged) and each recipient's acknowledgement status, name and time. A revision is **Fully acknowledged** only when every share record for that revision has acknowledged.
 - Sharing updates the distribution list and regenerates the files so the ticked departments match those actually sent.
 
 ### Menu array fix
