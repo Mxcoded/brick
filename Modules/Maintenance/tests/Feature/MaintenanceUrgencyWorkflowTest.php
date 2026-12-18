@@ -361,7 +361,14 @@ class MaintenanceUrgencyWorkflowTest extends TestCase
         $this->actingAs($this->admin)->post(route('maintenance.attachments.store', $log), ['type' => 'quotation', 'file' => $file])->assertRedirect();
         $attachment = $log->attachments()->firstOrFail();
         $this->assertSame('quotation', $attachment->type);
-        Storage::disk('local')->assertExists($attachment->path);
+        $path = $attachment->path;
+        Storage::disk('local')->assertExists($path);
+
+        $log->delete();
+        $this->assertDatabaseMissing('maintenance_log_notes', ['maintenance_log_id' => $log->id]);
+        $this->assertDatabaseMissing('maintenance_log_attachments', ['maintenance_log_id' => $log->id]);
+        $this->assertDatabaseMissing('maintenance_log_locations', ['maintenance_log_id' => $log->id]);
+        Storage::disk('local')->assertMissing($path);
     }
 
     #[Test]

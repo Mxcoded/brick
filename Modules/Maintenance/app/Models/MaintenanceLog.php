@@ -98,6 +98,23 @@ class MaintenanceLog extends Model implements AuditableContract
         'import_row' => 'integer',
     ];
 
+    protected static function booted(): void
+    {
+        static::deleting(function (MaintenanceLog $log) {
+            $attachments = MaintenanceLogAttachment::where('maintenance_log_id', $log->id)->get();
+            foreach ($attachments as $attachment) {
+                if ($attachment->path) {
+                    Storage::disk('local')->delete($attachment->path);
+                }
+            }
+
+            MaintenanceLogLocation::where('maintenance_log_id', $log->id)->delete();
+            MaintenanceLogNote::where('maintenance_log_id', $log->id)->delete();
+            MaintenanceLogAttachment::where('maintenance_log_id', $log->id)->delete();
+            MaintenanceLogEvent::where('maintenance_log_id', $log->id)->delete();
+        });
+    }
+
     public const DEPARTMENTS = [
         'IT' => 'IT (Information Technology)',
         'Maintenance' => 'Maintenance (Facilities)',
