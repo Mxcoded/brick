@@ -1,193 +1,288 @@
 @extends('layouts.master')
 
 @section('page-content')
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    @php
+        $cost = $maintenanceLog->costImplication();
+        $urgencyColors = ['critical' => 'bg-danger', 'urgent' => 'bg-warning text-dark', 'normal' => 'bg-primary'];
+        $urgencyClass = $maintenanceLog->urgency ? ($urgencyColors[$maintenanceLog->urgency] ?? 'bg-secondary') : 'bg-secondary';
+        $attachmentLabels = ['before' => 'Before photos', 'after' => 'After photos', 'document' => 'Documents', 'quotation' => 'Quotation attachments'];
+        $eventLabels = ['urgency_changed' => 'Urgency changed', 'prioritised' => 'Prioritised with expected date', 'status_changed' => 'Status changed'];
+    @endphp
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <div>
-            <h2 class="fw-bold mb-1"><i class="fas fa-clipboard-list me-2" style="color: var(--luxury-gold);"></i>Maintenance Log #{{ $maintenanceLog->id }}</h2>
-            <p class="text-muted mb-0">Detailed view of the maintenance issue</p>
+            <h2 class="fw-bold mb-1"><i class="fas fa-clipboard-list me-2" style="color: var(--luxury-gold);"></i>Maintenance Job #{{ $maintenanceLog->id }}</h2>
+            <p class="text-muted mb-0">{{ $maintenanceLog->nature_of_complaint }}</p>
         </div>
         <div class="d-flex gap-2">
-            <a href="{{ route('maintenance.index') }}" class="btn btn-outline-gold">
-                <i class="fas fa-arrow-left me-1"></i> Back to Logs
-            </a>
-            <a href="{{ route('maintenance.edit', $maintenanceLog->id) }}" class="btn btn-outline-primary">
-                <i class="fas fa-edit me-1"></i> Edit
-            </a>
+            <a href="{{ route('maintenance.index') }}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i> Back</a>
+            <a href="{{ route('maintenance.edit', $maintenanceLog->id) }}" class="btn btn-outline-primary"><i class="fas fa-edit me-1"></i> Edit Job</a>
         </div>
     </div>
 
     @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show">{{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <div class="alert alert-success alert-dismissible fade show">{{ session('success') }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    @endif
+    @if ($sessionError = session('error'))
+        <div class="alert alert-danger">{{ $sessionError }}</div>
+    @endif
+    @if ($errors->any())
+        <div class="alert alert-danger"><ul class="mb-0">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
+    @endif
+
+    @if ($maintenanceLog->isCriticalRoomIssue())
+        <div class="alert alert-danger border-danger">
+            <strong><i class="fas fa-exclamation-triangle me-1"></i>Critical room availability warning:</strong>
+            This Critical job affects room/unit <strong>{{ $maintenanceLog->roomUnit?->room_number ?? '#'.$maintenanceLog->room_unit_id }}</strong>.
+            Reservations are not changed automatically. Front desk should review availability and mark the room out of service/out of order if needed.
         </div>
     @endif
 
     <div class="row g-4">
-        {{-- Main Details Card --}}
         <div class="col-lg-8">
-            <div class="card border-0 shadow-sm h-100">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white fw-semibold">Job Details</div>
                 <div class="card-body">
-                    <div class="row g-4">
+                    <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="text-muted small text-uppercase">Location</label>
-                            <p class="fw-semibold mb-0">{{ $maintenanceLog->location }}</p>
+                            <div class="text-muted small text-uppercase">Pending maintenance job</div>
+                            <div class="fw-semibold">{{ $maintenanceLog->nature_of_complaint }}</div>
                         </div>
-                        <div class="col-md-6">
-                            <label class="text-muted small text-uppercase">Department</label>
-                            <p class="fw-semibold mb-0">
-                                <span class="badge bg-gold fs-6">{{ $maintenanceLog->department }}</span>
-                            </p>
+                        <div class="col-md-3">
+                            <div class="text-muted small text-uppercase">Branch</div>
+                            <div class="fw-semibold">{{ \Modules\Maintenance\Models\MaintenanceLocation::branchLabel($maintenanceLog->branch) }}</div>
                         </div>
-                        <div class="col-md-6">
-                            <label class="text-muted small text-uppercase">Complaint Date & Time</label>
-                            <p class="fw-semibold mb-0">{{ $maintenanceLog->complaint_datetime->format('M d, Y h:i A') }}</p>
+                        <div class="col-md-3">
+                            <div class="text-muted small text-uppercase">Department</div>
+                            <div><span class="badge bg-dark">{{ $maintenanceLog->department }}</span></div>
                         </div>
-                        <div class="col-md-6">
-                            <label class="text-muted small text-uppercase">Completion Date</label>
-                            <p class="fw-semibold mb-0">{{ $maintenanceLog->completion_date ? $maintenanceLog->completion_date->format('M d, Y') : '--' }}</p>
+                        <div class="col-md-3">
+                            <div class="text-muted small text-uppercase">Urgency</div>
+                            <span class="badge {{ $urgencyClass }}">{{ $maintenanceLog->urgencyLabel() }}</span>
+                            @if ($maintenanceLog->urgencyDefinition())<div class="small text-muted mt-1">{{ $maintenanceLog->urgencyDefinition() }}</div>@endif
                         </div>
-                        <div class="col-md-6">
-                            <label class="text-muted small text-uppercase">Lodged By</label>
-                            <p class="fw-semibold mb-0">{{ $maintenanceLog->lodged_by }}</p>
+                        <div class="col-md-3">
+                            <div class="text-muted small text-uppercase">Status</div>
+                            <span class="badge bg-secondary">{{ $maintenanceLog->statusLabel() }}</span>
+                            @if ($maintenanceLog->awaitingQuotationDays() !== null)
+                                <div class="small text-muted mt-1">{{ $maintenanceLog->awaitingQuotationDays() }} days awaiting quotation</div>
+                            @elseif ($maintenanceLog->awaitingApprovalDays() !== null)
+                                <div class="small text-muted mt-1">{{ $maintenanceLog->awaitingApprovalDays() }} days awaiting approval</div>
+                            @endif
                         </div>
-                        <div class="col-md-6">
-                            <label class="text-muted small text-uppercase">Received By</label>
-                            <p class="fw-semibold mb-0">{{ $maintenanceLog->received_by ?? '--' }}</p>
+                        <div class="col-md-3">
+                            <div class="text-muted small text-uppercase">Assigned to</div>
+                            <div class="fw-semibold">{{ $maintenanceLog->assignee?->name ?? 'Unassigned' }}</div>
                         </div>
-                        <div class="col-md-6">
-                            <label class="text-muted small text-uppercase">Priority</label>
-                            <p class="mb-0">
-                                @php
-                                    $pColors = ['low' => '#6c757d', 'medium' => '#ffc107', 'high' => '#fd7e14', 'critical' => '#dc3545'];
-                                    $pColor = $pColors[$maintenanceLog->priority] ?? '#6c757d';
-                                @endphp
-                                <span class="badge rounded-pill fs-6" style="background-color: {{ $pColor }}; color: {{ $maintenanceLog->priority === 'medium' ? '#212529' : '#fff' }};">
-                                    {{ ucfirst($maintenanceLog->priority) }}
-                                </span>
-                            </p>
+                        <div class="col-md-3">
+                            <div class="text-muted small text-uppercase">Reported</div>
+                            <div>{{ $maintenanceLog->complaint_datetime?->format('d M Y H:i') }}</div>
                         </div>
-                        <div class="col-md-6">
-                            <label class="text-muted small text-uppercase">Created At</label>
-                            <p class="fw-semibold mb-0">{{ $maintenanceLog->created_at->format('M d, Y h:i A') }}</p>
-                        </div>
-                        <div class="col-12">
-                            <label class="text-muted small text-uppercase">Nature of Complaint</label>
-                            <div class="p-3 bg-light rounded-3 mt-1">
-                                <p class="mb-0">{{ $maintenanceLog->nature_of_complaint }}</p>
+                        <div class="col-md-3">
+                            <div class="text-muted small text-uppercase">Expected completion</div>
+                            <div>
+                                {{ $maintenanceLog->expected_completion_date?->format('d M Y') ?? '—' }}
+                                @if ($maintenanceLog->isOverdue())
+                                    <span class="badge bg-danger ms-1">{{ $maintenanceLog->daysOverdue() }} days overdue</span>
+                                @endif
                             </div>
                         </div>
-                        @if ($maintenanceLog->image_url)
-                        <div class="col-12">
-                            <label class="text-muted small text-uppercase">Photo</label>
-                            <a href="{{ $maintenanceLog->image_url }}" target="_blank" class="d-block mt-1">
-                                <img src="{{ $maintenanceLog->image_url }}" alt="Issue photo" class="rounded-3 img-fluid" style="max-height: 300px; object-fit: contain;">
-                            </a>
+                        <div class="col-md-3">
+                            <div class="text-muted small text-uppercase">Completed</div>
+                            <div>{{ $maintenanceLog->completion_date?->format('d M Y') ?? '—' }}</div>
                         </div>
-                        @endif
+                        <div class="col-md-3">
+                            <div class="text-muted small text-uppercase">Days waiting</div>
+                            <div>{{ $maintenanceLog->daysWaiting() }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-muted small text-uppercase">Lodged / received by</div>
+                            <div>{{ $maintenanceLog->lodged_by }} / {{ $maintenanceLog->received_by ?? '—' }}</div>
+                        </div>
                         <div class="col-md-6">
-                            <label class="text-muted small text-uppercase">Cost of Fixing (NGN)</label>
-                            <p class="fw-semibold fs-5 mb-0" style="color: var(--luxury-gold);">
-                                {{ $maintenanceLog->cost_of_fixing ? number_format($maintenanceLog->cost_of_fixing, 2) : '--' }}
-                            </p>
+                            <div class="text-muted small text-uppercase">Locations</div>
+                            @forelse ($maintenanceLog->jobLocations as $jobLocation)
+                                <div class="d-flex justify-content-between border-bottom py-1 small">
+                                    <span>
+                                        <strong>{{ $jobLocation->location?->name ?? 'Unknown' }}</strong>
+                                        @if ($jobLocation->notes)<span class="text-muted"> — {{ $jobLocation->notes }}</span>@endif
+                                    </span>
+                                    <span>
+                                        {{ \Modules\Maintenance\Models\MaintenanceLog::STATUSES[$jobLocation->status] ?? $jobLocation->status }}
+                                        @if ($jobLocation->completed_date)<span class="text-muted"> ({{ $jobLocation->completed_date->format('d M Y') }})</span>@endif
+                                    </span>
+                                </div>
+                            @empty
+                                <div class="small text-muted">{{ $maintenanceLog->location }}</div>
+                            @endforelse
+                            @if ($maintenanceLog->multiLocationProgressLabel())
+                                <div class="small fw-semibold mt-1">{{ $maintenanceLog->multiLocationProgressLabel() }}
+                                    @if ($maintenanceLog->remainingLocations()->isNotEmpty())
+                                        &middot; remaining: {{ $maintenanceLog->remainingLocations()->map(fn ($item) => $item->location?->name)->filter()->implode(', ') }}
+                                    @endif
+                                </div>
+                            @endif
+                        </div>
+                        <div class="col-md-6">
+                            <div class="text-muted small text-uppercase">Vendor / quotation</div>
+                            <div>{{ $maintenanceLog->vendor ?: '—' }} @if ($maintenanceLog->quotation_reference)<span class="text-muted">&middot; Ref: {{ $maintenanceLog->quotation_reference }}</span>@endif</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-muted small text-uppercase">Room availability</div>
+                            <div>
+                                @if ($maintenanceLog->affects_room_availability)
+                                    Affects availability @if ($maintenanceLog->roomUnit) &middot; {{ $maintenanceLog->roomUnit->room_number }} @endif
+                                @else
+                                    Not flagged
+                                @endif
+                            </div>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white fw-semibold">Cost Implication</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-6 col-md-3"><div class="text-muted small text-uppercase">Estimated</div><div>₦{{ $maintenanceLog->estimated_cost !== null ? number_format($maintenanceLog->estimated_cost, 2) : '—' }}</div></div>
+                        <div class="col-6 col-md-3"><div class="text-muted small text-uppercase">Quoted</div><div>₦{{ $maintenanceLog->quoted_cost !== null ? number_format($maintenanceLog->quoted_cost, 2) : '—' }}</div></div>
+                        <div class="col-6 col-md-3"><div class="text-muted small text-uppercase">Approved</div><div>₦{{ $maintenanceLog->approved_cost !== null ? number_format($maintenanceLog->approved_cost, 2) : '—' }}</div></div>
+                        <div class="col-6 col-md-3"><div class="text-muted small text-uppercase">Actual</div><div>₦{{ $maintenanceLog->actual_cost !== null ? number_format($maintenanceLog->actual_cost, 2) : '—' }}</div></div>
+                        <div class="col-12">
+                            <div class="alert alert-light border mb-0 mt-2">
+                                <strong>Cost implication:</strong>
+                                @if ($cost['amount'] !== null)
+                                    ₦{{ number_format($cost['amount'], 2) }} <span class="text-muted small">({{ $cost['label'] }})</span>
+                                @else
+                                    —
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white fw-semibold">Progress Notes</div>
+                <div class="card-body">
+                    @if (auth()->user()->canany(['maintenance.update', 'maintenance.jobs.update', 'access_maintenance_dashboard']))
+                        <form method="POST" action="{{ route('maintenance.notes.store', $maintenanceLog->id) }}" class="mb-3">
+                            @csrf
+                            <label class="form-label small fw-semibold">Add progress note</label>
+                            <textarea name="body" class="form-control mb-2" rows="2" required maxlength="5000" placeholder="Initial status text, vendor feedback, progress update..."></textarea>
+                            <button type="submit" class="btn btn-sm btn-outline-primary"><i class="fas fa-plus me-1"></i> Add note</button>
+                        </form>
+                    @endif
+                    @forelse ($maintenanceLog->notes as $note)
+                        <div class="border-bottom py-2">
+                            <div class="small text-muted">{{ $note->user?->name ?? 'System / Import' }} &middot; {{ $note->created_at->format('d M Y H:i') }}</div>
+                            <div style="white-space: pre-line;">{{ $note->body }}</div>
+                        </div>
+                    @empty
+                        <p class="text-muted small mb-0">No progress notes yet.</p>
+                    @endforelse
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white fw-semibold">Attachments</div>
+                <div class="card-body">
+                    @if (auth()->user()->canany(['maintenance.update', 'maintenance.jobs.update', 'access_maintenance_dashboard']))
+                        <form method="POST" action="{{ route('maintenance.attachments.store', $maintenanceLog->id) }}" enctype="multipart/form-data" class="row g-2 align-items-end mb-3">
+                            @csrf
+                            <div class="col-md-3">
+                                <label class="form-label small">Type</label>
+                                <select name="type" class="form-select form-select-sm">
+                                    @foreach ($attachmentLabels as $key => $label)
+                                        <option value="{{ $key }}">{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small">Photo or document</label>
+                                <input type="file" name="file" class="form-control form-control-sm" required accept=".pdf,.doc,.docx,.xls,.xlsx,image/*">
+                            </div>
+                            <div class="col-md-3">
+                                <button type="submit" class="btn btn-sm btn-outline-primary w-100"><i class="fas fa-upload me-1"></i> Upload</button>
+                            </div>
+                        </form>
+                    @endif
+
+                    @php $attachmentsByType = $maintenanceLog->attachments->groupBy('type'); @endphp
+                    @forelse ($attachmentsByType as $type => $attachments)
+                        <h6 class="small fw-bold text-uppercase text-muted mt-3">{{ $attachmentLabels[$type] ?? ucfirst($type) }}</h6>
+                        @foreach ($attachments as $attachment)
+                            <div class="d-flex justify-content-between align-items-center border-bottom py-2 small">
+                                <span>
+                                    @if ($attachment->isImage())
+                                        <img src="{{ route('maintenance.attachments.download', $attachment) }}" alt="{{ $attachment->original_name }}" style="max-height:60px;" class="rounded me-2 border">
+                                    @else
+                                        <i class="fas fa-file me-2 text-muted"></i>
+                                    @endif
+                                    <a href="{{ route('maintenance.attachments.download', $attachment) }}">{{ $attachment->original_name }}</a>
+                                    <span class="text-muted"> &middot; {{ $attachment->uploader?->name ?? 'System' }} &middot; {{ $attachment->created_at->format('d M Y H:i') }}</span>
+                                </span>
+                                @if (auth()->user()->canany(['maintenance.update', 'maintenance.jobs.update', 'access_maintenance_dashboard']))
+                                    <form method="POST" action="{{ route('maintenance.attachments.destroy', $attachment) }}" onsubmit="return confirm('Remove this attachment?');">
+                                        @csrf @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                                    </form>
+                                @endif
+                            </div>
+                        @endforeach
+                    @empty
+                        <p class="text-muted small mb-0">No attachments uploaded.</p>
+                    @endforelse
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-semibold">Audit Trail</div>
+                <div class="card-body">
+                    @forelse ($maintenanceLog->events as $event)
+                        <div class="border-bottom py-2 small">
+                            <strong>{{ $eventLabels[$event->type] ?? $event->type }}</strong>
+                            @if ($event->from_value || $event->to_value)
+                                : {{ $event->type === 'urgency_changed' ? (\Modules\Maintenance\Models\MaintenanceLog::URGENCIES[$event->from_value] ?? 'Unset') : ($event->from_value ?? '—') }}
+                                &rarr; {{ $event->type === 'urgency_changed' ? (\Modules\Maintenance\Models\MaintenanceLog::URGENCIES[$event->to_value] ?? $event->to_value) : ($event->to_value ?? '—') }}
+                            @endif
+                            @if ($event->reason)<div class="text-muted">Reason: {{ $event->reason }}</div>@endif
+                            <div class="text-muted">{{ $event->user?->name ?? 'System' }} &middot; {{ $event->created_at->format('d M Y H:i') }}</div>
+                        </div>
+                    @empty
+                        <p class="text-muted small mb-0">No workflow events logged yet.</p>
+                    @endforelse
                 </div>
             </div>
         </div>
 
-        {{-- Status Card --}}
         <div class="col-lg-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body d-flex flex-column align-items-center justify-content-center text-center">
-                    @php
-                        $statusIcons = [
-                            'new' => ['icon' => 'fa-exclamation-circle', 'color' => '#ffc107', 'text' => 'New Case', 'label' => 'New'],
-                            'in_progress' => ['icon' => 'fa-sync-alt', 'color' => '#0d6efd', 'text' => 'In Progress', 'label' => 'Doing'],
-                            'completed' => ['icon' => 'fa-check-circle', 'color' => '#198754', 'text' => 'Completed', 'label' => 'Done'],
-                            'cancelled' => ['icon' => 'fa-times-circle', 'color' => '#dc3545', 'text' => 'Cancelled', 'label' => 'Cancel'],
-                        ];
-                        $status = $statusIcons[$maintenanceLog->status] ?? $statusIcons['new'];
-                    @endphp
-                    <i class="fas {{ $status['icon'] }}" style="font-size: 4rem; color: {{ $status['color'] }}; margin-bottom: 15px;"></i>
-                    <h4 style="color: {{ $status['color'] }};">{{ $status['text'] }}</h4>
-
-                    {{-- Status Toggle --}}
-                    <div class="mt-3">
-                        @php $statusList = ['new', 'in_progress', 'completed', 'cancelled']; @endphp
-                        <div class="status-toggle">
-                            @foreach ($statusList as $st)
-                                <form action="{{ route('maintenance.toggle-status', $maintenanceLog->id) }}" method="POST" class="d-inline status-toggle-form">
-                                    @csrf
-                                    @method('PATCH')
-                                    <input type="hidden" name="status" value="{{ $st }}">
-                                    <button type="submit"
-                                        class="st-btn st-{{ $st }} {{ $maintenanceLog->status === $st ? 'active' : '' }}"
-                                        {{ $maintenanceLog->status === $st ? 'disabled' : '' }}>
-                                        {{ $st === 'in_progress' ? 'Doing' : ($st === 'completed' ? 'Done' : ucfirst($st)) }}
-                                    </button>
-                                </form>
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white fw-semibold">Move Status</div>
+                <div class="card-body">
+                    <form method="POST" action="{{ route('maintenance.toggle-status', $maintenanceLog->id) }}">
+                        @csrf @method('PATCH')
+                        <label class="form-label small">Status</label>
+                        <select name="status" class="form-select mb-2">
+                            @foreach (\Modules\Maintenance\Models\MaintenanceLog::STATUSES as $key => $label)
+                                <option value="{{ $key }}" @selected($maintenanceLog->status === $key)>{{ $label }}</option>
                             @endforeach
-                        </div>
-                    </div>
+                        </select>
+                        <button type="submit" class="btn btn-gold w-100"><i class="fas fa-sync-alt me-1"></i> Update Status</button>
+                    </form>
+                    <div class="small text-muted mt-2">Urgent jobs cannot be moved on until an expected completion date is set. Critical jobs cannot stay unassigned.</div>
                 </div>
             </div>
+
+            @if ($maintenanceLog->image_url)
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white fw-semibold">Photo</div>
+                    <div class="card-body">
+                        <img src="{{ $maintenanceLog->image_url }}" alt="Maintenance photo" class="img-fluid rounded">
+                    </div>
+                </div>
+            @endif
         </div>
     </div>
-@endsection
-
-@section('styles')
-<style>
-    .card { border-radius: 10px; transition: box-shadow 0.2s; }
-    .card:hover { box-shadow: 0 4px 15px rgba(0,0,0,0.08) !important; }
-    .text-muted.small.text-uppercase { font-size: 0.75rem; letter-spacing: 0.5px; }
-    .status-toggle { display: inline-flex; border-radius: 20px; overflow: hidden; border: 1px solid #dee2e6; }
-    .status-toggle .st-btn { border: none; padding: 5px 14px; font-size: 0.78rem; cursor: pointer; transition: all 0.15s; font-weight: 500; }
-    .status-toggle .st-btn:not(:last-child) { border-right: 1px solid #dee2e6; }
-    .status-toggle .st-btn.st-new { background: #fff8e1; color: #8a6d00; }
-    .status-toggle .st-btn.st-in_progress { background: #e3f2fd; color: #0a58ca; }
-    .status-toggle .st-btn.st-completed { background: #e8f5e9; color: #146c43; }
-    .status-toggle .st-btn.st-cancelled { background: #fce4e4; color: #c62828; }
-    .status-toggle .st-btn.active.st-new { background: #ffc107; color: #212529; }
-    .status-toggle .st-btn.active.st-in_progress { background: #0d6efd; color: #fff; }
-    .status-toggle .st-btn.active.st-completed { background: #198754; color: #fff; }
-    .status-toggle .st-btn.active.st-cancelled { background: #dc3545; color: #fff; }
-    .status-toggle .st-btn:not(.active):hover { filter: brightness(0.92); }
-</style>
-@endsection
-
-@section('page-scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.status-toggle-form').forEach(function (form) {
-        form.addEventListener('submit', function (e) {
-            var btn = this.querySelector('.st-btn');
-            if (btn && btn.disabled) return;
-            e.preventDefault();
-            var token = this.querySelector('input[name="_token"]')?.value || '';
-            var status = this.querySelector('input[name="status"]')?.value || '';
-            var body = new URLSearchParams();
-            body.append('_token', token);
-            body.append('_method', 'PATCH');
-            body.append('status', status);
-            fetch(this.action, {
-                method: 'POST',
-                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: body.toString()
-            })
-            .then(function (r) { return r.json(); })
-            .then(function (data) {
-                if (!data.success) return;
-                var toggle = document.querySelector('.status-toggle');
-                toggle.querySelectorAll('.st-btn').forEach(function (b) {
-                    var st = b.closest('form') ? b.closest('form').querySelector('input[name="status"]').value : '';
-                    b.classList.remove('active');
-                    b.disabled = false;
-                    if (st === data.status) { b.classList.add('active'); b.disabled = true; }
-                });
-            })
-            .catch(function () {});
-        });
-    });
-});
-</script>
 @endsection

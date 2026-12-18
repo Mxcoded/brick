@@ -138,8 +138,8 @@ class AdminController extends Controller
         $registrationSources = BookingSource::withCount('registrations')->orderByDesc('registrations_count')->take(5)->get();
 
         // ── Maintenance ──
-        $maintenanceOpen = MaintenanceLog::whereIn('status', ['new', 'in_progress'])->count();
-        $maintenanceCritical = MaintenanceLog::where('priority', 'critical')->whereIn('status', ['new', 'in_progress'])->count();
+        $maintenanceOpen = MaintenanceLog::pending()->count();
+        $maintenanceCritical = MaintenanceLog::pending()->where('urgency', 'critical')->count();
         $maintenanceCompletedMonth = MaintenanceLog::where('status', 'completed')->whereMonth('complaint_datetime', now()->month)->count();
         $maintenanceByDept = MaintenanceLog::select('department', DB::raw('count(*) as total'))->groupBy('department')->orderByDesc('total')->take(5)->get();
         $latestGenReadings = MaintenanceReading::byType('generator')->onDate(today())->get();

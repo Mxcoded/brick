@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Modules\Frontdeskcrm\Models\HousekeepingTask;
 use Modules\Frontdeskcrm\Services\HousekeepingService;
+use Modules\Maintenance\Models\MaintenanceLog;
 use Modules\Website\Models\RoomUnit;
 
 class HousekeepingController extends Controller
@@ -23,7 +24,15 @@ class HousekeepingController extends Controller
         $rooms = RoomUnit::with(['roomType', 'currentOccupant'])->orderBy('floor')->orderBy('room_number')->get();
         $pendingTasks = $this->housekeepingService->getPendingTasks();
 
-        return view('frontdeskcrm::housekeeping.index', compact('summary', 'rooms', 'pendingTasks'));
+        $criticalRoomJobs = class_exists(MaintenanceLog::class)
+            ? MaintenanceLog::with(['roomUnit', 'assignee'])
+                ->criticalRoomIssues()
+                ->whereHas('roomUnit')
+                ->orderBy('expected_completion_date')
+                ->get()
+            : collect();
+
+        return view('frontdeskcrm::housekeeping.index', compact('summary', 'rooms', 'pendingTasks', 'criticalRoomJobs'));
     }
 
     public function updateStatus(Request $request, RoomUnit $roomUnit)

@@ -1,4 +1,4 @@
-@canany(['access_maintenance_dashboard', 'maintenance.read', 'maintenance.create'])
+@canany(['access_maintenance_dashboard', 'maintenance.read', 'maintenance.create', 'maintenance.jobs.create', 'maintenance.reports.view'])
 <a class="list-group-item list-group-item-action" data-bs-toggle="collapse" href="#maintenanceSubmenu" role="button"
    aria-expanded="{{ request()->routeIs('maintenance.*') ? 'true' : 'false' }}" aria-controls="maintenanceSubmenu">
     <i class="fas fa-tools fa-fw"></i>
@@ -6,13 +6,10 @@
     <i class="fas fa-chevron-down"></i>
 </a>
 <div class="collapse {{ request()->routeIs('maintenance.*') ? 'show' : '' }}" id="maintenanceSubmenu">
-
-    @can('access_tasks_dashboard')
     <a href="{{ route('maintenance.index') }}"
        class="list-group-item list-group-item-action {{ request()->routeIs('maintenance.index') || request()->routeIs('maintenance.show') ? 'active' : '' }}">
-        <i class="fas fa-list fa-fw me-2"></i> All Logs
+        <i class="fas fa-list fa-fw me-2"></i> All Jobs
     </a>
-@endcanany
 
     <div class="sidebar-divider"></div>
     <div class="sidebar-subheading">Management</div>
@@ -22,9 +19,19 @@
         <i class="fas fa-tachometer-alt fa-fw me-2"></i> Dashboard
     </a>
 
+    <a href="{{ route('maintenance.pending-jobs') }}"
+       class="list-group-item list-group-item-action {{ request()->routeIs('maintenance.pending-jobs*') ? 'active' : '' }}">
+        <i class="fas fa-file-alt fa-fw me-2"></i> Pending Jobs
+    </a>
+
     <a href="{{ route('maintenance.create') }}"
        class="list-group-item list-group-item-action {{ request()->routeIs('maintenance.create') ? 'active' : '' }}">
-        <i class="fas fa-plus-circle fa-fw me-2"></i> New Log
+        <i class="fas fa-plus-circle fa-fw me-2"></i> New Job
+    </a>
+
+    <a href="{{ route('maintenance.locations.index') }}"
+       class="list-group-item list-group-item-action {{ request()->routeIs('maintenance.locations.*') ? 'active' : '' }}">
+        <i class="fas fa-map-marker-alt fa-fw me-2"></i> Locations
     </a>
 
     <a href="{{ route('maintenance.report') }}"
@@ -36,6 +43,5 @@
        class="list-group-item list-group-item-action {{ request()->routeIs('maintenance.readings.*') ? 'active' : '' }}">
         <i class="fas fa-clipboard-list fa-fw me-2"></i> Daily Readings
     </a>
-
 </div>
-@endcan
+@endcanany

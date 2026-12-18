@@ -68,6 +68,70 @@
         </div>
     </div>
 
+    {{-- Pending urgency tiles --}}
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            <a href="{{ route('maintenance.pending-jobs', ['urgency' => 'critical']) }}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100 border-start border-danger border-4">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-muted small text-uppercase">Critical pending</div>
+                            <div class="fs-2 fw-bold text-danger">{{ $pendingCritical }}</div>
+                            <div class="small text-muted">Must be dealt with immediately</div>
+                        </div>
+                        <i class="fas fa-exclamation-triangle fa-2x text-danger"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-xl-3">
+            <a href="{{ route('maintenance.pending-jobs', ['urgency' => 'urgent']) }}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100 border-start border-warning border-4">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-muted small text-uppercase">Urgent pending</div>
+                            <div class="fs-2 fw-bold text-warning">{{ $pendingUrgent }}</div>
+                            <div class="small text-muted">Needs a timeline</div>
+                        </div>
+                        <i class="fas fa-clock fa-2x text-warning"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-xl-3">
+            <a href="{{ route('maintenance.pending-jobs', ['urgency' => 'normal']) }}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100 border-start border-primary border-4">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-muted small text-uppercase">Normal pending</div>
+                            <div class="fs-2 fw-bold text-primary">{{ $pendingNormal }}</div>
+                            <div class="small text-muted">To be prioritised</div>
+                        </div>
+                        <i class="fas fa-list-ol fa-2x text-primary"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100 {{ $pendingOverdue > 0 ? 'bg-danger bg-opacity-10 border-danger' : '' }}">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small text-uppercase">Overdue pending</div>
+                        <div class="fs-2 fw-bold {{ $pendingOverdue > 0 ? 'text-danger' : 'text-secondary' }}">{{ $pendingOverdue }}</div>
+                        <div class="small text-muted">
+                            @if ($pendingUnset > 0)
+                                <span class="text-secondary">{{ $pendingUnset }} urgency to be set</span>
+                            @else
+                                Expected completion date passed
+                            @endif
+                        </div>
+                    </div>
+                    <i class="fas fa-calendar-times fa-2x {{ $pendingOverdue > 0 ? 'text-danger' : 'text-secondary' }}"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="row g-4 mb-4">
         {{-- Department Breakdown --}}
         <div class="col-lg-6">
@@ -112,8 +176,12 @@
                 <div class="card-body">
                     @if ($statusStats->count())
                         @php
-                            $statusLabels = ['new' => 'New', 'in_progress' => 'In Progress', 'completed' => 'Completed', 'cancelled' => 'Cancelled'];
-                            $statusColors = ['new' => '#ffc107', 'in_progress' => '#0d6efd', 'completed' => '#198754', 'cancelled' => '#dc3545'];
+                            $statusLabels = \Modules\Maintenance\Models\MaintenanceLog::STATUSES;
+                            $statusColors = [
+                                'new' => '#ffc107', 'awaiting_quotation' => '#fd7e14', 'awaiting_approval' => '#6f42c1',
+                                'approved' => '#0dcaf0', 'in_progress' => '#0d6efd', 'on_hold_materials' => '#6c757d',
+                                'on_hold_management' => '#495057', 'completed' => '#198754', 'cancelled' => '#dc3545',
+                            ];
                         @endphp
                         @foreach ($statusStats as $stat)
                             @php
@@ -309,10 +377,14 @@
                                     </td>
                                     <td>
                                         @php
-                                            $badge = ['new' => 'warning', 'in_progress' => 'primary', 'completed' => 'success', 'cancelled' => 'danger'];
+                                            $badge = [
+                                                'new' => 'warning', 'awaiting_quotation' => 'warning', 'awaiting_approval' => 'info',
+                                                'approved' => 'primary', 'in_progress' => 'primary', 'on_hold_materials' => 'secondary',
+                                                'on_hold_management' => 'dark', 'completed' => 'success', 'cancelled' => 'danger',
+                                            ];
                                         @endphp
                                         <span class="badge bg-{{ $badge[$log->status] ?? 'secondary' }}">
-                                            {{ ucfirst(str_replace('_', ' ', $log->status)) }}
+                                            {{ $log->statusLabel() }}
                                         </span>
                                     </td>
                                     <td class="text-muted small">{{ $log->complaint_datetime->format('M d, Y') }}</td>

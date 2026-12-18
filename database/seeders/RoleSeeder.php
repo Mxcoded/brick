@@ -183,6 +183,11 @@ class RoleSeeder extends Seeder
             'maintenance.read',
             'maintenance.update',
             'maintenance.delete',
+            'maintenance.jobs.create',
+            'maintenance.jobs.update',
+            'maintenance.urgency.set',
+            'maintenance.reports.view',
+            'maintenance.reports.share',
 
             // ──────────────────────────────────────────
             // BANQUET – legacy
@@ -464,6 +469,10 @@ class RoleSeeder extends Seeder
                 'maintenance.read',
                 'maintenance.update',
                 'maintenance.delete',
+                'maintenance.jobs.create',
+                'maintenance.jobs.update',
+                'maintenance.urgency.set',
+                'maintenance.reports.view',
                 'access_tasks_dashboard',
                 'tasks.read',
                 'tasks.update',

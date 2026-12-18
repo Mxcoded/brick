@@ -126,6 +126,15 @@ class SiteSettingDefinitions
             'service_charge_taxable' => ['label' => 'Service charge is VATable', 'type' => 'boolean'],
             'prices_include_tax' => ['label' => 'Banquet prices include VAT', 'type' => 'boolean'],
             'banquet_pricing_recalculation_permission' => ['label' => 'Required permission for price recalculation', 'type' => 'text', 'help' => 'Default: banquet.pricing.recalculate.'],
+            'maintenance_urgency_critical_definition' => ['label' => 'Maintenance Critical urgency definition', 'type' => 'text', 'help' => 'Default: Must be dealt with immediately.'],
+            'maintenance_urgency_urgent_definition' => ['label' => 'Maintenance Urgent urgency definition', 'type' => 'text', 'help' => 'Default: Needs a timeline (expected completion date).'],
+            'maintenance_urgency_normal_definition' => ['label' => 'Maintenance Normal urgency definition', 'type' => 'text', 'help' => 'Default: To be prioritised.'],
+            'maintenance_head_email' => ['label' => 'Maintenance head email', 'type' => 'email', 'help' => 'Receives Critical maintenance notifications and pending report shares by default.'],
+            'maintenance_gm_email' => ['label' => 'General Manager email (maintenance)', 'type' => 'email', 'help' => 'Receives Critical maintenance notifications and pending report shares by default.'],
+            'maintenance_report_recipients' => ['label' => 'Pending Jobs report recipients', 'type' => 'text', 'help' => 'Comma-separated emails for the Pending Jobs report share. Defaults to Maintenance head and General Manager emails.'],
+            'maintenance_report_schedule_enabled' => ['label' => 'Enable scheduled Pending Jobs report', 'type' => 'boolean', 'help' => 'Sends the default Pending Jobs report automatically.'],
+            'maintenance_report_schedule_day' => ['label' => 'Pending Jobs report schedule day', 'type' => 'text', 'help' => 'Default: monday.'],
+            'maintenance_report_schedule_time' => ['label' => 'Pending Jobs report schedule time', 'type' => 'text', 'help' => '24-hour time in Africa/Lagos. Default: 08:00.'],
         ];
     }
 

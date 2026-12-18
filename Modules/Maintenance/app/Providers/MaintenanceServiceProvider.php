@@ -2,8 +2,11 @@
 
 namespace Modules\Maintenance\Providers;
 
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use Modules\Maintenance\Console\Commands\ImportPendingJobs;
+use Modules\Maintenance\Console\Commands\ShareScheduledPendingReport;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -43,7 +46,10 @@ class MaintenanceServiceProvider extends ServiceProvider
      */
     protected function registerCommands(): void
     {
-        // $this->commands([]);
+        $this->commands([
+            ImportPendingJobs::class,
+            ShareScheduledPendingReport::class,
+        ]);
     }
 
     /**
@@ -51,10 +57,12 @@ class MaintenanceServiceProvider extends ServiceProvider
      */
     protected function registerCommandSchedules(): void
     {
-        // $this->app->booted(function () {
-        //     $schedule = $this->app->make(Schedule::class);
-        //     $schedule->command('inspire')->hourly();
-        // });
+        $this->app->booted(function () {
+            $schedule = $this->app->make(Schedule::class);
+            $schedule->command('maintenance:share-pending-jobs --scheduled')
+                ->everyMinute()
+                ->withoutOverlapping(60);
+        });
     }
 
     /**

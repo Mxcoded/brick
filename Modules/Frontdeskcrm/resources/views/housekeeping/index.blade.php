@@ -11,9 +11,31 @@
         </a>
     </div>
 
-    @if (session('success'))
+    @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show">{{ session('success') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    @if(isset($criticalRoomJobs) && $criticalRoomJobs->isNotEmpty())
+        <div class="alert alert-danger">
+            <h6 class="fw-bold mb-2"><i class="fas fa-exclamation-triangle me-1"></i>Critical maintenance room warnings</h6>
+            <div class="small mb-2">Reservations are not changed automatically. Review availability and take action below if the room should be taken out of order / out of service.</div>
+            @foreach($criticalRoomJobs as $job)
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-top border-danger-subtle pt-2 mt-2">
+                    <div>
+                        <strong>Room {{ $job->roomUnit?->room_number ?? '#'.$job->room_unit_id }}</strong>
+                        &mdash; {{ \Illuminate\Support\Str::limit($job->nature_of_complaint, 90) }}
+                        @if($job->assignee) <span class="text-muted">({{ $job->assignee->name }})</span>@endif
+                        @if($job->isOverdue()) <span class="badge bg-danger ms-1">Overdue {{ $job->daysOverdue() }} days</span>@endif
+                    </div>
+                    <form action="{{ route('frontdesk.housekeeping.update-status', $job->roomUnit) }}" method="POST" class="d-inline">
+                        @csrf
+                        <input type="hidden" name="housekeeping_status" value="out_of_service">
+                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-ban me-1"></i> Mark out of order</button>
+                    </form>
+                </div>
+            @endforeach
         </div>
     @endif
 

@@ -12,5 +12,6 @@ class MaintenanceDatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call(MaintenanceReportSeeder::class);
+        $this->call(MaintenanceLocationSeeder::class);
     }
 }
