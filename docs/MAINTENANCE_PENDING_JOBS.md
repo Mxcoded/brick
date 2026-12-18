@@ -186,7 +186,7 @@ Existing legacy permissions still allow the old routes for backwards compatibili
    php artisan migrate --force
    ```
    (If using modular migration commands, ensure `Modules/Maintenance/database/migrations` are included.)
-   New tables referencing `maintenance_logs` intentionally use an indexed `unsignedBigInteger` without a DB foreign key because some deployed `maintenance_logs.id` columns are not `bigint unsigned`; `MaintenanceLog::booted()` cleans up child rows on delete. The 000002/000003 migrations are guarded with `Schema::hasTable()` so if a MySQL partial migration failure left `maintenance_locations` or another table behind, re-running `php artisan migrate --force` safely resumes.
+   New tables intentionally avoid DB foreign keys to legacy `maintenance_logs` and `users` because some deployed databases have incompatible legacy primary-key types/engines. Indexed `unsignedBigInteger` columns are used and `MaintenanceLog::booted()` cleans up child rows on delete. The 000002/000003 migrations are guarded with `Schema::hasTable()` and repair missing indexes so if a MySQL partial migration failure left `maintenance_locations`, `maintenance_log_notes` or another table behind, re-running `php artisan migrate --force` safely resumes without dropping data.
 4. Seed permissions and location master:
    ```bash
    php artisan db:seed --class=RoleSeeder --force

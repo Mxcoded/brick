@@ -11,21 +11,25 @@ return new class extends Migration
         if (! Schema::hasTable('maintenance_log_notes')) {
             Schema::create('maintenance_log_notes', function (Blueprint $table) {
                 $table->id();
-                // See 000002 migration: avoid FK constraint on legacy maintenance_logs.id.
+                // No FK constraints: legacy production users/maintenance_logs
+                // tables may use incompatible primary-key types. Application
+                // cleanup in MaintenanceLog::booted() handles deletion.
                 $table->unsignedBigInteger('maintenance_log_id');
-                $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
+                $table->unsignedBigInteger('user_id')->nullable();
                 $table->text('body');
                 $table->timestamps();
 
                 $table->index(['maintenance_log_id', 'created_at']);
             });
+        } else {
+            $this->ensureIndex('maintenance_log_notes', ['maintenance_log_id', 'created_at']);
         }
 
         if (! Schema::hasTable('maintenance_log_attachments')) {
             Schema::create('maintenance_log_attachments', function (Blueprint $table) {
                 $table->id();
                 $table->unsignedBigInteger('maintenance_log_id');
-                $table->foreignId('uploaded_by')->nullable()->constrained('users')->nullOnDelete();
+                $table->unsignedBigInteger('uploaded_by')->nullable();
                 $table->string('type', 30)->default('document');
                 $table->string('original_name');
                 $table->string('path');
@@ -36,13 +40,16 @@ return new class extends Migration
                 $table->index('maintenance_log_id');
                 $table->index(['maintenance_log_id', 'type']);
             });
+        } else {
+            $this->ensureIndex('maintenance_log_attachments', ['maintenance_log_id']);
+            $this->ensureIndex('maintenance_log_attachments', ['maintenance_log_id', 'type']);
         }
 
         if (! Schema::hasTable('maintenance_log_events')) {
             Schema::create('maintenance_log_events', function (Blueprint $table) {
                 $table->id();
                 $table->unsignedBigInteger('maintenance_log_id');
-                $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
+                $table->unsignedBigInteger('user_id')->nullable();
                 $table->string('type', 40);
                 $table->string('from_value', 100)->nullable();
                 $table->string('to_value', 100)->nullable();
@@ -53,12 +60,15 @@ return new class extends Migration
                 $table->index('maintenance_log_id');
                 $table->index(['maintenance_log_id', 'type']);
             });
+        } else {
+            $this->ensureIndex('maintenance_log_events', ['maintenance_log_id']);
+            $this->ensureIndex('maintenance_log_events', ['maintenance_log_id', 'type']);
         }
 
         if (! Schema::hasTable('maintenance_report_sends')) {
             Schema::create('maintenance_report_sends', function (Blueprint $table) {
                 $table->id();
-                $table->foreignId('generated_by')->nullable()->constrained('users')->nullOnDelete();
+                $table->unsignedBigInteger('generated_by')->nullable();
                 $table->string('trigger', 20)->default('manual');
                 $table->json('filters')->nullable();
                 $table->json('recipients')->nullable();
@@ -72,7 +82,24 @@ return new class extends Migration
 
                 $table->index(['trigger', 'sent_at']);
             });
+        } else {
+            $this->ensureIndex('maintenance_report_sends', ['trigger', 'sent_at']);
         }
+    }
+
+    private function ensureIndex(string $table, array $columns): void
+    {
+        $name = $table.'_'.implode('_', $columns).'_index';
+
+        if (Schema::hasIndex($table, $name) || Schema::hasIndex($table, $columns)) {
+            return;
+        }
+
+        // A failed Laravel MySQL create can leave the table behind after the
+        // CREATE TABLE statement but before later index commands ran.
+        Schema::table($table, function (Blueprint $blueprint) use ($columns, $name) {
+            $blueprint->index($columns, $name);
+        });
     }
 
     public function down(): void

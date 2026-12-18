@@ -13,7 +13,7 @@ return new class extends Migration
             $table->string('branch', 50)->default('primary')->after('location');
             $table->string('urgency', 20)->nullable()->after('priority');
             $table->boolean('urgency_to_set')->default(false)->after('urgency');
-            $table->foreignId('assigned_to')->nullable()->after('urgency_to_set')->constrained('users')->nullOnDelete();
+            $table->unsignedBigInteger('assigned_to')->nullable()->after('urgency_to_set');
             $table->boolean('affects_room_availability')->default(false)->after('assigned_to');
             $table->unsignedBigInteger('room_unit_id')->nullable()->after('affects_room_availability');
             $table->timestamp('awaiting_quotation_since')->nullable()->after('room_unit_id');
@@ -26,7 +26,7 @@ return new class extends Migration
             $table->decimal('approved_cost', 15, 2)->nullable()->after('quoted_cost');
             $table->decimal('actual_cost', 15, 2)->nullable()->after('approved_cost');
             $table->timestamp('prioritised_at')->nullable()->after('actual_cost');
-            $table->foreignId('prioritised_by')->nullable()->after('prioritised_at')->constrained('users')->nullOnDelete();
+            $table->unsignedBigInteger('prioritised_by')->nullable()->after('prioritised_at');
             $table->string('import_source', 100)->nullable()->after('prioritised_by');
             $table->unsignedInteger('import_row')->nullable()->after('import_source');
 
@@ -64,9 +64,18 @@ return new class extends Migration
             $table->enum('status', ['new', 'in_progress', 'completed', 'cancelled'])->default('new')->change();
         });
 
+        $foreignKeys = array_column(Schema::getForeignKeys('maintenance_logs'), 'name');
+
+        Schema::table('maintenance_logs', function (Blueprint $table) use ($foreignKeys) {
+            if (in_array('maintenance_logs_assigned_to_foreign', $foreignKeys, true)) {
+                $table->dropForeign('maintenance_logs_assigned_to_foreign');
+            }
+            if (in_array('maintenance_logs_prioritised_by_foreign', $foreignKeys, true)) {
+                $table->dropForeign('maintenance_logs_prioritised_by_foreign');
+            }
+        });
+
         Schema::table('maintenance_logs', function (Blueprint $table) {
-            $table->dropForeign(['assigned_to']);
-            $table->dropForeign(['prioritised_by']);
             $table->dropIndex(['room_unit_id']);
             $table->dropIndex(['import_source', 'import_row']);
             $table->dropColumn([
